@@ -30,6 +30,11 @@
     noctalia = lib.getExe pkgs.noctalia;
     foot = "${pkgs.foot}/bin/foot";
     thunar = "${pkgs.thunar}/bin/thunar";
+    floatCenter = lib.getExe (pkgs.writeShellApplication {
+      name = "umbriel-float-center";
+      runtimeInputs = [pkgs.jq pkgs.gawk];
+      text = builtins.readFile ./_float-center.sh;
+    });
     # One press, one window: spawns otherwise repeat while held.
     once = action: {
       inherit action;
@@ -103,7 +108,7 @@
         # --- F: how the window fills the screen
         "Mod+F" = once "window-toggle-maximize"; # column to full width
         "Mod+Shift+F" = once "window-toggle-fullscreen";
-        "Mod+Ctrl+F" = once "window-toggle-floating"; # tile or float
+        "Mod+Ctrl+F" = spawn floatCenter; # tile, or float centered at 16:9
         "Mod+Ctrl+Shift+F" = once "window-toggle-pinned"; # float on every workspace
         "Mod+Alt+F" = once "window-toggle-maximize-to-edges"; # no gaps or borders
 
