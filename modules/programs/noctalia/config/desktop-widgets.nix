@@ -29,6 +29,8 @@
       "desktop_widgets" = {
         "enabled" = true;
         "schema_version" = 2;
+        # The only widget list: a widget_order saved into gui.toml by the
+        # widget editor would override it and sync to the other machine.
         "widget_order" = [
           "desktop-widget-0000000000000001"
         ];
