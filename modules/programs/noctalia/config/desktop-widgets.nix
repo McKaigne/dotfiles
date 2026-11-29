@@ -37,8 +37,11 @@
           "major_interval" = 4;
           "visible" = true;
         };
-        # Audio bars along the bottom edge of the screen, full width. Its
-        # colours are wallpaper-derived theme roles and it has no background.
+        # Audio bars along the bottom edge of the screen, full width, mirrored
+        # with the bass at both corners. Its colour is a theme role and it has
+        # no background. Bar and gap widths round down to whole pixels and the
+        # rest becomes side margin, so 64 bands (10px bars, 5px gaps) fill a
+        # 1920px screen to within 5px.
         "widget" = rescale {
           "desktop-widget-0000000000000001" = {
             "box_height" = 240.0;
@@ -50,7 +53,9 @@
             "type" = "audio_visualizer";
             "settings" = {
               "background" = false;
-              "bands" = 60;
+              "bands" = 64;
+              "mirrored" = true;
+              "reversed" = true;
               "centered" = false;
               "show_when_idle" = false;
               "color_1" = "primary";
