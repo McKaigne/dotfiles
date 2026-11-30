@@ -114,6 +114,14 @@ in {
         }
 
         {
+          match.app_id = "^dev\\.noctalia\\.luciole-chooser$";
+          default_floating = true;
+          default_floating_size_px = {
+            width = 960;
+            height = 600;
+          };
+        }
+        {
           match.app_id = "^dev\\.noctalia\\.UmbrielSharePicker$";
           default_floating = true;
           default_floating_size_px = {

@@ -9,7 +9,7 @@
         "launcher_position" = "start";
         "pinned" = [
           "foot"
-          "thunar"
+          "dev.noctalia.luciole"
         ];
         "radius" = 12;
         "reserve_space" = false;

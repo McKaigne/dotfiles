@@ -29,7 +29,7 @@
     browser = config.home.sessionVariables.BROWSER;
     noctalia = lib.getExe pkgs.noctalia;
     foot = "${pkgs.foot}/bin/foot";
-    thunar = "${pkgs.thunar}/bin/thunar";
+    luciole = lib.getExe config.programs.luciole.package;
     floatCenter = lib.getExe (pkgs.writeShellApplication {
       name = "umbriel-float-center";
       runtimeInputs = [pkgs.jq pkgs.gawk];
@@ -73,7 +73,7 @@
         "Mod+B" = spawn browser; # Browser (LibreWolf)
         "Mod+Shift+B" = spawn "helium"; # alternate Browser (Helium)
         "Mod+D" = spawn "emacs"; # Emacs (GUI frame on the daemon)
-        "Mod+E" = spawn thunar; # Explorer
+        "Mod+E" = spawn luciole; # Explorer
         "Mod+M" = inFoot "btop"; # Monitor
         "Mod+P" = spawn "bitwarden"; # Passwords
 

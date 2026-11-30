@@ -21,7 +21,7 @@
       color_scheme_path=${colorPath}
       custom_palette=true
       icon_theme=Noctalia-Gruvbox
-      standard_dialogs=default
+      standard_dialogs=xdgdesktopportal
       style=Adwaita-Dark
 
       [Fonts]

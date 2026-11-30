@@ -49,7 +49,7 @@ in {
 
     # GTK glass: redefine Noctalia's surface backgrounds with alpha. Only
     # background colors change, so text, icons and selections stay solid.
-    gtkGlassCss = extra: (let
+    gtkGlass = pkgs.writeText "gtk-glass.css.in" (let
       a = toString style.opacity;
       surface = "alpha({{colors.surface.default.hex}}, ${a})";
       container = "alpha({{colors.surface_container.default.hex}}, ${a})";
@@ -63,14 +63,7 @@ in {
       @define-color dialog_bg_color ${surface};
       @define-color theme_bg_color ${surface};
       @define-color theme_base_color ${surface};
-    ''
-    + extra);
-    gtkGlass = pkgs.writeText "gtk-glass.css.in" (gtkGlassCss "");
-
-    # Thunar draws its own background on the notebook, views and sidebar on
-    # top of the window's, and the translucent layers add up to nearly
-    # opaque; its stylesheet clears them so only the window is glass.
-    gtk3Glass = pkgs.writeText "gtk3-glass.css.in" (gtkGlassCss ("\n" + builtins.readFile ../templates/gtk3-thunar.css));
+    '');
   in {
     xdg.configFile."noctalia/70-templates.toml".source =
       (pkgs.formats.toml {}).generate "70-templates.toml"
@@ -82,7 +75,7 @@ in {
             post_hook = "${pushTerminalColors}";
           };
           gtk3-glass = {
-            input_path = "${gtk3Glass}";
+            input_path = "${gtkGlass}";
             output_path = "$XDG_CONFIG_HOME/gtk-3.0/glass.css";
             post_hook = "${gtk3Changed}";
           };

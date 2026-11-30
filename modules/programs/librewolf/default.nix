@@ -109,9 +109,8 @@ in {
             Value = true;
             Status = "locked";
           };
-          # Open files through the desktop portal's picker, which follows the
-          # Noctalia palette (noctalia/config/templates.nix restarts it on a
-          # change), instead of a GTK dialog fixed at LibreWolf's start.
+          # Open files through the desktop portal's picker (Luciole), which
+          # follows the Noctalia palette, instead of LibreWolf's GTK dialog.
           "widget.use-xdg-desktop-portal.file-picker" = {
             Value = 1;
             Status = "locked";
