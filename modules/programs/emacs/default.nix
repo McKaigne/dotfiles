@@ -165,8 +165,10 @@
           org-modern
           org-appear
           org-tidy
-          org-roam
-          consult-org-roam
+          denote
+          denote-journal
+          denote-org
+          consult-denote
           org-super-agenda
           nix-ts-mode
           markdown-mode
@@ -282,8 +284,9 @@
     home.activation.seedEmacsOrg = lib.hm.dag.entryAfter ["writeBoundary"] ''
       orgDir=${lib.escapeShellArg orgDir}
       if [ -z "''${DRY_RUN_CMD:-}" ]; then
-        mkdir -p "$orgDir/roam" "$orgDir/journal"
-        [ -f "$orgDir/tasks.org" ] || install -m 0644 ${./org/tasks.org} "$orgDir/tasks.org"
+        mkdir -p "$orgDir/notes" "$orgDir/files"
+        [ -f "$orgDir/inbox.org" ] || install -m 0644 ${./org/inbox.org} "$orgDir/inbox.org"
+        [ -f "$orgDir/gtd.org" ] || install -m 0644 ${./org/gtd.org} "$orgDir/gtd.org"
       fi
     '';
   };

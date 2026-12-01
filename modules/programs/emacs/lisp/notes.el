@@ -1,22 +1,19 @@
 ;;; notes.el -*- lexical-binding: t -*-
 
-(setq org-directory (directory-file-name nixmacs-org-directory)
-      org-roam-directory (expand-file-name "roam" nixmacs-org-directory))
+(setq org-directory (directory-file-name nixmacs-org-directory))
 
 (defun nixmacs-org-file (name)
   "Return the path of NAME inside the notes directory."
   (expand-file-name name org-directory))
 
-(defun nixmacs-journal-file ()
-  "Return today's journal file."
-  (nixmacs-org-file (format-time-string "journal/%Y-%m-%d.org")))
+(defvar nixmacs-inbox-file (nixmacs-org-file "inbox.org"))
+(defvar nixmacs-gtd-file (nixmacs-org-file "gtd.org"))
 
 (use-package org
   :defer t
   :custom
-  (org-default-notes-file (nixmacs-org-file "tasks.org"))
-  (org-agenda-files (list (nixmacs-org-file "tasks.org")
-                          (nixmacs-org-file "journal")))
+  (org-default-notes-file nixmacs-inbox-file)
+  (org-agenda-files (list nixmacs-inbox-file nixmacs-gtd-file))
   (org-id-locations-file (nixmacs-state-file "org-id-locations"))
   (org-persist-directory (nixmacs-state-file "org-persist/"))
   (org-todo-keywords '((sequence "TODO(t)" "NEXT(n)" "WAIT(w@)" "|" "DONE(d!)" "CANCELLED(c@)")))
@@ -25,12 +22,14 @@
   (org-catch-invisible-edits 'show-and-error)
   (org-special-ctrl-a/e t)
   (org-insert-heading-respect-content t)
+  (org-refile-targets `((,nixmacs-gtd-file :maxlevel . 2)))
+  (org-refile-use-outline-path 'file)
+  (org-outline-path-complete-in-steps nil)
+  (org-tags-exclude-from-inheritance '("project"))
+  (org-stuck-projects '("+project" ("NEXT" "WAIT") nil ""))
   (org-capture-templates
-   `(("t" "Todo" entry
-      (file+headline ,(nixmacs-org-file "tasks.org") "Inbox")
-      "* TODO %?\n:PROPERTIES:\n:CREATED: %U\n:END:\n")
-     ("j" "Journal" entry (file+olp+datetree nixmacs-journal-file)
-      "* %<%H:%M> %?\n")))
+   `(("i" "Inbox" entry (file ,nixmacs-inbox-file)
+      "* %?\n:PROPERTIES:\n:CREATED: %U\n:END:\n")))
   :config
   (org-babel-do-load-languages 'org-babel-load-languages
                                '((emacs-lisp . t) (python . t) (C . t) (shell . t)))
@@ -184,76 +183,154 @@
   :custom
   (org-super-agenda-header-separator "")
   (org-super-agenda-header-prefix "  ")
-  (org-super-agenda-groups
-   '((:name "Today" :time-grid t :scheduled today :deadline today)
-     (:name "Overdue" :deadline past :scheduled past)
-     (:name "Next" :todo "NEXT")
-     (:name "Waiting" :todo "WAIT")
-     (:name "Inbox" :tag "inbox")
-     (:auto-category t)))
+  (org-super-agenda-groups nil)
   :config
   (set-face-attribute 'org-super-agenda-header nil :inherit 'org-level-2)
   (org-super-agenda-mode 1))
 
-(use-package org-roam
+(defvar nixmacs-agenda-inbox-block
+  `(tags "LEVEL=1"
+         ((org-agenda-files (list ,nixmacs-inbox-file))
+          (org-agenda-overriding-header "Inbox · SPC n p sorts it"))))
+
+(with-eval-after-load 'org-agenda
+  (setq org-agenda-custom-commands
+        `(("d" "Today"
+           ((agenda "" ((org-agenda-span 'day)
+                        (org-super-agenda-groups
+                         '((:name "Today" :time-grid t :date today
+                                  :scheduled today :deadline today)
+                           (:name "Overdue" :scheduled past :deadline past)
+                           (:name "Coming up" :anything t)))))
+            (todo "NEXT" ((org-agenda-overriding-header "Next actions")
+                          (org-super-agenda-groups '((:auto-parent t)))))
+            (todo "WAIT" ((org-agenda-overriding-header "Waiting")))
+            ,nixmacs-agenda-inbox-block
+            (stuck "" ((org-agenda-overriding-header "Projects without a next action")))))
+          ("w" "Week in review"
+           ((agenda "" ((org-agenda-span 7)
+                        (org-agenda-start-day "-6d")
+                        (org-agenda-start-on-weekday nil)
+                        (org-agenda-show-log 'only)
+                        (org-agenda-log-mode-items '(closed))
+                        (org-agenda-archives-mode t)
+                        (org-agenda-overriding-header "Done this week")))
+            ,nixmacs-agenda-inbox-block
+            (stuck "" ((org-agenda-overriding-header "Projects without a next action")))
+            (todo "WAIT" ((org-agenda-overriding-header "Waiting")))
+            (tags "someday+LEVEL=2" ((org-agenda-overriding-header "Someday"))))))))
+
+(defvar nixmacs-note-types '("fleeting" "literature" "atomic" "project" "draft" "journal"))
+
+(use-package denote
   :defer t
   :custom
-  (org-roam-db-location (nixmacs-state-file "org-roam.db"))
-  (org-roam-node-display-template
-   (concat "${title:*} " (propertize "${tags:24}" 'face 'org-tag)))
-  (org-roam-capture-templates
-   '(("f" "Fleeting: a quick thought to process later" plain "%?"
-      :target (file+head "%<%Y%m%d%H%M%S>-${slug}.org"
-                         "#+title: ${title}\n#+filetags: :fleeting:\n")
-      :unnarrowed t)
-     ("l" "Literature: notes on a source" plain
-      "Source: %^{Source}\n\n%?"
-      :target (file+head "%<%Y%m%d%H%M%S>-${slug}.org"
-                         "#+title: ${title}\n#+filetags: :literature:\n")
-      :unnarrowed t)
-     ("p" "Permanent: one atomic idea, in your own words" plain "%?"
-      :target (file+head "%<%Y%m%d%H%M%S>-${slug}.org"
-                         "#+title: ${title}\n#+filetags: :permanent:\n")
-      :unnarrowed t)))
+  (denote-directory (nixmacs-org-file "notes/"))
+  (denote-known-keywords nixmacs-note-types)
+  (denote-infer-keywords t)
+  (denote-prompts '(title keywords))
+  (denote-templates '((journal . "* Done today\n\n* Learned\n\n* Stuck on\n\n* Tomorrow\n")))
+  :hook (denote-after-new-note . nixmacs-notes-add-uplink)
   :config
-  (make-directory org-roam-directory t)
-  (org-roam-db-autosync-mode 1))
+  (denote-rename-buffer-mode 1))
 
-(use-package consult-org-roam
-  :after org-roam
+(use-package denote-journal
+  :after denote
   :demand t
   :custom
-  (consult-org-roam-grep-func #'consult-ripgrep)
+  (denote-journal-directory nil)
+  (denote-journal-title-format 'day-date-month-year))
+
+(use-package denote-org
+  :after denote
+  :demand t)
+
+(use-package consult-denote
+  :after denote
+  :demand t
   :config
-  (consult-org-roam-mode 1))
+  (consult-denote-mode 1))
 
-(defun nixmacs-org-journal ()
-  "Add an entry to today's journal."
-  (interactive)
-  (org-capture nil "j"))
+(defun nixmacs-notes-add-uplink ()
+  "Link the new note up to a parent note chosen from the vault."
+  (unless (member "journal" (ensure-list (alist-get 'keywords denote-current-data)))
+    (let ((parent (condition-case nil
+                      (denote-file-prompt "\\.org\\'" "Parent note (up), empty for none" t t)
+                    (quit nil))))
+      (when (and parent (file-regular-p parent))
+        (save-excursion
+          (goto-char (point-min))
+          (while (looking-at-p "#\\+") (forward-line 1))
+          (forward-line 1)
+          (insert "up: " (denote-format-link parent (denote-get-link-description parent)
+                                             'org nil)
+                  "\n")
+          (unless (or (eobp) (looking-at-p "^$")) (insert "\n")))))))
 
-(defun nixmacs-org-toggle-last-clock ()
-  "Clock out of the running clock, or clock back in to the last one."
+(defun nixmacs-capture ()
+  "Capture a thought or task into the inbox."
   (interactive)
-  (require 'org-clock)
-  (if (org-clocking-p) (org-clock-out) (org-clock-in-last)))
+  (org-capture nil "i"))
 
-(defun nixmacs-notes-find-file ()
-  "Find a file in the notes directory."
+(defun nixmacs-agenda ()
+  "Show today's agenda, next actions and the inbox."
   (interactive)
-  (consult-fd org-directory))
+  (org-agenda nil "d"))
+
+(defun nixmacs-daily-review ()
+  "Open today's journal entry, a short daily review."
+  (interactive)
+  (denote-journal-new-or-existing-entry))
+
+(defun nixmacs-weekly-review ()
+  "Show the week in review beside the fleeting notes still to process."
+  (interactive)
+  (org-agenda nil "w")
+  (let ((fleeting (save-window-excursion
+                    (denote-sort-dired "_fleeting" 'identifier nil nil)
+                    (current-buffer))))
+    (unless (eq fleeting (current-buffer))
+      (display-buffer fleeting))))
+
+(defun nixmacs-process-heading ()
+  "Ask what the inbox heading at point becomes, then file it."
+  (org-back-to-heading t)
+  (pcase (read-char-choice "Item: [t]ask  [n]ote  [d]elete " '(?t ?n ?d))
+    (?t (require 'org-refile)
+        (let ((state (or (org-get-todo-state)
+                         (pcase (read-char-choice "[n]ext  [t]odo  [w]ait " '(?n ?t ?w))
+                           (?n "NEXT") (?t "TODO") (?w "WAIT"))))
+              (target (org-refile-get-location "Refile to")))
+          (org-refile nil nil target)
+          (save-window-excursion
+            (save-excursion
+              (org-refile-goto-last-stored)
+              (unless (equal state (org-get-todo-state))
+                (org-todo state))))))
+    (?n (denote-org-extract-org-subtree))
+    (?d (org-cut-subtree))))
+
+(defun nixmacs-process-item ()
+  "Turn the inbox item at point into a task or a note, or delete it."
+  (interactive)
+  (let ((marker (and (derived-mode-p 'org-agenda-mode) (org-get-at-bol 'org-hd-marker))))
+    (when (and marker (file-equal-p (buffer-file-name (marker-buffer marker)) nixmacs-inbox-file))
+      (pop-to-buffer-same-window (marker-buffer marker))
+      (goto-char marker))
+    (if (not (and buffer-file-name (file-equal-p buffer-file-name nixmacs-inbox-file)))
+        (progn (find-file nixmacs-inbox-file)
+               (goto-char (point-min))
+               (if (re-search-forward org-heading-regexp nil t)
+                   (beginning-of-line)
+                 (message "Inbox is empty")))
+      (when (org-before-first-heading-p)
+        (goto-char (point-min))
+        (re-search-forward org-heading-regexp nil t))
+      (if (org-before-first-heading-p)
+          (message "Inbox is empty")
+        (nixmacs-process-heading)))))
 
 (defun nixmacs-notes-search ()
   "Search the notes directory."
   (interactive)
   (consult-ripgrep org-directory))
-
-(defun nixmacs-notes-search-symbol ()
-  "Search the notes directory for the symbol at point."
-  (interactive)
-  (consult-ripgrep org-directory (thing-at-point 'symbol t)))
-
-(defun nixmacs-notes-browse ()
-  "Browse the notes directory."
-  (interactive)
-  (dired org-directory))

@@ -225,39 +225,14 @@ Escape to the program. ~C-.~ and the pane keys (~M-j~, ~M-k~, ~M-RET~ …) stay 
 
 | Key | Action | Command |
 |-----+--------+---------|
-| ~SPC n *~ | search notes for symbol | ~nixmacs-notes-search-symbol~ |
-| ~SPC n a~ | org agenda | ~org-agenda~ |
-| ~SPC n c~ | toggle last clock | ~nixmacs-org-toggle-last-clock~ |
-| ~SPC n C~ | cancel clock | ~org-clock-cancel~ |
-| ~SPC n f~ | find file in notes | ~nixmacs-notes-find-file~ |
-| ~SPC n F~ | browse notes | ~nixmacs-notes-browse~ |
-| ~SPC n j~ | journal entry | ~nixmacs-org-journal~ |
-| ~SPC n l~ | store link | ~org-store-link~ |
-| ~SPC n m~ | tags search | ~org-tags-view~ |
-| ~SPC n n~ | org capture | ~org-capture~ |
-| ~SPC n N~ | goto capture | ~org-capture-goto-target~ |
-| ~SPC n o~ | active clock | ~org-clock-goto~ |
-| ~SPC n r~ | +roam | |
+| ~SPC n a~ | agenda | ~nixmacs-agenda~ |
+| ~SPC n f~ | find or create note | ~denote-open-or-create~ |
+| ~SPC n i~ | insert note link | ~denote-link-or-create~ |
+| ~SPC n j~ | daily review | ~nixmacs-daily-review~ |
+| ~SPC n n~ | capture to inbox | ~nixmacs-capture~ |
+| ~SPC n p~ | process inbox item | ~nixmacs-process-item~ |
+| ~SPC n r~ | weekly review | ~nixmacs-weekly-review~ |
 | ~SPC n s~ | search notes | ~nixmacs-notes-search~ |
-| ~SPC n S~ | search agenda headlines | ~consult-org-agenda~ |
-| ~SPC n t~ | todo list | ~org-todo-list~ |
-| ~SPC n v~ | view search | ~org-search-view~ |
-
-** ~SPC n r~ roam
-
-| Key | Action | Command |
-|-----+--------+---------|
-| ~SPC n r /~ | search notes | ~consult-org-roam-search~ |
-| ~SPC n r a~ | random node | ~org-roam-node-random~ |
-| ~SPC n r b~ | backlinks | ~consult-org-roam-backlinks~ |
-| ~SPC n r f~ | find node | ~org-roam-node-find~ |
-| ~SPC n r F~ | find ref | ~org-roam-ref-find~ |
-| ~SPC n r i~ | insert node | ~org-roam-node-insert~ |
-| ~SPC n r l~ | forward links | ~consult-org-roam-forward-links~ |
-| ~SPC n r n~ | capture to node | ~org-roam-capture~ |
-| ~SPC n r r~ | toggle roam buffer | ~org-roam-buffer-toggle~ |
-| ~SPC n r R~ | launch roam buffer | ~org-roam-buffer-display-dedicated~ |
-| ~SPC n r s~ | sync database | ~org-roam-db-sync~ |
 
 ** ~SPC o~ open
 
