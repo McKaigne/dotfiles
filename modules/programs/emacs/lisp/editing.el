@@ -132,7 +132,14 @@
                    (org-agenda-mode . motion)
                    (eww-mode . motion)))
     (add-to-list 'meow-mode-state-list entry))
-  (meow-global-mode 1))
+  (meow-global-mode 1)
+  (add-hook 'server-after-make-frame-hook #'nixmacs-meow-faces)
+  (add-hook 'enable-theme-functions #'nixmacs-meow-faces))
+
+(defun nixmacs-meow-faces (&rest _)
+  "Recompute Meow's hint colors in a graphical frame, not the daemon's tty."
+  (when-let* ((frame (seq-find #'display-graphic-p (frame-list))))
+    (with-selected-frame frame (meow--prepare-face))))
 
 (use-package which-key
   :demand t
