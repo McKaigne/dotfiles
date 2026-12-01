@@ -32,6 +32,9 @@
         e = "emacsclient -n";
         erestart = "systemctl --user restart emacs";
 
+        # Wipe shell history: atuin's database and fish's own.
+        hclear = "atuin search --delete-it-all && builtin history clear";
+
         # CMake in build/. cmb configures and builds in one go (the build type
         # is set when configuring; re-configuring an unchanged build/ is
         # instant). It works with any generator: an existing build/ keeps its
