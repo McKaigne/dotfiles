@@ -1,6 +1,6 @@
 {
   nixos.base = let
-    mkSeniplyConfig = isWide: let
+    mkFerrisConfig = isWide: let
       baseRows =
         if isWide
         then ''
@@ -8,126 +8,97 @@
           tab  q    w    e    r    t    [    y    u    i    o    p    '    \
           esc  a    s    d    f    g    ]    h    j    k    l    scln ret
           lsft z    x    c    v    b    /    n    m    ,    .    rsft
-          lctl lmet @ext           spc                 rsft rmet @sym
+          lctl lmet @nav           spc                 rsft rmet @sym
         ''
         else ''
           esc  grv  1    2    3    4    5    6    7    8    9    0    -    =    bspc
           tab  q    w    e    r    t    y    u    i    o    p    [    ]    \
           esc  a    s    d    f    g    h    j    k    l    scln '    ret
           lsft z    x    c    v    b    n    m    ,    .    /    rsft
-          lctl lmet @ext           spc                 @sym rmet rctl
+          lctl lmet @nav           spc                 @sym rmet rctl
         '';
 
-      extRows =
+      navRows =
         if isWide
         then ''
           _    _    _    _    _    _    _    _    _    _    _    _    _    _    _
-          _    esc  @bk  @fd  @fw  ins  _    home pgdn pgup end  caps _    _
-          _    @oa  @oc  @om  @os  ralt _    left down up   rght del  _
-          _    @un  @ct  @cp  @ps  @cret ssrq ret bspc tab  menu _
-          _    _    _              _                   @mou _    @fun
+          _    esc  @tbl @swp @tbr @tbn _    home @pd  @pu  end  @cw  _    _
+          _    @oa  @oc  @om  @os  @lch _    left down up   rght tab  _
+          _    @un  @ct  @cp  @ps  @rdo ssrq ret  bspc del  menu _
+          _    _    _              ret                 _    _    @num
         ''
         else ''
           _    _    _    _    _    _    _    _    _    _    _    _    _    _    _
-          _    esc  @bk  @fd  @fw  ins  home pgdn pgup end  caps _    _    _
-          _    @oa  @oc  @om  @os  ralt left down up   rght del  _    _
-          _    @un  @ct  @cp  @ps  @cret ret bspc tab  menu ssrq @mou
-          _    _    _              _                   @fun _    _
-        '';
-
-      mouseRows =
-        if isWide
-        then ''
-          _    _    _    _    _    _    _    _    _    _    _    _    _    _    _
-          _    esc  @bk  @fd  @fw  ins  _    @mwl @mwd @mwu @mwr caps _    _
-          _    @oa  @oc  @om  @os  ralt _    @msl @msd @msu @msr mmid _
-          _    @un  @ct  @cp  @ps  @cret ssrq ret mlft mrgt menu _
-          _    _    _              _                   _    _    @fun
-        ''
-        else ''
-          _    _    _    _    _    _    _    _    _    _    _    _    _    _    _
-          _    esc  @bk  @fd  @fw  ins  @mwl @mwd @mwu @mwr caps _    _    _
-          _    @oa  @oc  @om  @os  ralt @msl @msd @msu @msr mmid _    _
-          _    @un  @ct  @cp  @ps  @cret ret mlft mrgt menu ssrq _
-          _    _    _              _                   @fun _    _
-        '';
-
-      funRows =
-        if isWide
-        then ''
-          _    _    _    _    _    _    _    _    _    _    _    _    _    _    _
-          _    mstop prev pp  next brup _    f12  f7   f8   f9   slck _    _
-          _    @oa  @oc  @om  @os  brdn _    f11  f4   f5   f6   @l0  _
-          _    mute vold @tcp @tps volu @l1  f10  f1   f2   f3   _
-          _    _    _              _                   _    _    _
-        ''
-        else ''
-          _    _    _    _    _    _    _    _    _    _    _    _    _    _    _
-          _    mstop prev pp  next brup f12  f7   f8   f9   slck _    _    _
-          _    @oa  @oc  @om  @os  brdn f11  f4   f5   f6   @l0  _    _
-          _    mute vold @tcp @tps volu f10  f1   f2   f3   @l1  _
-          _    _    _              _                   _    _    _
+          _    esc  @tbl @swp @tbr @tbn home @pd  @pu  end  @cw  _    _    _
+          _    @oa  @oc  @om  @os  @lch left down up   rght tab  _    _
+          _    @un  @ct  @cp  @ps  @rdo ret  bspc del  menu ssrq _
+          _    _    _              ret                 @num _    _
         '';
 
       symRows =
         if isWide
         then ''
           _    _    _    _    _    _    _    _    _    _    _    _    _    _    _
-          _    @tld [    @lb  @lp  @lt  _    @gt  @rp  @rb  ]    @pl  _    _
-          _    @oa  @oc  @om  @os  @hs  _    @at  =    @und @st  -    _
-          _    grv  @pip @am  \    @dl  @cr  @pc  /    scln @cln _
-          _    _    @fun           @snum               _    _    _
+          _    @pl  [    @lb  @lp  @lt  _    @gt  @rp  @rb  ]    @tld _    _
+          _    -    @st  @und =    @at  _    @hs  @os  @om  @oc  @oa  _
+          _    @cr  @cln scln /    @pc  grv  @dl  \    @am  @pip _
+          _    _    @num           _                   _    _    _
         ''
         else ''
           _    _    _    _    _    _    _    _    _    _    _    _    _    _    _
-          _    @tld [    @lb  @lp  @lt  @gt  @rp  @rb  ]    @pl  _    _    _
-          _    @oa  @oc  @om  @os  @hs  @at  =    @und @st  -    _    _
-          _    grv  @pip @am  \    @dl  @pc  /    scln @cln @cr  _
-          _    _    @fun           @snum               _    _    _
+          _    @pl  [    @lb  @lp  @lt  @gt  @rp  @rb  ]    @tld _    _    _
+          _    -    @st  @und =    @at  @hs  @os  @om  @oc  @oa  _    _
+          _    @cr  @cln scln /    @pc  @dl  \    @am  @pip grv  _
+          _    _    @num           _                   _    _    _
         '';
 
       numRows =
         if isWide
         then ''
           _    _    _    _    _    _    _    _    _    _    _    _    _    _    _
-          _    _    _    _    _    nlck _    =    7    8    9    @pl  _    _
-          _    @oa  @oc  @om  @os  ralt _    @st  4    5    6    -    _
-          _    _    menu tab  bspc ret  /    0    1    2    3    _
-          _    _    @fun           _                   _    _    _
+          _    XX   =    /    @st  XX   _    XX   7    8    9    XX   _    _
+          _    @oa  @oc  @om  @os  @ofn _    .    4    5    6    0    _
+          _    XX   @und -    @pl  XX   XX   XX   1    2    3    _
+          _    _    _              spc                 _    _    _
         ''
         else ''
           _    _    _    _    _    _    _    _    _    _    _    _    _    _    _
-          _    _    _    _    _    nlck =    7    8    9    @pl  _    _    _
-          _    @oa  @oc  @om  @os  ralt @st  4    5    6    -    _    _
-          _    _    menu tab  bspc ret  0    1    2    3    /    _
-          _    _    @fun           _                   _    _    _
+          _    XX   =    /    @st  XX   XX   7    8    9    XX   _    _    _
+          _    @oa  @oc  @om  @os  @ofn .    4    5    6    0    _    _
+          _    XX   @und -    @pl  XX   XX   1    2    3    XX   _
+          _    _    _              spc                 _    _    _
         '';
 
-      symChords =
+      fnRows =
         if isWide
         then ''
-          (o p) @neq  55 first-release (base gaming ext fun num mouse)
-          (e r) @lte  55 first-release (base gaming ext fun num mouse)
-          (u i) grv   55 first-release (base gaming ext fun num mouse)
-          (l scln) @arw 55 first-release (base gaming ext fun num mouse)
-          (k l) @dotb 55 first-release (base gaming ext fun num mouse)
-          (r t) '     55 first-release (base gaming ext fun num mouse)
-          (i o) @gte  55 first-release (base gaming ext fun num mouse)
+          _    _    _    _    _    _    _    _    _    _    _    _    _    _    _
+          _    _    f10  f11  f12  _    _    _    f7   f8   f9   _    _    _
+          _    _    _    _    _    _    _    _    f4   f5   f6   _    _
+          _    _    _    _    _    _    _    _    f1   f2   f3   _
+          _    _    _              _                   _    _    _
         ''
         else ''
-          (i o) @neq  55 first-release (base gaming ext fun num mouse)
-          (e r) @lte  55 first-release (base gaming ext fun num mouse)
-          (y u) grv   55 first-release (base gaming ext fun num mouse)
-          (k l) @arw  55 first-release (base gaming ext fun num mouse)
-          (j k) @dotb 55 first-release (base gaming ext fun num mouse)
-          (r t) '     55 first-release (base gaming ext fun num mouse)
-          (u i) @gte  55 first-release (base gaming ext fun num mouse)
+          _    _    _    _    _    _    _    _    _    _    _    _    _    _    _
+          _    _    f10  f11  f12  _    _    f7   f8   f9   _    _    _    _
+          _    _    _    _    _    _    _    f4   f5   f6   _    _    _
+          _    _    _    _    _    _    _    f1   f2   f3   _    _
+          _    _    _              _                   _    _    _
+        '';
+
+      rightChords =
+        if isWide
+        then ''
+          (u i) '     55 first-release (base nav num fn)
+          (i o) @gte  55 first-release (base nav num fn)
+          (, .) C-bspc 55 first-release (base sym num fn)
+        ''
+        else ''
+          (y u) '     55 first-release (base nav num fn)
+          (u i) @gte  55 first-release (base nav num fn)
+          (m ,) C-bspc 55 first-release (base sym num fn)
         '';
     in ''
-      (deflocalkeys-linux
-        mstop 166
-      )
-
       (defsrc
         esc  grv  1    2    3    4    5    6    7    8    9    0    -    =    bspc
         tab  q    w    e    r    t    y    u    i    o    p    [    ]    \
@@ -136,37 +107,39 @@
         lctl lmet lalt           spc                 ralt rmet rctl
       )
 
+      (defvirtualkeys
+        swalt lalt
+        capslk nop0
+      )
+
       (defalias
-        ext  (layer-while-held ext)
-        mou  (layer-while-held mouse)
+        nav  (multi (layer-while-held nav) (on-release release-vkey swalt))
         sym  (layer-while-held sym)
-        fun  (layer-while-held fun)
-        snum (tap-hold-press 200 200 spc (layer-while-held num))
+        num  (layer-while-held num)
+        ofn  (one-shot 2000 (layer-while-held fn))
 
         oa   (one-shot 2000 lalt)
         oc   (one-shot 2000 lctl)
         om   (one-shot 2000 lmet)
         os   (one-shot 2000 lsft)
 
-        msl  (movemouse-accel-left 10 1000 2 10)
-        msd  (movemouse-accel-down 10 1000 2 10)
-        msu  (movemouse-accel-up 10 1000 2 10)
-        msr  (movemouse-accel-right 10 1000 2 10)
-        mwl  (mwheel-left 50 120)
-        mwd  (mwheel-down 50 120)
-        mwu  (mwheel-up 50 120)
-        mwr  (mwheel-right 50 120)
+        tbl  C-S-tab
+        swp  (multi (on-press press-vkey swalt) tab)
+        tbr  C-tab
+        tbn  (fork C-t (unshift lctl w) (lsft rsft))
+        lch  M-spc
+        pu   (fork pgup (multi (release-key lsft) (release-key rsft) (mwheel-up 50 120)) (lsft rsft))
+        pd   (fork pgdn (multi (release-key lsft) (release-key rsft) (mwheel-down 50 120)) (lsft rsft))
+        cw   (switch
+               ((input virtual capslk)) (multi caps (on-press release-vkey capslk)) break
+               (lsft rsft) (multi (unshift caps) (on-press press-vkey capslk)) break
+               () (caps-word-toggle 65535) break)
 
-        bk   A-left
-        fw   A-rght
-        fd   C-f
         un   C-z
         ct   C-x
-        cret C-ret
         cp   C-c
         ps   C-v
-        tcp  C-S-c
-        tps  C-S-v
+        rdo  C-y
 
         ex   S-1
         at   S-2
@@ -194,38 +167,27 @@
         arw  (macro = S-.)
         dotb (macro . S-[)
 
-        l0   (layer-switch base)
-        l1   (layer-switch gaming)
-        gex  (switch ((and lctl lalt)) (layer-switch base) break () esc break)
-        cgex (switch ((and lctl lalt)) (layer-switch base) break () caps break)
+        we   (switch ((layer nav)) C-min break () @neq break)
+        er   (switch ((layer nav)) C-eql break () @lte break)
+        rt   (switch ((layer nav)) C-S-t break () grv break)
       )
 
       (defchordsv2
-        ${symChords}
+        (w e)   @we   55 first-release (base num fn)
+        (e r)   @er   55 first-release (base num fn)
+        (r t)   @rt   55 first-release (base num fn)
+        (w e r) C-0   55 first-release (base sym num fn)
+        (s d)   @arw  55 first-release (base nav num fn)
+        (d f)   @dotb 55 first-release (base nav num fn)
+        ${rightChords}
       )
 
       (deflayer base
         ${baseRows}
       )
 
-      (deflayer gaming
-        @gex grv  1    2    3    4    5    6    7    8    9    0    -    =    bspc
-        tab  q    w    e    r    t    y    u    i    o    p    [    ]    \
-        @cgex a   s    d    f    g    h    j    k    l    scln '    ret
-        lsft z    x    c    v    b    n    m    ,    .    /    rsft
-        lctl lmet lalt           spc                 ralt rmet rctl
-      )
-
-      (deflayer ext
-        ${extRows}
-      )
-
-      (deflayer mouse
-        ${mouseRows}
-      )
-
-      (deflayer fun
-        ${funRows}
+      (deflayer nav
+        ${navRows}
       )
 
       (deflayer sym
@@ -234,6 +196,10 @@
 
       (deflayer num
         ${numRows}
+      )
+
+      (deflayer fn
+        ${fnRows}
       )
     '';
   in {
@@ -259,7 +225,7 @@
               "kanata-ansi"
             )
           '';
-          config = mkSeniplyConfig true;
+          config = mkFerrisConfig true;
         };
         alice = {
           devices = [];
@@ -274,7 +240,7 @@
               "Akko Keyboard"
             )
           '';
-          config = mkSeniplyConfig false;
+          config = mkFerrisConfig false;
         };
       };
     };
