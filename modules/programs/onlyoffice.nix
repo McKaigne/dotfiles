@@ -11,6 +11,8 @@ in {
   # The interface in Noctalia's colours: Noctalia renders the theme into
   # OnlyOffice's own themes folder, which it reads at startup, and
   # UITheme names that file (a local theme is selected by file, not id).
+  # titlebar=system drops OnlyOffice's own window buttons; Umbriel draws
+  # no title bar, so the window has none.
   flake.modules.homeManager.onlyoffice = {
     lib,
     pkgs,
@@ -20,6 +22,7 @@ in {
       text = ''
         [General]
         UITheme=noctalia.json
+        titlebar=system
       '';
       force = false;
     };
