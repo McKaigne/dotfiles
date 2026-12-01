@@ -111,6 +111,16 @@
   (interactive)
   (if (region-active-p) (meow-change-save) (meow-change)))
 
+(defun nixmacs-beacon-change ()
+  "Change at every beacon cursor, as `nixmacs-change' does at one."
+  (interactive)
+  (if (region-active-p) (meow-beacon-change-save) (meow-beacon-change-char)))
+
+(defun nixmacs-beacon-delete ()
+  "Delete at every beacon selection, as `nixmacs-delete' does at one."
+  (interactive)
+  (if (region-active-p) (meow-beacon-kill-delete) (meow-beacon-noop)))
+
 (use-package meow
   :demand t
   :custom
@@ -134,6 +144,8 @@
                    (image-mode . motion)
                    (doc-view-mode . motion)))
     (add-to-list 'meow-mode-state-list entry))
+  (define-key meow-beacon-state-keymap [remap nixmacs-change] #'nixmacs-beacon-change)
+  (define-key meow-beacon-state-keymap [remap nixmacs-delete] #'nixmacs-beacon-delete)
   (meow-global-mode 1)
   (add-hook 'server-after-make-frame-hook #'nixmacs-meow-faces)
   (add-hook 'enable-theme-functions #'nixmacs-meow-faces))
