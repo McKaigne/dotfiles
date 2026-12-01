@@ -14,7 +14,9 @@
 
 (defun nixmacs-flatten-frame (&rest _)
   "Give bars, fringes and dividers the theme's background, with no borders."
-  (when-let* ((background (face-background 'default nil t))
+  (when-let* ((background (face-background 'default (seq-find #'display-graphic-p
+                                                               (frame-list))
+                                           t))
               ((string-match-p "\\`#[[:xdigit:]]\\{6\\}\\'" background)))
     (dolist (face nixmacs-flat-faces)
       (when (facep face)
@@ -39,6 +41,7 @@
       (doom-modeline-refresh-bars))))
 
 (add-hook 'enable-theme-functions #'nixmacs-flatten-frame 85)
+(add-hook 'server-after-make-frame-hook #'nixmacs-flatten-frame)
 
 (use-package spacious-padding
   :demand t
