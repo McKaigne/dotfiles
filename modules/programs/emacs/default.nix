@@ -136,6 +136,7 @@
           nerd-icons-completion
           nerd-icons-corfu
           yasnippet
+          yasnippet-snippets
           avy
           ace-window
           vundo
