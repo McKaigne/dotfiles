@@ -27,10 +27,11 @@
         # Same rule as the weekly nh clean (nix.nix): keeps 14 days of rollbacks.
         nclean = "nh clean all --keep-since 14d";
         nsearch = "nh search";
+        nrd = "nix run .#dev";
 
         # Emacs: open in a new frame without tying up the terminal.
         e = "emacsclient -n";
-        erestart = "systemctl --user restart emacs";
+        er = "systemctl --user restart emacs";
 
         # Wipe shell history: atuin's database and fish's own.
         hclear = "atuin search --delete-it-all && builtin history clear";
@@ -46,11 +47,8 @@
         # Services and logs.
         scu = "systemctl --user";
         jfu = "journalctl --user -f -u";
-        jf = "journalctl -f -u";
 
-        # Clipboard: paste into a file, or (anywhere on the line) pipe into
-        # the clipboard, a pager or a search.
-        wp = "wl-paste >";
+        # Clipboard, pager or search: pipe into them anywhere on the line.
         C = {
           position = "anywhere";
           expansion = "| wl-copy";
@@ -66,21 +64,20 @@
         mkd = "mkdir -p";
 
         ga = "git add -A";
-        gstage = "git add -A";
         gpatch = "git add -p";
         gundo = "git reset --soft HEAD~1";
         gunstage = "git restore --staged .";
         gwipe = "git reset --hard HEAD";
         gamend = "git commit --amend --no-edit";
-        gst = "git status";
+        gstat = "git status";
         gc = "git commit -m";
-        gdiff = "git diff";
-        gdiffs = "git diff --staged";
+        gd = "git diff";
+        gds = "git diff --staged";
         gp = "git push";
-        gpushf = "git push --force-with-lease";
+        gpf = "git push --force-with-lease";
         gpl = "git pull";
         glg = "git log --oneline --graph -n 20";
-        gbranch = "git switch";
+        gsw = "git switch";
         gnew = "git switch -c";
 
         nlaunch = "noctalia msg panel-toggle launcher";
@@ -98,19 +95,13 @@
         nfocus = "umbriel msg window-focus";
         nwins = "umbriel msg windows";
         nwork = "umbriel msg workspaces";
-        nmon = "umbriel msg outputs";
 
         zq = "zoxide query";
         zql = "zoxide query -l";
         za = "zoxide add";
         zr = "zoxide remove";
 
-        l = "ls -alh";
-        ll = "ls -l";
-        bottom = "btop";
-        btm = "btop";
-        n = "nnn";
-        g = "git";
+        gor = "go run .";
       };
 
       interactiveShellInit = ''
