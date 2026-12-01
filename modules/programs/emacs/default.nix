@@ -256,6 +256,11 @@
         recursive = true;
         force = true;
       };
+      "emacs/snippets" = {
+        source = ./snippets;
+        recursive = true;
+        force = true;
+      };
       "emacs/splash.png".source = ./splash.png;
       "emacs/paths.el".text = ''
         ;;; paths.el -*- lexical-binding: t -*-
