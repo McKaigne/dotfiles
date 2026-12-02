@@ -108,6 +108,111 @@
     (nixmacs-modeline-directory (doom-modeline-face 'doom-modeline-buffer-path)))
   (doom-modeline-mode 1))
 
+(defface nixmacs-faded
+  '((t :inherit shadow))
+  "Face for secondary text: paths, annotations and hints.")
+
+(defvar nixmacs-label-cache (make-hash-table :test #'equal))
+
+(defun nixmacs-mix-colors (color base amount)
+  "Mix hex COLOR into hex BASE by AMOUNT, from 0 to 1."
+  (let ((rgb (and (stringp color) (color-values-from-color-spec color)))
+        (under (and (stringp base) (color-values-from-color-spec base))))
+    (if (and rgb under)
+        (apply #'format "#%02x%02x%02x"
+               (cl-mapcar (lambda (a b) (round (/ (+ (* amount a) (* (- 1 amount) b)) 257.0)))
+                          rgb under))
+      color)))
+
+(defun nixmacs-shade (amount)
+  "Return the theme's text color mixed into its background by AMOUNT."
+  (nixmacs-mix-colors (face-foreground 'default nil t)
+                      (face-background 'default nil t) amount))
+
+(defun nixmacs-faded-color ()
+  "Return the theme's text color faded halfway into the background."
+  (nixmacs-shade 0.5))
+
+(defun nixmacs-svg-label (text color &optional filled)
+  "Return a rounded label showing TEXT in COLOR, FILLED or outlined."
+  (require 'svg-lib)
+  (let ((key (list text color filled)))
+    (or (gethash key nixmacs-label-cache)
+        (puthash key
+                 (let ((page (face-background 'default nil t)))
+                   (svg-lib-tag text nil
+                                :font-family nixmacs-font :font-weight 500
+                                :foreground (if filled page color)
+                                :background (if filled color page)
+                                :stroke (if filled 0 1) :radius 4
+                                :padding 1 :margin 0))
+                 nixmacs-label-cache))))
+
+(defun nixmacs-set-face (face &rest attributes)
+  "Set ATTRIBUTES on FACE when it exists."
+  (when (facep face)
+    (apply #'set-face-attribute face nil attributes)))
+
+(defun nixmacs-quiet-faces (&rest _)
+  "Fade secondary text and keep highlights subtle."
+  (let ((text (face-foreground 'default nil t))
+        (faded (nixmacs-faded-color))
+        (subtle (nixmacs-shade 0.07))
+        (strong (nixmacs-shade 0.16))
+        (salient (face-foreground 'font-lock-function-name-face nil t)))
+    (when (and (stringp text) (stringp faded) (stringp subtle) (stringp salient))
+      (clrhash nixmacs-label-cache)
+      (set-face-attribute 'nixmacs-faded nil :inherit nil :foreground faded)
+      (nixmacs-set-face 'vertico-current :inherit nil :background subtle :extend t)
+      (nixmacs-set-face 'vertico-group-title :inherit 'nixmacs-faded :slant 'normal)
+      (nixmacs-set-face 'vertico-group-separator :inherit 'nixmacs-faded :strike-through t)
+      (dolist (face '(orderless-match-face-0 orderless-match-face-1 orderless-match-face-2
+                      orderless-match-face-3 completions-common-part))
+        (nixmacs-set-face face :inherit nil :background 'unspecified
+                           :foreground salient :weight 'bold))
+      (dolist (face (face-list))
+        (when (and (string-prefix-p "marginalia-" (symbol-name face))
+                   (not (eq face 'marginalia-key)))
+          (set-face-attribute face nil :inherit 'nixmacs-faded :foreground 'unspecified
+                              :background 'unspecified :weight 'normal :slant 'normal)))
+      (nixmacs-set-face 'marginalia-key :inherit nil :foreground text :weight 'semibold)
+      (nixmacs-set-face 'corfu-default :background subtle :foreground text)
+      (nixmacs-set-face 'corfu-current :inherit nil :background strong :foreground text
+                         :weight 'semibold)
+      (nixmacs-set-face 'corfu-border :background faded)
+      (nixmacs-set-face 'corfu-bar :background faded)
+      (nixmacs-set-face 'corfu-annotations :inherit 'nixmacs-faded :foreground 'unspecified)
+      (nixmacs-set-face 'corfu-deprecated :inherit 'nixmacs-faded :foreground 'unspecified
+                         :strike-through t)
+      (dolist (face '(mode-line mode-line-active))
+        (nixmacs-set-face face :background subtle :foreground faded))
+      (nixmacs-set-face 'mode-line-inactive :foreground faded)
+      (nixmacs-set-face 'mode-line-buffer-id :foreground text :weight 'semibold)
+      (nixmacs-set-face 'doom-modeline-buffer-file :inherit nil :foreground text
+                         :weight 'semibold)
+      (nixmacs-set-face 'doom-modeline-buffer-modified :inherit nil :foreground salient
+                         :weight 'semibold)
+      (dolist (face '(doom-modeline-buffer-path doom-modeline-buffer-major-mode
+                      doom-modeline-buffer-minor-mode doom-modeline-project-dir
+                      doom-modeline-info))
+        (nixmacs-set-face face :inherit 'nixmacs-faded :foreground 'unspecified
+                           :weight 'normal))
+      (when (facep 'doom-modeline-bar)
+        (set-face-attribute 'doom-modeline-bar nil :background subtle)
+        (set-face-attribute 'doom-modeline-bar-inactive nil
+                            :background (face-background 'default nil t))
+        (doom-modeline-refresh-bars))
+      (dolist (face '(dashboard-banner-logo-title dashboard-footer-face
+                      dashboard-footer-icon-face dashboard-navigator))
+        (nixmacs-set-face face :inherit 'nixmacs-faded :foreground 'unspecified
+                           :slant 'normal))
+      (nixmacs-set-face 'dashboard-heading :inherit 'nixmacs-faded :foreground 'unspecified
+                         :weight 'semibold))))
+
+(add-hook 'enable-theme-functions #'nixmacs-quiet-faces 90)
+(add-hook 'server-after-make-frame-hook #'nixmacs-quiet-faces 90)
+(add-hook 'after-init-hook #'nixmacs-quiet-faces 90)
+
 (load-theme 'noctalia t)
 
 (defun nixmacs-transparent-background (&rest _)
@@ -197,6 +302,38 @@
      ("DONE" . nixmacs-label-note)))
   :config
   (global-hl-todo-mode 1))
+
+(defun nixmacs-todo-label (keyword)
+  "Return the rounded label for comment KEYWORD, or nil when it has no face."
+  (when-let* ((entry (seq-find (lambda (entry)
+                                 (string-match-p (concat "\\`" (car entry) "\\'") keyword))
+                               hl-todo-keyword-faces))
+              (face (cdr entry))
+              (color (face-foreground face nil t)))
+    (nixmacs-svg-label keyword color
+                       (memq face '(nixmacs-label-todo nixmacs-label-next nixmacs-label-fix)))))
+
+(defun nixmacs-todo-labels (limit)
+  "Draw comment keywords up to LIMIT as rounded labels."
+  (when (display-graphic-p)
+    (let ((case-fold-search nil)
+          (regexp (concat "\\_<\\(" (mapconcat #'car hl-todo-keyword-faces "\\|") "\\)\\_>")))
+      (while (re-search-forward regexp limit t)
+        (let ((start (match-beginning 1))
+              (end (match-end 1))
+              (keyword (match-string 1)))
+          (when-let* (((save-excursion (nth 4 (syntax-ppss start))))
+                      (label (save-match-data (save-excursion (nixmacs-todo-label keyword)))))
+            (put-text-property start end 'display label))
+          (goto-char end)))))
+  nil)
+
+(defun nixmacs-todo-labels-setup ()
+  "Show comment keywords in this buffer as rounded labels."
+  (add-to-list (make-local-variable 'font-lock-extra-managed-props) 'display)
+  (font-lock-add-keywords nil '((nixmacs-todo-labels)) t))
+
+(add-hook 'prog-mode-hook #'nixmacs-todo-labels-setup)
 
 (unless standard-display-table
   (setq standard-display-table (make-display-table)))

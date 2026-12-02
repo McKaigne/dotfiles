@@ -97,6 +97,10 @@
                              (projects . "nf-oct-briefcase")
                              (registers . "nf-oct-database")))
   :config
+  (defun nixmacs-dashboard-faded-icon (icon-for-file file &rest args)
+    "Draw the dashboard's file icons in the faded color."
+    (apply icon-for-file file :face 'nixmacs-faded args))
+  (advice-add 'dashboard-icon-for-file :around #'nixmacs-dashboard-faded-icon)
   (setq dashboard-navigator-buttons
         `(((,(nerd-icons-mdicon "nf-md-github" :height 1.4)
             "Homepage" "Visit homepage (H)"

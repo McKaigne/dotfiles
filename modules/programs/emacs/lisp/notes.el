@@ -41,8 +41,6 @@
             (file-in-directory-p (file-truename buffer-file-name)
                                  (file-truename org-directory)))))
 
-(defvar nixmacs-org-label-cache (make-hash-table :test #'equal))
-
 (defface nixmacs-org-faded
   '((t :inherit shadow))
   "Face for secondary text in notes: the title, meta lines and dates.")
@@ -55,27 +53,10 @@
   '((t :inherit (font-lock-type-face link)))
   "Face for links to web pages.")
 
-(defun nixmacs-mix-colors (color base amount)
-  "Mix hex COLOR into hex BASE by AMOUNT, from 0 to 1."
-  (let ((rgb (and (stringp color) (color-values-from-color-spec color)))
-        (under (and (stringp base) (color-values-from-color-spec base))))
-    (if (and rgb under)
-        (apply #'format "#%02x%02x%02x"
-               (cl-mapcar (lambda (a b) (round (/ (+ (* amount a) (* (- 1 amount) b)) 257.0)))
-                          rgb under))
-      color)))
-
-(defun nixmacs-org-faded-color ()
-  "Return the theme's text color faded halfway into the background."
-  (nixmacs-mix-colors (face-foreground 'default nil t)
-                      (face-background 'default nil t) 0.5))
-
 (defun nixmacs-org-faces (&rest _)
   "Give notes one size, weight for structure and a faded color for the rest."
   (when (featurep 'org)
-    (clrhash nixmacs-org-label-cache)
-    (set-face-attribute 'nixmacs-org-faded nil :inherit nil
-                        :foreground (nixmacs-org-faded-color))
+    (set-face-attribute 'nixmacs-org-faded nil :inherit 'nixmacs-faded)
     (dotimes (level 8)
       (set-face-attribute (intern (format "org-level-%d" (1+ level))) nil
                           :inherit 'default :height 1.0
@@ -125,36 +106,22 @@
     (org-link-set-parameters type :face 'nixmacs-org-web-link))
   (nixmacs-org-faces))
 
-(defun nixmacs-org-label (text color &optional filled)
-  "Return a rounded label showing TEXT in COLOR, FILLED or outlined."
-  (let ((key (list text color filled)))
-    (or (gethash key nixmacs-org-label-cache)
-        (puthash key
-                 (let ((page (face-background 'default nil t)))
-                   (svg-lib-tag text nil
-                                :font-family nixmacs-font :font-weight 500
-                                :foreground (if filled page color)
-                                :background (if filled color page)
-                                :stroke (if filled 0 1) :radius 4
-                                :padding 1 :margin 0))
-                 nixmacs-org-label-cache))))
-
 (defun nixmacs-org-keyword-label (keyword)
   "Return the label for todo KEYWORD."
   (let ((text (face-foreground 'default nil t))
         (accent (face-foreground 'font-lock-function-name-face nil t)))
     (pcase keyword
-      ("NEXT" (nixmacs-org-label keyword text t))
-      ("TODO" (nixmacs-org-label keyword accent t))
-      ("WAIT" (nixmacs-org-label keyword accent))
-      (_ (nixmacs-org-label keyword (nixmacs-org-faded-color))))))
+      ("NEXT" (nixmacs-svg-label keyword text t))
+      ("TODO" (nixmacs-svg-label keyword accent t))
+      ("WAIT" (nixmacs-svg-label keyword accent))
+      (_ (nixmacs-svg-label keyword (nixmacs-faded-color))))))
 
 (defun nixmacs-org-priority-label (priority)
   "Return the label for PRIORITY, a character from A to C."
   (pcase priority
-    (?A (nixmacs-org-label "A" (face-foreground 'error nil t) t))
-    (?B (nixmacs-org-label "B" (face-foreground 'font-lock-function-name-face nil t)))
-    (_ (nixmacs-org-label (string priority) (nixmacs-org-faded-color)))))
+    (?A (nixmacs-svg-label "A" (face-foreground 'error nil t) t))
+    (?B (nixmacs-svg-label "B" (face-foreground 'font-lock-function-name-face nil t)))
+    (_ (nixmacs-svg-label (string priority) (nixmacs-faded-color)))))
 
 (defun nixmacs-org-tag-labels (start end)
   "Show the tags between START and END as labels and return their pixel width."
@@ -164,7 +131,7 @@
     (save-excursion
       (goto-char start)
       (while (re-search-forward ":\\([^:\n]+\\)" (1- end) t)
-        (let ((image (nixmacs-org-label (match-string 1) color)))
+        (let ((image (nixmacs-svg-label (match-string 1) color)))
           (put-text-property (match-beginning 0) (match-beginning 1) 'display
                              '(space :width 0.5))
           (put-text-property (match-beginning 1) (match-end 1) 'display image)
