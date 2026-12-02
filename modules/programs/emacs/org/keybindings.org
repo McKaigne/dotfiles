@@ -226,9 +226,10 @@ Escape to the program. ~C-.~ and the pane keys (~M-j~, ~M-k~, ~M-RET~ …) stay 
 | Key | Action | Command |
 |-----+--------+---------|
 | ~SPC n a~ | agenda | ~nixmacs-agenda~ |
-| ~SPC n f~ | find or create note | ~denote-open-or-create~ |
-| ~SPC n i~ | insert note link | ~denote-link-or-create~ |
-| ~SPC n j~ | daily review | ~nixmacs-daily-review~ |
+| ~SPC n f~ | find or create note | ~org-roam-node-find~ |
+| ~SPC n g~ | note graph | ~org-roam-ui-open~ |
+| ~SPC n i~ | insert note link | ~org-roam-node-insert~ |
+| ~SPC n l~ | backlinks | ~org-roam-buffer-toggle~ |
 | ~SPC n n~ | capture to inbox | ~nixmacs-capture~ |
 | ~SPC n p~ | process inbox item | ~nixmacs-process-item~ |
 | ~SPC n r~ | weekly review | ~nixmacs-weekly-review~ |

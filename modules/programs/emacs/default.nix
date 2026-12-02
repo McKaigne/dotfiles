@@ -166,10 +166,11 @@
           org-modern
           org-appear
           org-tidy
-          denote
-          denote-journal
-          denote-org
-          consult-denote
+          org-roam
+          consult-org-roam
+          org-roam-ui
+          mixed-pitch
+          svg-lib
           org-super-agenda
           nix-ts-mode
           markdown-mode
@@ -270,6 +271,7 @@
         (defvar nixmacs-org-directory "${orgDir}/")
         (defvar nixmacs-ghostel-module-directory "${ghostelDir}/")
         (defvar nixmacs-font "${style.font}")
+        (defvar nixmacs-ui-font "${style.uiFont}")
         (defvar nixmacs-glass ${toString (builtins.floor (style.opacity * 100))})
       '';
     };
@@ -291,7 +293,6 @@
       orgDir=${lib.escapeShellArg orgDir}
       if [ -z "''${DRY_RUN_CMD:-}" ]; then
         mkdir -p "$orgDir/notes" "$orgDir/files"
-        [ -f "$orgDir/inbox.org" ] || install -m 0644 ${./org/inbox.org} "$orgDir/inbox.org"
         [ -f "$orgDir/gtd.org" ] || install -m 0644 ${./org/gtd.org} "$orgDir/gtd.org"
       fi
     '';

@@ -353,9 +353,10 @@
 
 (nixmacs-define-menu nixmacs-notes-map
   ("a" "agenda" nixmacs-agenda)
-  ("f" "find or create note" denote-open-or-create)
-  ("i" "insert note link" denote-link-or-create)
-  ("j" "daily review" nixmacs-daily-review)
+  ("f" "find or create note" org-roam-node-find)
+  ("g" "note graph" org-roam-ui-open)
+  ("i" "insert note link" org-roam-node-insert)
+  ("l" "backlinks" org-roam-buffer-toggle)
   ("n" "capture to inbox" nixmacs-capture)
   ("p" "process inbox item" nixmacs-process-item)
   ("r" "weekly review" nixmacs-weekly-review)

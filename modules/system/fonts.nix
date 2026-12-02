@@ -9,6 +9,7 @@ in {
       noto-fonts-color-emoji
       noto-fonts-cjk-sans
       maple-mono.NF
+      nunito
     ];
 
     # Maple Mono for sans, serif and monospace, so apps without their own font follow it.

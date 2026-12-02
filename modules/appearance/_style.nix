@@ -3,6 +3,10 @@
 {
   font = "Maple Mono NF";
 
+  # Proportional font for interface and prose: GTK, Noctalia, the greeter and
+  # Emacs's mode line and Org text. Terminals and code keep `font`.
+  uiFont = "Nunito";
+
   # Background translucency for the bar, panels, terminals and GTK apps: the
   # 80% Noctalia gives floating panels in its "soft" mode (shell.nix), so
   # everything matches them. Text and images stay opaque; the compositor blurs whatever
