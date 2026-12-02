@@ -53,14 +53,67 @@
   '((t :inherit (font-lock-type-face link)))
   "Face for links to web pages.")
 
+(defface nixmacs-org-bullet
+  '((t :inherit default))
+  "Face for list bullets and numbers.")
+
+(defface nixmacs-org-bold
+  '((t :inherit bold))
+  "Face for bold text in notes.")
+
+(defface nixmacs-org-italic
+  '((t :inherit italic))
+  "Face for italic text in notes.")
+
+(defface nixmacs-org-underline
+  '((t :underline t))
+  "Face for underlined text in notes.")
+
+(defface nixmacs-org-checked
+  '((t :inherit nixmacs-org-faded :strike-through t))
+  "Face for the text of checked list items.")
+
+(defvar nixmacs-org-level-turns '(0.0 0.45 0.6 0.8 0.25)
+  "Hue turns from the theme's primary color for each heading level.")
+
+(defun nixmacs-org-accent (turn)
+  "Return the theme's primary color with its hue turned by TURN of the wheel."
+  (require 'color)
+  (let ((rgb (color-values-from-color-spec
+              (face-foreground 'font-lock-function-name-face nil t))))
+    (if (not rgb)
+        (face-foreground 'default nil t)
+      (pcase-let ((`(,h ,s ,l) (apply #'color-rgb-to-hsl
+                                      (mapcar (lambda (v) (/ v 65535.0)) rgb))))
+        (apply #'color-rgb-to-hex
+               (append (color-hsl-to-rgb (mod (+ h turn) 1.0) (max s 0.45)
+                                         (min (max l 0.68) 0.78))
+                       '(2)))))))
+
 (defun nixmacs-org-faces (&rest _)
-  "Give notes one size, weight for structure and a faded color for the rest."
+  "Give notes one size, a color per heading level and a faded color for meta text."
   (when (featurep 'org)
     (set-face-attribute 'nixmacs-org-faded nil :inherit 'nixmacs-faded)
     (dotimes (level 8)
       (set-face-attribute (intern (format "org-level-%d" (1+ level))) nil
-                          :inherit 'default :height 1.0
-                          :weight 'semibold :foreground 'unspecified))
+                          :inherit 'default :height 1.0 :weight 'semibold
+                          :foreground (nixmacs-org-accent
+                                       (nth (mod level (length nixmacs-org-level-turns))
+                                            nixmacs-org-level-turns))))
+    (set-face-attribute 'nixmacs-org-bullet nil :foreground (nixmacs-org-accent 0.0))
+    (set-face-attribute 'nixmacs-org-bold nil :weight 'bold
+                        :foreground (nixmacs-org-accent 0.0))
+    (set-face-attribute 'nixmacs-org-italic nil :slant 'italic
+                        :foreground (nixmacs-org-accent 0.45))
+    (set-face-attribute 'nixmacs-org-underline nil :underline t
+                        :foreground (nixmacs-org-accent 0.8))
+    (let ((pill (nixmacs-shade 0.1))
+          (block (nixmacs-shade 0.06)))
+      (set-face-attribute 'org-code nil :inherit 'default :background pill
+                          :foreground (nixmacs-org-accent 0.45))
+      (set-face-attribute 'org-verbatim nil :inherit 'default :background pill
+                          :foreground (nixmacs-org-accent 0.6))
+      (set-face-attribute 'org-block nil :inherit 'default :background block :extend t))
     (set-face-attribute 'org-document-title nil :inherit 'nixmacs-org-faded
                         :foreground 'unspecified
                         :height 1.0 :weight 'normal)
@@ -73,6 +126,8 @@
                     org-checkbox-statistics-todo org-checkbox-statistics-done))
       (set-face-attribute face nil :inherit 'nixmacs-org-faded :foreground 'unspecified
                           :background 'unspecified :slant 'normal :height 0.9))
+    (dolist (face '(org-block-begin-line org-block-end-line))
+      (set-face-attribute face nil :background (face-background 'org-block nil t) :extend t))
     (set-face-attribute 'org-headline-done nil :inherit 'nixmacs-org-faded
                         :foreground 'unspecified :strike-through nil)
     (set-face-attribute 'org-quote nil :slant 'italic :inherit 'org-block)
@@ -100,7 +155,13 @@
         org-fontify-whole-heading-line nil
         org-src-fontify-natively t
         org-highlight-latex-and-related '(native)
-        org-blank-before-new-entry '((heading . t) (plain-list-item . auto)))
+        org-blank-before-new-entry '((heading . t) (plain-list-item . auto))
+        org-emphasis-alist '(("*" nixmacs-org-bold)
+                             ("/" nixmacs-org-italic)
+                             ("_" nixmacs-org-underline)
+                             ("=" org-verbatim verbatim)
+                             ("~" org-code verbatim)
+                             ("+" (:strike-through t))))
   (org-link-set-parameters "id" :face 'nixmacs-org-note-link)
   (dolist (type '("http" "https"))
     (org-link-set-parameters type :face 'nixmacs-org-web-link))
@@ -162,12 +223,47 @@
       (goto-char eol)))
   nil)
 
+(defvar nixmacs-org-bullet-glyphs ["●" "○" "◆" "◇"]
+  "List bullets for each nesting depth, repeated past the last one.")
+
+(defun nixmacs-org-list-depth ()
+  "Return how deeply the list item on this line is nested."
+  (save-excursion
+    (let ((indent (current-indentation))
+          (depth 0))
+      (while (and (> indent 0) (zerop (forward-line -1)) (not (looking-at-p "\\*+ ")))
+        (unless (looking-at-p "[ \t]*$")
+          (let ((column (current-indentation)))
+            (when (< column indent)
+              (if (looking-at-p "[ \t]*\\(?:[-+*]\\|[0-9]+[.)]\\)\\(?: \\|$\\)")
+                  (setq depth (1+ depth) indent column)
+                (setq indent 0))))))
+      depth)))
+
+(defun nixmacs-org-bullets (limit)
+  "Draw list bullets by nesting depth up to LIMIT and fade checked items."
+  (while (re-search-forward "^[ \t]*\\([-+*]\\|[0-9]+[.)]\\)\\(?: \\|$\\)" limit t)
+    (let ((start (match-beginning 1))
+          (end (match-end 1)))
+      (unless (or (and (eq (char-after start) ?*) (= start (line-beginning-position)))
+                  (save-match-data (org-in-block-p '("src" "example" "export"))))
+        (if (memq (char-after start) '(?- ?+ ?*))
+            (put-text-property start end 'display
+                               (propertize (aref nixmacs-org-bullet-glyphs
+                                                 (mod (nixmacs-org-list-depth)
+                                                      (length nixmacs-org-bullet-glyphs)))
+                                           'face 'nixmacs-org-bullet))
+          (add-face-text-property start end 'nixmacs-org-bullet))
+        (when (looking-at "\\[X\\][ \t]+\\(.+\\)")
+          (add-face-text-property (match-beginning 1) (match-end 1) 'nixmacs-org-checked)))))
+  nil)
+
 (defun nixmacs-org-setup-buffer ()
   "Set up an Org buffer for reading and writing prose."
   (setq-local line-spacing 0.25)
   (require 'svg-lib)
   (add-to-list (make-local-variable 'font-lock-extra-managed-props) 'display)
-  (font-lock-add-keywords nil '((nixmacs-org-labels)) t)
+  (font-lock-add-keywords nil '((nixmacs-org-labels) (nixmacs-org-bullets)) t)
   (add-hook 'before-save-hook #'nixmacs-org-format-buffer nil t))
 
 (defun nixmacs-org-format-buffer ()
@@ -196,10 +292,10 @@
   :after org
   :demand t
   :custom
-  (org-modern-star 'fold)
-  (org-modern-fold-stars '(("▸" . "▾")))
+  (org-modern-star 'replace)
+  (org-modern-replace-stars "◉✿✸◆◇")
   (org-modern-hide-stars 'leading)
-  (org-modern-list '((?- . "•") (?+ . "◦") (?* . "▪")))
+  (org-modern-list nil)
   (org-modern-checkbox '((?X . "✔") (?- . "◐") (?\s . "○")))
   (org-modern-block-fringe 2)
   (org-modern-keyword '(("title" . "") ("filetags" . "") (t . t)))
