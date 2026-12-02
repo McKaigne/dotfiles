@@ -91,7 +91,7 @@
    '("w" . meow-mark-word)
    '("W" . meow-mark-symbol)
    '("x" . meow-line)
-   '("X" . nixmacs-line-backward)
+   '("X" . meow-goto-line)
    '("y" . meow-save)
    '("Y" . meow-sync-grab)
    '("z" . meow-pop-selection)
@@ -110,14 +110,6 @@
   "Change the selection and save it to the kill ring, as in Helix."
   (interactive)
   (if (region-active-p) (meow-change-save) (meow-change)))
-
-(defun nixmacs-line-backward (n)
-  "Like `meow-line', but select lines upward."
-  (interactive "p")
-  (if (not (equal '(expand . line) (meow--selection-type)))
-      (meow-line (- n))
-    (unless (meow--direction-backward-p) (meow-reverse))
-    (meow-line n)))
 
 (defun nixmacs-beacon-change ()
   "Change at every beacon cursor, as `nixmacs-change' does at one."
