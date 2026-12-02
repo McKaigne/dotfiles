@@ -167,7 +167,14 @@
   (setq-local line-spacing 0.25)
   (require 'svg-lib)
   (add-to-list (make-local-variable 'font-lock-extra-managed-props) 'display)
-  (font-lock-add-keywords nil '((nixmacs-org-labels)) t))
+  (font-lock-add-keywords nil '((nixmacs-org-labels)) t)
+  (add-hook 'before-save-hook #'nixmacs-org-format-buffer nil t))
+
+(defun nixmacs-org-format-buffer ()
+  "Realign every table and recount progress cookies in this buffer."
+  (save-excursion
+    (org-table-map-tables #'org-table-align t)
+    (org-update-statistics-cookies 'all)))
 
 (add-hook 'org-mode-hook #'nixmacs-org-setup-buffer)
 
