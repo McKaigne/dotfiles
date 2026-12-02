@@ -84,7 +84,7 @@
 (add-hook 'enable-theme-functions #'nixmacs-org-faces 95)
 
 (with-eval-after-load 'org
-  (setq org-startup-indented nil
+  (setq org-startup-indented t
         org-startup-with-inline-images t
         org-image-actual-width '(560)
         org-hide-emphasis-markers t
