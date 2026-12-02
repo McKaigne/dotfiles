@@ -492,6 +492,14 @@
   ("w" "ace window" ace-window)
   ("W" "previous window" nixmacs-window-previous))
 
+(nixmacs-define-menu nixmacs-surround-map
+  ("s" "wrap selection" nixmacs-surround-wrap)
+  ("d" "delete pair" nixmacs-surround-delete)
+  ("c" "change pair" nixmacs-surround-change))
+
+(nixmacs-define-keys meow-normal-state-keymap
+  '("S" "surround" nixmacs-surround-map))
+
 (nixmacs-define-menu nixmacs-fold-map
   ("z" "toggle fold" treesit-fold-toggle)
   ("o" "open all folds" treesit-fold-open-all)

@@ -118,6 +118,8 @@
   :defer t
   :custom
   (outline-minor-mode-use-buttons 'in-margins)
+  (outline-minor-mode-cycle t)
+  (outline-minor-mode-cycle-filter (lambda () (not (meow-insert-mode-p))))
   :config
   (define-icon outline-open-in-margins nil
     '((symbol "▾" :face shadow) (text "v" :face shadow))

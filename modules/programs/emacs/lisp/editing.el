@@ -129,6 +129,84 @@
   (interactive)
   (if (region-active-p) (meow-beacon-kill-delete) (meow-beacon-noop)))
 
+(defconst nixmacs-surround-pairs '((?\( . ?\)) (?\[ . ?\]) (?\{ . ?\}) (?< . ?>)))
+
+(defun nixmacs-surround-pair (char)
+  "Return (OPEN . CLOSE) for the pair CHAR opens or closes."
+  (or (assq char nixmacs-surround-pairs)
+      (rassq char nixmacs-surround-pairs)
+      (cons char char)))
+
+(defun nixmacs-surround-sexp-bounds (pair)
+  "Return the bounds of the PAIR sexp around point, using the syntax table."
+  (let* ((ppss (syntax-ppss))
+         (open (cond ((and (eq (car pair) (cdr pair)) (eq (nth 3 ppss) (car pair)))
+                      (nth 8 ppss))
+                     ((eq (char-after) (car pair)) (point))
+                     ((not (eq (car pair) (cdr pair)))
+                      (seq-find (lambda (pos) (eq (char-after pos) (car pair)))
+                                (reverse (nth 9 ppss)))))))
+    (when open
+      (save-excursion
+        (goto-char open)
+        (ignore-errors (forward-sexp) (cons open (1- (point))))))))
+
+(defun nixmacs-surround-line-bounds (char)
+  "Return the bounds of the nearest CHARs around point on this line."
+  (save-excursion
+    (let* ((start (point))
+           (open (search-backward (string char) (pos-bol) t))
+           (close (progn (goto-char start) (search-forward (string char) (pos-eol) t))))
+      (cond ((and open close) (cons open (1- close)))
+            ((eq (char-after start) char)
+             (goto-char (1+ start))
+             (and (search-forward (string char) (pos-eol) t)
+                  (cons start (1- (point)))))))))
+
+(defun nixmacs-surround-bounds (char)
+  "Return (OPEN . CLOSE), the positions of the CHAR pair around point."
+  (let ((pair (nixmacs-surround-pair char)))
+    (or (if (memq (char-syntax (car pair)) '(?\( ?\"))
+            (nixmacs-surround-sexp-bounds pair)
+          (nixmacs-surround-line-bounds char))
+        (user-error "No %c pair around point" char))))
+
+(defun nixmacs-surround-wrap (char)
+  "Wrap the selection in the pair CHAR opens or closes."
+  (interactive (list (read-char "Wrap in: ")))
+  (unless (region-active-p) (user-error "Select something first"))
+  (let ((pair (nixmacs-surround-pair char))
+        (beg (region-beginning))
+        (end (region-end)))
+    (save-excursion
+      (goto-char end)
+      (insert (cdr pair))
+      (goto-char beg)
+      (insert (car pair)))))
+
+(defun nixmacs-surround-delete (char)
+  "Delete the CHAR pair around point."
+  (interactive (list (read-char "Delete pair: ")))
+  (let ((bounds (nixmacs-surround-bounds char)))
+    (save-excursion
+      (goto-char (cdr bounds))
+      (delete-char 1)
+      (goto-char (car bounds))
+      (delete-char 1))))
+
+(defun nixmacs-surround-change (old new)
+  "Replace the OLD pair around point with the pair NEW opens or closes."
+  (interactive (list (read-char "Change pair: ") (read-char "To: ")))
+  (let ((bounds (nixmacs-surround-bounds old))
+        (pair (nixmacs-surround-pair new)))
+    (save-excursion
+      (goto-char (cdr bounds))
+      (delete-char 1)
+      (insert (cdr pair))
+      (goto-char (car bounds))
+      (delete-char 1)
+      (insert (car pair)))))
+
 (use-package meow
   :demand t
   :custom
