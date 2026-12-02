@@ -40,17 +40,6 @@
       (set-face-attribute 'doom-modeline-bar-inactive nil :background background)
       (doom-modeline-refresh-bars))))
 
-(defvar nixmacs-ui-font-faces
-  '(mode-line mode-line-active mode-line-inactive header-line header-line-inactive
-    minibuffer-prompt))
-
-(defun nixmacs-ui-fonts (&rest _)
-  "Draw bars and prompts in the interface font."
-  (dolist (face nixmacs-ui-font-faces)
-    (when (facep face)
-      (set-face-attribute face nil :family nixmacs-ui-font))))
-
-(add-hook 'enable-theme-functions #'nixmacs-ui-fonts 85)
 (add-hook 'enable-theme-functions #'nixmacs-flatten-frame 85)
 (add-hook 'server-after-make-frame-hook #'nixmacs-flatten-frame)
 

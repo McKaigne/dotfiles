@@ -76,13 +76,12 @@
     (clrhash nixmacs-org-label-cache)
     (set-face-attribute 'nixmacs-org-faded nil :inherit nil
                         :foreground (nixmacs-org-faded-color))
-    (set-face-attribute 'variable-pitch nil :family nixmacs-ui-font)
     (dotimes (level 8)
       (set-face-attribute (intern (format "org-level-%d" (1+ level))) nil
-                          :inherit 'default :family nixmacs-ui-font :height 1.0
+                          :inherit 'default :height 1.0
                           :weight 'semibold :foreground 'unspecified))
     (set-face-attribute 'org-document-title nil :inherit 'nixmacs-org-faded
-                        :family nixmacs-ui-font :foreground 'unspecified
+                        :foreground 'unspecified
                         :height 1.0 :weight 'normal)
     (set-face-attribute 'org-document-info nil :inherit 'nixmacs-org-faded
                         :foreground 'unspecified :height 1.0)
@@ -96,7 +95,7 @@
     (set-face-attribute 'org-headline-done nil :inherit 'nixmacs-org-faded
                         :foreground 'unspecified :strike-through nil)
     (set-face-attribute 'org-quote nil :slant 'italic :inherit 'org-block)
-    (set-face-attribute 'org-agenda-structure nil :family nixmacs-ui-font
+    (set-face-attribute 'org-agenda-structure nil
                         :height 1.0 :weight 'semibold)
     (set-face-attribute 'org-agenda-date-today nil :height 1.0 :weight 'semibold
                         :slant 'normal)))
@@ -253,12 +252,6 @@
   :custom
   (org-tidy-properties-style 'invisible)
   (org-tidy-general-drawer-flag nil))
-
-(use-package mixed-pitch
-  :hook (org-mode . mixed-pitch-mode)
-  :config
-  (dolist (face '(org-date org-special-keyword org-property-value org-drawer))
-    (add-to-list 'mixed-pitch-fixed-pitch-faces face)))
 
 (use-package olivetti
   :hook (org-mode . olivetti-mode)

@@ -169,7 +169,6 @@
           org-roam
           consult-org-roam
           org-roam-ui
-          mixed-pitch
           svg-lib
           org-super-agenda
           nix-ts-mode
@@ -271,7 +270,6 @@
         (defvar nixmacs-org-directory "${orgDir}/")
         (defvar nixmacs-ghostel-module-directory "${ghostelDir}/")
         (defvar nixmacs-font "${style.font}")
-        (defvar nixmacs-ui-font "${style.uiFont}")
         (defvar nixmacs-glass ${toString (builtins.floor (style.opacity * 100))})
       '';
     };
