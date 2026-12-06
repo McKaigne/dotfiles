@@ -49,18 +49,23 @@
     (upcase (symbol-name meow--current-state))))
 
 (defun nixmacs-modeline-status ()
-  "Return the Meow state as a rounded svg badge colored by buffer status."
-  (let* ((text (or (nixmacs-meow-state)
-                   (cond (buffer-read-only "RO") ((buffer-modified-p) "**") (t "RW"))))
+  "Return the Meow state joined to the buffer status as rounded svg badges."
+  (let* ((state (nixmacs-meow-state))
+         (status (cond (buffer-read-only "RO") ((buffer-modified-p) "**") (t "RW")))
          (active (eq (get-buffer-window) nano-modeline--selected-window))
          (color (cond ((not active) (nixmacs-faded-color))
                       ((and (buffer-modified-p) (not buffer-read-only))
                        (face-foreground 'font-lock-function-name-face nil t))
-                      (t (face-foreground 'default nil t)))))
-    (if (and (display-graphic-p) (stringp color))
-        (propertize text 'display
-                    (nixmacs-svg-label text color (and active (not buffer-read-only))))
-      (nano-modeline-buffer-status text))))
+                      (t (face-foreground 'default nil t))))
+         (filled (and active (not buffer-read-only))))
+    (cond ((not (and (display-graphic-p) (stringp color)))
+           (nano-modeline-buffer-status (or state status)))
+          (state
+           (concat (propertize state 'display
+                               (nixmacs-svg-label state color filled 'right))
+                   (propertize status 'display
+                               (nixmacs-svg-label status color nil 'left))))
+          (t (propertize status 'display (nixmacs-svg-label status color filled))))))
 
 (defun nixmacs-modeline-crumbs ()
   "Return the breadcrumb to the definition at point, faded."
@@ -101,6 +106,11 @@
 
 (use-package nano-modeline
   :demand t
+  :init
+  (dolist (face '(nano-modeline-active nano-modeline-status nano-modeline--empty-face
+                  nano-modeline-button-active-face nano-modeline-button-inactive-face
+                  nano-modeline-button-highlight-face))
+    (face-spec-set face '((t)) 'face-defface-spec))
   :custom
   (nano-modeline-position #'nano-modeline-header)
   (nano-modeline-faces
@@ -134,7 +144,7 @@
   "Face for text that must catch the eye.")
 
 (defface nixmacs-strong
-  '((t :inherit bold))
+  '((t :weight semibold))
   "Face for structural text such as headings.")
 
 (defface nixmacs-subtle
@@ -162,20 +172,46 @@
   "Return the theme's text color faded halfway into the background."
   (nixmacs-shade 0.5))
 
-(defun nixmacs-svg-label (text color &optional filled)
-  "Return a rounded label showing TEXT in COLOR, FILLED or outlined."
-  (require 'svg-lib)
-  (let ((key (list text color filled)))
+(defun nixmacs-svg-label (text color &optional filled crop)
+  "Return a rounded label showing TEXT in COLOR, FILLED or outlined.
+CROP is left or right to join the label to a neighbor on that side: that
+side gets square corners, and a left crop leaves the seam to the neighbor."
+  (require 'svg)
+  (let* ((char-width (window-font-width))
+         (line-height (+ (window-font-height)
+                         (if (integerp line-spacing) line-spacing 0)))
+         (key (list text color filled crop char-width line-height)))
     (or (gethash key nixmacs-label-cache)
-        (puthash key
-                 (let ((page (face-background 'default nil t)))
-                   (svg-lib-tag text nil
-                                :font-family nixmacs-font :font-weight 500
-                                :foreground (if filled page color)
-                                :background (if filled color page)
-                                :stroke (if filled 0 1) :radius 4
-                                :padding 1 :margin 0))
+        (puthash key (nixmacs-svg-label-draw text color filled crop
+                                             char-width line-height)
                  nixmacs-label-cache))))
+
+(defun nixmacs-svg-label-draw (text color filled crop char-width line-height)
+  "Draw the label for `nixmacs-svg-label' with CHAR-WIDTH and LINE-HEIGHT."
+  (let* ((page (face-background 'default nil t))
+         (width (* (1+ (length text)) char-width))
+         (height (round (* 0.9 line-height)))
+         (stroke (if filled 0 1))
+         (radius 4)
+         (scale (/ (float (window-font-height)) (frame-char-height)))
+         (font-size (* scale (aref (font-info (face-font 'default)) 2)))
+         (svg (svg-create width height)))
+    (cl-flet ((shape (x y w h fill r)
+                (svg-rectangle svg x y w h :fill fill :rx r)
+                (when (eq crop 'left)
+                  (svg-rectangle svg x y (/ w 2.0) h :fill fill))
+                (when (eq crop 'right)
+                  (svg-rectangle svg (+ x (/ w 2.0)) y (/ w 2.0) h :fill fill))))
+      (shape 0 0 width height color radius)
+      (unless filled
+        (let ((inset (if (eq crop 'left) 0 stroke)))
+          (shape inset stroke (- width inset stroke) (- height (* 2 stroke))
+                 page (- radius stroke)))))
+    (svg-text svg text :font-family nixmacs-font :font-weight 500
+              :font-size font-size :fill (if filled page color)
+              :x (/ width 2.0) :y (/ height 2.0)
+              :text-anchor "middle" :dominant-baseline "central")
+    (svg-image svg :ascent 'center)))
 
 (defun nixmacs-set-face (face &rest attributes)
   "Set ATTRIBUTES on FACE when it exists."
