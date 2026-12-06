@@ -464,12 +464,12 @@ FINDER takes a line's start and end and returns (BEG END HELP) marks."
           "\\)\\b"))
 
 (defconst nixmacs-prose-checks-available
-  '((filler "Filler words" "Filler word: cut it or say it plainer")
+  '((rhythm "Sentence rhythm" nil)
+    (filler "Filler words" "Filler word: cut it or say it plainer")
     (passive "Passive voice" "Passive voice: say who does it")
     (doubled "Doubled words" "The same word twice in a row")
     (cliche "Clichés" "Cliché: say it your own way")
     (confused "Easily confused words" nil)
-    (rhythm "Sentence rhythm" nil)
     (repeat "Repeated uncommon words" nil)
     (vague "Vague pronouns" "Vague pronoun: name what “this” or “that” is")))
 
@@ -483,17 +483,16 @@ FINDER takes a line's start and end and returns (BEG END HELP) marks."
 
 (dolist (check nixmacs-prose-checks-available)
   (custom-declare-face (intern (format "nixmacs-prose-%s" (car check)))
-                       '((t :underline (:style wave)))
+                       '((t))
                        (format "Face for the %s prose check." (downcase (nth 1 check)))))
 
 (defun nixmacs-prose-faces (&rest _)
-  "Color the word classes, dialogue and each check's wavy underline from the theme."
+  "Color the word classes, dialogue and each check's marked text from the theme."
   (pcase-dolist (`(,face . ,source) nixmacs-word-colors)
     (set-face-attribute face nil :foreground (face-foreground source nil t)))
   (pcase-dolist (`(,check . ,source) nixmacs-prose-check-colors)
     (set-face-attribute (intern (format "nixmacs-prose-%s" check)) nil
-                        :underline (list :style 'wave
-                                         :color (face-foreground source nil t)))))
+                        :foreground (face-foreground source nil t))))
 
 (add-hook 'enable-theme-functions #'nixmacs-prose-faces 95)
 (nixmacs-prose-faces)
@@ -573,7 +572,7 @@ FINDER takes a line's start and end and returns (BEG END HELP) marks."
   (nixmacs-prose-refresh))
 
 (define-minor-mode nixmacs-prose-check-mode
-  "Underline filler, passive voice, clichés and other prose habits.
+  "Color filler, passive voice, clichés and other prose habits.
 `nixmacs-prose-checks' picks which checks run."
   :lighter nil
   (if nixmacs-prose-check-mode
