@@ -9,7 +9,7 @@
       frame-resize-pixelwise t
       frame-title-format '("%b — Nixmacs")
       icon-title-format frame-title-format)
-(add-hook 'emacs-startup-hook (lambda () (setq gc-cons-threshold (* 32 1024 1024))))
+(add-hook 'emacs-startup-hook (lambda () (setq gc-cons-threshold (* 64 1024 1024))))
 (load (expand-file-name "paths.el" user-emacs-directory) nil t)
 (menu-bar-mode -1)
 (tool-bar-mode -1)

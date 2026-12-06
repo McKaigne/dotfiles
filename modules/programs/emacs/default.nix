@@ -151,7 +151,6 @@
           vundo
           undo-fu-session
           helpful
-          gcmh
           jinx
           apheleia
           eldoc-box
@@ -179,7 +178,6 @@
           mixed-pitch
           typo
           focus
-          writegood-mode
           binder
           ws-butler
           devdocs

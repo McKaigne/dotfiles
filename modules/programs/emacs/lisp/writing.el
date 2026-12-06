@@ -11,7 +11,7 @@
   (olivetti-mode 1)
   (mixed-pitch-mode 1))
 
-(add-hook 'org-mode-hook #'nixmacs-prose-setup)
+(add-hook 'org-mode-hook #'visual-line-mode)
 
 (use-package mixed-pitch
   :commands mixed-pitch-mode
@@ -122,6 +122,7 @@ centered, type curly quotes and dashes, color dialogue and run the prose checks.
   "Turn on Binder and writing mode in a novel's files."
   (when-let* ((root (nixmacs-novel-root)))
     (binder-mode 1)
+    (nixmacs-prose-setup)
     (unless binder-project-directory
       (binder-cd root))
     (nixmacs-writing-mode 1)))

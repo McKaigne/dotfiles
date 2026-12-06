@@ -256,7 +256,36 @@ FINDER takes a line's start and end and returns (BEG END HELP) marks."
   '("just" "really" "actually" "basically" "simply" "totally" "somehow"
     "suddenly" "definitely" "certainly" "probably" "absolutely" "honestly"
     "seriously" "pretty much" "kind of" "sort of" "a bit" "a little bit"
-    "in order to" "the fact that" "began to" "started to" "seemed to"))
+    "in order to" "the fact that" "began to" "started to" "seemed to"
+    "very" "quite" "rather" "fairly" "extremely" "incredibly" "remarkably"
+    "completely" "literally" "clearly" "obviously" "relatively" "largely"
+    "mostly" "various" "several" "many" "few" "huge" "tiny" "vast"
+    "significantly" "substantially" "interestingly" "surprisingly"))
+
+(defconst nixmacs-prose-participles
+  '("arisen" "awoken" "beaten" "become" "begun" "bent" "bitten" "bled" "blown"
+    "born" "borne" "bought" "bound" "bred" "broken" "brought" "built" "burnt"
+    "caught" "chosen" "clung" "come" "crept" "dealt" "done" "drawn" "dreamt"
+    "driven" "drunk" "dug" "eaten" "fallen" "fed" "felt" "fled" "flown" "flung"
+    "forbidden" "forgiven" "forgotten" "forsaken" "fought" "found" "frozen"
+    "given" "gone" "gotten" "ground" "grown" "heard" "held" "hidden" "hung"
+    "hurt" "kept" "knelt" "known" "laid" "lain" "led" "left" "lent" "lost"
+    "made" "meant" "met" "mistaken" "overcome" "overtaken" "overthrown" "paid"
+    "proven" "ridden" "risen" "rung" "run" "said" "seen" "sent" "sewn" "shaken"
+    "shed" "shone" "shot" "shown" "shrunk" "shut" "slain" "slept" "slid" "slung"
+    "sold" "sought" "sown" "sped" "spent" "spilt" "spoken" "spun" "sprung"
+    "stolen" "stood" "struck" "strung" "stuck" "stung" "sung" "sunk" "swept"
+    "sworn" "swollen" "swum" "swung" "taken" "taught" "thought" "thrown"
+    "told" "torn" "trodden" "understood" "upheld" "woken" "won" "worn" "woven"
+    "wound" "written" "wrung"))
+
+(defconst nixmacs-prose-passive-regexp
+  (concat "\\b\\(?:am\\|is\\|are\\|was\\|were\\|be\\|been\\|being\\)"
+          "[[:space:]]+\\(?:[[:word:]]+ly[[:space:]]+\\)?"
+          "\\(?:[[:word:]]+ed\\|" (regexp-opt nixmacs-prose-participles) "\\)\\b"))
+
+(defconst nixmacs-prose-doubled-regexp
+  "\\b\\([[:word:]]+\\)[[:space:]]+\\1\\b")
 
 (defconst nixmacs-prose-cliches
   '("at the end of the day" "all of a sudden" "in the nick of time"
@@ -471,14 +500,11 @@ FINDER takes a line's start and end and returns (BEG END HELP) marks."
 
 (defun nixmacs-prose-check-matcher (check)
   "Return the font-lock matcher for CHECK."
-  (require 'writegood-mode)
   (pcase check
     ('filler (nixmacs-prose-regexp-matcher
-              (nixmacs-prose-phrase-regexp (append writegood-weasel-words
-                                                   nixmacs-prose-fillers))))
-    ('passive (nixmacs-prose-regexp-matcher
-               (writegood-passive-voice-font-lock-keywords-regexp)))
-    ('doubled (nixmacs-prose-regexp-matcher writegood-duplicates-font-lock-keywords-regexp))
+              (nixmacs-prose-phrase-regexp nixmacs-prose-fillers)))
+    ('passive (nixmacs-prose-regexp-matcher nixmacs-prose-passive-regexp))
+    ('doubled (nixmacs-prose-regexp-matcher nixmacs-prose-doubled-regexp))
     ('cliche (nixmacs-prose-regexp-matcher
               (nixmacs-prose-phrase-regexp nixmacs-prose-cliches)))
     ('confused

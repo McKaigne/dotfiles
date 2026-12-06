@@ -263,7 +263,7 @@ more tabs.
 
 A novel is a folder with a ~.binder.el~ file listing its chapter files in order; ~SPC n w a~ in a new folder offers to start one. Opening a chapter turns on writing mode: the current paragraph stays bright and the rest dims, the cursor line stays centered, ~"~ types curly quotes and ~--~ / ~---~ type dashes, text in quotes and ~/italic/~ inner speech is colored, and the prose checks underline filler words, passive voice, doubled words, clichés, easily confused words, runs of same-length sentences, uncommon words used again within about 200 words, and a sentence opening on a vague /This/, /That/, /These/ or /Those/ plus a verb. With the cursor on a mark, the echo area says what it found.
 
-Every Org buffer shows wrapped proportional text (Nunito) in a centered column, with tables and code kept monospace, and the header counts the words of the visible text (the narrowed scene when narrowed). After ~SPC n w g~ it also shows the words added this session against the goal, counted across all Org buffers.
+Chapters show wrapped proportional text (Nunito) in a centered column, with tables and code kept monospace. Every Org buffer wraps long lines, and its header counts the words of the visible text (the narrowed scene when narrowed). After ~SPC n w g~ it also shows the words added this session against the goal, counted across all Org buffers.
 
 | Key | Action | Command |
 |-----+--------+---------|

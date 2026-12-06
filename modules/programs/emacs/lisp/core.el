@@ -85,14 +85,12 @@
 (setq interprogram-cut-function #'nixmacs-copy-to-clipboard
       interprogram-paste-function #'nixmacs-paste-from-clipboard)
 
-(use-package gcmh
-  :demand t
-  :custom
-  (gcmh-idle-delay 'auto)
-  (gcmh-auto-idle-delay-factor 10)
-  (gcmh-high-cons-threshold (* 64 1024 1024))
-  :config
-  (gcmh-mode 1))
+(defun nixmacs-gc-on-blur ()
+  "Collect garbage once no Emacs frame has focus."
+  (unless (seq-some #'frame-focus-state (frame-list))
+    (garbage-collect)))
+
+(add-function :after after-focus-change-function #'nixmacs-gc-on-blur)
 
 (savehist-mode 1)
 (recentf-mode 1)
