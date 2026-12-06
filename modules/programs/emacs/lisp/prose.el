@@ -409,7 +409,8 @@ FINDER takes a line's start and end and returns (BEG END HELP [FACE]) marks."
   "Tint each sentence between BEG and END, and the space after it, by its length band."
   (unless (or (nixmacs-prose-skip-p beg)
               (and (derived-mode-p 'org-mode)
-                   (save-excursion (goto-char beg) (org-at-heading-p))))
+                   (save-excursion (goto-char beg)
+                                   (or (org-at-heading-p) (looking-at-p "[ \t]*#\\+")))))
     (mapcar (lambda (sentence)
               (let ((band (seq-find (lambda (band)
                                       (or (null (car band)) (<= (nth 2 sentence) (car band))))
