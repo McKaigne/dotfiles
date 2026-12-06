@@ -561,3 +561,132 @@
 
 (setq windmove-allow-all-windows t)
 
+
+(defvar nixmacs-keypad-hints nil)
+
+(defun nixmacs-keypad-lookup ()
+  "Return what Meow's keypad finds for its keys, trying the literal key last."
+  (let ((def (meow--keypad-lookup-key (kbd (meow--keypad-format-keys nil)))))
+    (if (and (not (keymapp def)) (not (commandp def t))
+             (eq 'control (caar meow--keypad-keys)))
+        (progn (setcar meow--keypad-keys (cons 'literal (cdar meow--keypad-keys)))
+               (nixmacs-keypad-lookup))
+      def)))
+
+(defun nixmacs-keypad-run (typed)
+  "Return the command Meow's keypad runs after SPC and TYPED, a list of keys."
+  (let ((meow--keypad-keys nil) (meow--keypad-base-keymap nil)
+        (meow--use-literal nil) (meow--use-meta nil) (meow--use-both nil))
+    (catch 'done
+      (while typed
+        (let* ((key (pop typed))
+               (event (aref (kbd key) 0)))
+          (cond (meow--use-literal (push (cons 'literal key) meow--keypad-keys)
+                                   (setq meow--use-literal nil))
+                (meow--use-both (push (cons 'both key) meow--keypad-keys)
+                                (setq meow--use-both nil))
+                (meow--use-meta (push (cons 'meta key) meow--keypad-keys)
+                                (setq meow--use-meta nil))
+                ((and (equal event meow-keypad-meta-prefix)
+                      (meow--keypad-has-sub-meta-keymap-p))
+                 (setq meow--use-meta t))
+                ((and (equal event meow-keypad-ctrl-meta-prefix)
+                      (meow--keypad-has-sub-meta-keymap-p))
+                 (setq meow--use-both t))
+                ((and (equal event meow-keypad-literal-prefix) meow--keypad-keys)
+                 (setq meow--use-literal t))
+                (meow--keypad-keys (push (cons 'control key) meow--keypad-keys))
+                ((alist-get event meow-keypad-start-keys)
+                 (push (cons 'control (meow--parse-input-event
+                                       (alist-get event meow-keypad-start-keys)))
+                       meow--keypad-keys))
+                (t (if-let* ((keymap (meow--get-leader-keymap)))
+                       (setq meow--keypad-base-keymap keymap)
+                     (setq meow--keypad-keys (meow--parse-string-to-keypad-keys
+                                              meow-keypad-leader-dispatch)))
+                   (push (cons 'literal key) meow--keypad-keys)))
+          (unless (or meow--use-literal meow--use-meta meow--use-both)
+            (let ((def (nixmacs-keypad-lookup)))
+              (cond ((keymapp def))
+                    ((commandp def t) (throw 'done (and (null typed) def)))
+                    (t (throw 'done nil))))))))))
+
+(defun nixmacs-keypad-key-options (event)
+  "Return the ways to type EVENT after a keypad prefix, as lists of keys."
+  (let ((mods (event-modifiers event))
+        (base (single-key-description (event-basic-type event))))
+    (cond ((null mods) (list (list (single-key-description event))
+                             (list "SPC" (single-key-description event))))
+          ((equal mods '(control)) (list (list base)))
+          ((equal mods '(meta)) (list (list "m" base)))
+          ((seq-set-equal-p mods '(control meta)) (list (list "g" base))))))
+
+(defun nixmacs-keypad-candidates (keys)
+  "Return the keypad key lists that might type KEYS, shortest first."
+  (let* ((events (append keys nil))
+         (first (car events))
+         (heads (pcase first
+                  (?\C-c (append (and (cadr events) (null (event-modifiers (cadr events)))
+                                      (list (cons (list (single-key-description (cadr events)))
+                                                  (cddr events))))
+                                 (list (cons (list "c") (cdr events)))))
+                  (?\C-x (list (cons (list "x") (cdr events))))
+                  (?\C-h (list (cons (list "h") (cdr events))))
+                  (_ (let ((mods (event-modifiers first)))
+                       (when (or (equal mods '(meta)) (seq-set-equal-p mods '(control meta)))
+                         (list (cons (car (nixmacs-keypad-key-options first))
+                                     (cdr events)))))))))
+    (sort (seq-mapcat
+           (pcase-lambda (`(,head . ,rest))
+             (let ((tails (list nil)))
+               (dolist (event rest)
+                 (let ((options (nixmacs-keypad-key-options event)))
+                   (setq tails (and options
+                                    (seq-mapcat (lambda (tail)
+                                                  (mapcar (lambda (o) (append tail o)) options))
+                                                tails)))))
+               (mapcar (lambda (tail) (append head tail)) tails)))
+           heads)
+          (lambda (a b) (< (length a) (length b))))))
+
+(defun nixmacs-keypad-description (keys)
+  "Return KEYS as typed with SPC in Meow, or nil if the keypad can't type them."
+  (when (and (bound-and-true-p meow-global-mode) (> (length keys) 0))
+    (let ((nixmacs-keypad-hints nil)
+          (keys (vconcat keys)))
+      (with-current-buffer (if-let* (((minibufferp))
+                                     (window (minibuffer-selected-window)))
+                               (window-buffer window)
+                             (current-buffer))
+        (when-let* ((target (key-binding keys))
+                    ((commandp target t)))
+          (seq-some (lambda (typed)
+                      (and (eq (nixmacs-keypad-run typed) target)
+                           (string-join (cons "SPC" typed) " ")))
+                    (nixmacs-keypad-candidates keys)))))))
+
+(defun nixmacs-keypad-key-description (describe keys &optional prefix)
+  "Call DESCRIBE on KEYS and PREFIX, using Meow keys inside hints."
+  (or (and nixmacs-keypad-hints (null prefix)
+           (ignore-errors (nixmacs-keypad-description keys)))
+      (funcall describe keys prefix)))
+
+(defun nixmacs-with-keypad-hints (function &rest args)
+  "Call FUNCTION with ARGS, describing keys the Meow way."
+  (let ((nixmacs-keypad-hints t))
+    (apply function args)))
+
+(defun nixmacs-helpful-global-keypad-hints (function command keymap &rest args)
+  "Call FUNCTION on COMMAND, KEYMAP and ARGS, using Meow keys for `global-map'."
+  (let ((nixmacs-keypad-hints (eq keymap global-map)))
+    (apply function command keymap args)))
+
+(advice-add 'key-description :around #'nixmacs-keypad-key-description)
+(advice-add 'execute-extended-command--describe-binding-msg :around #'nixmacs-with-keypad-hints)
+(with-eval-after-load 'marginalia
+  (advice-add 'marginalia-annotate-binding :around #'nixmacs-with-keypad-hints))
+(with-eval-after-load 'helpful
+  (advice-add 'helpful--key-sequences :around #'nixmacs-helpful-global-keypad-hints)
+  (advice-add 'helpful--format-commands :around #'nixmacs-with-keypad-hints))
+(with-eval-after-load 'embark
+  (advice-add 'embark-bindings :around #'nixmacs-with-keypad-hints))
