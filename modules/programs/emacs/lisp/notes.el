@@ -297,6 +297,8 @@
 (use-package consult-org-roam
   :after org-roam
   :demand t
+  :init
+  (defvar org-roam-buffer-open-buffer-list nil)
   :config
   (consult-org-roam-mode 1))
 

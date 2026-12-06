@@ -173,8 +173,15 @@
   (nixmacs-shade 0.5))
 
 (defun nixmacs-svg-cached (key draw)
-  "Return the image for KEY in the window's font, calling DRAW to make it."
-  (let ((key (list key (window-font-width) (window-font-height) line-spacing)))
+  "Return the image for KEY in the window's font, calling DRAW to make it.
+A `mixed-pitch' buffer is measured in `fixed-pitch', the font tags draw in."
+  (let* ((face-remapping-alist
+          (mapcar (lambda (entry)
+                    (if (eq (car-safe entry) 'default)
+                        (cons 'default (cons 'fixed-pitch (cdr entry)))
+                      entry))
+                  face-remapping-alist))
+         (key (list key (window-font-width) (window-font-height) line-spacing)))
     (or (gethash key nixmacs-label-cache)
         (puthash key (funcall draw) nixmacs-label-cache))))
 
