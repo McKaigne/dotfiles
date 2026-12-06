@@ -315,8 +315,9 @@ a cropped edge."
           (when (eq (face-attribute face :weight nil) 'unspecified)
             (set-face-attribute face nil :weight 'medium))))
       (dolist (face '(mode-line mode-line-active mode-line-inactive))
-        (nixmacs-set-face face :inherit nil :height 0.1 :background subtle
-                           :foreground subtle :box nil :overline nil :underline nil))
+        (face-spec-set face `((t :inherit nil :height 0.1 :background ,subtle
+                                 :foreground ,subtle :box nil :overline nil :underline nil))
+                       'face-override-spec))
       (nixmacs-set-face 'nano-modeline-active :inherit nil :foreground text
                          :background 'unspecified :box nil)
       (nixmacs-set-face 'nano-modeline-inactive :inherit nil :foreground faded
