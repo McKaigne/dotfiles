@@ -81,7 +81,7 @@
           effect = "";
           duration_ms = 215;
           curve = "easeinoutcubic";
-          dim = 0.42;
+          dim = 0.0; # nothing darkens, so a screen share never shows the pad opening
           blur = false;
         };
 

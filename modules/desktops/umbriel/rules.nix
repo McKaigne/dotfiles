@@ -102,6 +102,11 @@ in {
           match.app_id = ["^librewolf$" "^[Bb]itwarden$" "^gcr-prompter$"];
           block_capture = true;
         }
+        # Scratchpad windows too: a share shows what's behind them.
+        {
+          match.is_scratchpad = true;
+          block_capture = true;
+        }
         {
           match.title = "^(Picture-in-Picture|Picture in picture)$";
           default_floating = true;
