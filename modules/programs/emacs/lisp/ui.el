@@ -4,14 +4,14 @@
 (add-to-list 'default-frame-alist `(alpha-background . ,nixmacs-glass))
 (set-fringe-mode '(6 . 0))
 
-(set-face-attribute 'default nil :family nixmacs-font :weight 'light)
+(set-face-attribute 'default nil :family nixmacs-font :weight 'regular)
 (setq face-font-rescale-alist `((,nixmacs-unicode-font . 1.14) (,nixmacs-icon-font . 0.86)))
 
 (defun nixmacs-fontsets (&optional frame)
   "Fill glyphs Roboto Mono lacks from the unicode, icon and emoji fonts on FRAME."
   (when (display-graphic-p frame)
-    (set-fontset-font t 'unicode (font-spec :family nixmacs-unicode-font :weight 'light) frame 'prepend)
-    (set-fontset-font t '(#xe000 . #xffdd) (font-spec :family nixmacs-icon-font :weight 'light) frame 'prepend)
+    (set-fontset-font t 'unicode (font-spec :family nixmacs-unicode-font) frame 'prepend)
+    (set-fontset-font t '(#xe000 . #xffdd) (font-spec :family nixmacs-icon-font) frame 'prepend)
     (set-fontset-font t 'emoji (font-spec :family "Noto Color Emoji") frame 'prepend)))
 
 (add-hook 'after-make-frame-functions #'nixmacs-fontsets)
@@ -299,20 +299,20 @@ a cropped edge."
       (set-face-attribute 'nixmacs-popout nil :inherit nil
                           :foreground (face-foreground 'error nil t))
       (set-face-attribute 'nixmacs-strong nil :inherit nil :foreground text
-                          :weight 'regular)
+                          :weight 'semibold)
       (set-face-attribute 'nixmacs-subtle nil :inherit nil :background subtle)
       (nixmacs-reset-face 'bold 'nixmacs-strong)
-      (nixmacs-set-face 'bold :weight 'regular)
+      (nixmacs-set-face 'bold :weight 'medium)
       (nixmacs-reset-face 'bold-italic 'nixmacs-strong)
-      (nixmacs-set-face 'bold-italic :family nixmacs-italic-font :weight 'regular :slant 'italic)
+      (nixmacs-set-face 'bold-italic :family nixmacs-italic-font :weight 'medium :slant 'italic)
       (nixmacs-reset-face 'italic 'nixmacs-faded)
-      (nixmacs-set-face 'italic :family nixmacs-italic-font :weight 'semilight :slant 'italic)
+      (nixmacs-set-face 'italic :family nixmacs-italic-font :weight 'regular :slant 'italic)
       (dolist (face (face-list))
         (when (and (eq (face-attribute face :slant nil) 'italic)
                    (eq (face-attribute face :family nil) 'unspecified))
           (set-face-attribute face nil :family nixmacs-italic-font)
           (when (eq (face-attribute face :weight nil) 'unspecified)
-            (set-face-attribute face nil :weight 'semilight))))
+            (set-face-attribute face nil :weight 'regular))))
       (dolist (face '(mode-line mode-line-active mode-line-inactive))
         (nixmacs-set-face face :inherit nil :height 0.1 :background subtle
                            :foreground subtle :box nil :overline nil :underline nil))
