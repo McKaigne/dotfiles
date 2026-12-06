@@ -31,9 +31,10 @@ in {
           "width" = 670;
         };
         "panel" = {
-          # Floating panels at 80% (soft; glass would be 55%), the same as the
-          # bar, terminals and GTK apps (appearance/_style.nix opacity).
-          "transparency_mode" = "soft";
+          # Floating panels at 55% (glass; soft would be 80%), the nearest
+          # Noctalia offers to the bar, terminals and GTK apps' 60%
+          # (appearance/_style.nix opacity).
+          "transparency_mode" = "glass";
           "borders" = false;
           # Every panel floats free of the bar.
           "clipboard_placement" = "floating";

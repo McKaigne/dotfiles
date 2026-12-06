@@ -9,18 +9,18 @@
   unicodeFont = "Inconsolata";
   iconFont = "RobotoMono Nerd Font";
 
-  # Background translucency for the bar, panels, terminals and GTK apps: the
-  # 80% Noctalia gives floating panels in its "soft" mode (shell.nix), so
-  # everything matches them. Text and images stay opaque; the compositor blurs whatever
+  # Background translucency for the bar, panels, terminals and GTK apps. The
+  # tint is Modus Vivendi's pure black, so at 0.6 the wallpaper still shows as
+  # a soft glow. Text and images stay opaque; the compositor blurs whatever
   # shows through.
-  opacity = 0.8;
+  opacity = 0.6;
 
-  # Moderate frosted glass (JaKooLit: size 6, 3 passes). Each pass halves the
-  # image: much past 4-5 passes the wallpaper collapses into one flat color
-  # and the glass looks solid instead of blurrier.
+  # Frosted glass. Each pass halves the image: much past 4-5 passes the
+  # wallpaper collapses into one flat color and the glass looks solid instead
+  # of blurrier.
   blur = {
-    passes = 3;
-    radius = 6;
+    passes = 4;
+    radius = 8;
   };
 
   # Corner radius shared by windows and the bar.

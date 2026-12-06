@@ -40,10 +40,12 @@ in {
         blur = {
           enabled = true;
           inherit (style.blur) passes radius;
-          noise = 0.02;
-          brightness = 0.9;
+          # Darkened so white text stays readable over the thinner glass,
+          # with the wallpaper's color kept up.
+          noise = 0.03;
+          brightness = 0.8;
           contrast = 0.9;
-          saturation = 1.1;
+          saturation = 1.3;
           # One shared blur of the wallpaper: uniform frosted glass everywhere.
           optimized = true;
         };
