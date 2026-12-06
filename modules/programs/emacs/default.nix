@@ -182,6 +182,7 @@
           move-text
           org
           org-appear
+          org-modern
           org-tidy
           org-roam
           consult-org-roam

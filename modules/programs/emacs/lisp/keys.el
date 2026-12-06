@@ -36,16 +36,6 @@
       (message "%s" (mapconcat #'flymake-diagnostic-text diagnostics "\n"))
     (message "No error at point")))
 
-(defun nixmacs-project-tab (directory)
-  "Switch to the tab of the project in DIRECTORY, opening one for it if needed."
-  (interactive (list (funcall project-prompter)))
-  (let ((name (file-name-nondirectory (directory-file-name directory))))
-    (if (tab-bar--tab-index-by-name name)
-        (tab-bar-switch-to-tab name)
-      (tab-bar-new-tab)
-      (tab-bar-rename-tab name)
-      (project-switch-project directory))))
-
 (defun nixmacs-search-project-symbol ()
   "Search the project for the symbol at point."
   (interactive)
@@ -408,7 +398,7 @@
   ("!" "run command in root" project-shell-command)
   ("&" "async command in root" project-async-shell-command)
   ("b" "switch project buffer" consult-project-buffer)
-  ("c" "compile project" project-compile)
+  ("c" "compile project" nixmacs-project-compile)
   ("C" "recompile project" project-recompile)
   ("d" "forget project" project-forget-project)
   ("D" "discover projects" project-remember-projects-under)
@@ -418,7 +408,7 @@
   ("k" "kill project buffers" project-kill-buffers)
   ("n" "set up nix shell" nixmacs-project-environment-setup)
   ("o" "find sibling file" find-sibling-file)
-  ("p" "switch project tab" nixmacs-project-tab)
+  ("p" "switch project" project-switch-project)
   ("s" "save project buffers" nixmacs-project-save-buffers))
 
 (nixmacs-define-menu nixmacs-quit-map
@@ -534,13 +524,6 @@
   ("w" "ace window" ace-window)
   ("W" "previous window" nixmacs-window-previous))
 
-(nixmacs-define-menu nixmacs-workspace-map
-  ("TAB" "switch tab" tab-bar-switch-to-tab)
-  ("d" "close tab" tab-bar-close-tab)
-  ("n" "new tab" tab-bar-new-tab)
-  ("p" "project tab" nixmacs-project-tab)
-  ("r" "rename tab" tab-bar-rename-tab))
-
 (nixmacs-define-menu nixmacs-surround-map
   ("s" "wrap selection" nixmacs-surround-wrap)
   ("d" "delete pair" nixmacs-surround-delete)
@@ -587,7 +570,6 @@
  '("e" "errors" nixmacs-errors-map)
  '("f" "file" nixmacs-file-map)
  '("i" "insert" nixmacs-insert-map)
- '("TAB" "workspaces" nixmacs-workspace-map)
  '("l" "code" nixmacs-code-map)
  '("n" "notes" nixmacs-notes-map)
  '("o" "open" nixmacs-open-map)

@@ -1,6 +1,7 @@
 /* Modus Vivendi, filled in from appearance/_modus.nix: the window frame,
    toolbars and sidebar in its background, text in its foreground, menus and
-   the address field in its dim shade, focus and links in its blue accent. */
+   the address field in its dim shade with a grey focus border, other focus
+   rings and links in its blue accent. */
 :root {
   --theme-bg: @BG@;
   --theme-fg: @FG@;
@@ -8,7 +9,7 @@
   --lwt-accent-color: var(--theme-bg) !important;
   --lwt-text-color: var(--theme-fg) !important;
   --focus-outline-color: @ACCENT@ !important;
-  --toolbar-field-focus-border-color: @ACCENT@ !important;
+  --toolbar-field-focus-border-color: @BORDER@ !important;
   --toolbarbutton-icon-fill-attention: @ACCENT@ !important;
   --tab-loading-fill: @ACCENT@ !important;
   --color-accent-primary: @ACCENT@ !important;
@@ -98,10 +99,26 @@ browser {
   box-shadow: none !important;
 }
 
-/* The address field: the palette's dim shade. */
+/* The address field: the palette's dim shade, rounded like the rest of the
+   desktop, with a thin grey border instead of the blue ring when focused. */
 #urlbar-background,
 #searchbar {
   background-color: color-mix(in srgb, var(--theme-card) @GLASS_PERCENT@%, transparent) !important;
+  border: 1px solid transparent !important;
+  border-radius: @RADIUS@px !important;
+}
+
+#urlbar[focused] > #urlbar-background,
+#urlbar[open] > #urlbar-background,
+#searchbar:focus-within {
+  border-color: @BORDER@ !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+#urlbar {
+  --urlbar-container-border-radius: @RADIUS@px !important;
+  --toolbarbutton-border-radius: @RADIUS@px !important;
 }
 
 /* Text, icons and menus in the same colours (the names

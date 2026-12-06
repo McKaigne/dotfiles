@@ -41,9 +41,7 @@
       history-length 1000
       kill-do-not-save-duplicates t
       project-switch-commands #'project-find-file
-      tab-bar-show 1
-      tab-bar-close-button-show nil
-      tab-bar-new-button-show nil
+      tab-bar-show nil
       sentence-end-double-space nil)
 (make-directory (nixmacs-state-file "desktop/") t)
 (load custom-file t t)

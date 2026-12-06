@@ -55,7 +55,7 @@
 
 (defconst nixmacs-org-face-roles
   '((nixmacs-org-faded
-     org-archived org-block-begin-line org-block-end-line org-checkbox
+     org-archived org-block-begin-line org-block-end-line
      org-checkbox-statistics-done org-checkbox-statistics-todo org-clock-overlay
      org-code org-column org-column-title org-date org-date-selected org-default
      org-document-info org-document-info-keyword org-document-title org-drawer
@@ -67,9 +67,7 @@
      org-agenda-diary org-agenda-dimmed-todo-face org-agenda-done
      org-agenda-filter-category org-agenda-filter-effort org-agenda-filter-regexp
      org-agenda-filter-tags org-agenda-restriction-lock)
-    (nixmacs-org-strong
-     org-level-1 org-level-2 org-level-3 org-level-4 org-level-5 org-level-6
-     org-level-7 org-level-8 org-agenda-current-time org-agenda-structure)
+    (nixmacs-org-strong org-agenda-current-time org-agenda-structure)
     (nixmacs-org-salient org-link org-todo org-agenda-calendar-sexp org-agenda-date)
     (nixmacs-popout org-tag org-verbatim org-warning)
     (default org-done org-upcoming-deadline org-agenda-calendar-event)
@@ -119,6 +117,76 @@
     (org-update-statistics-cookies 'all)))
 
 (add-hook 'org-mode-hook #'nixmacs-org-setup-buffer)
+
+(use-package org-modern
+  :hook ((org-mode . org-modern-mode)
+         (org-agenda-finalize . org-modern-agenda))
+  :custom
+  (org-startup-indented t)
+  (org-modern-star 'replace)
+  (org-modern-replace-stars '(""))
+  (org-modern-todo nil)
+  (org-modern-tag nil)
+  (org-modern-priority nil)
+  (org-modern-timestamp nil)
+  (org-modern-progress nil)
+  (org-modern-table t)
+  (org-modern-table-vertical 1)
+  (org-modern-block-name '((t "" "")))
+  (org-modern-keyword '(("title" . "") (t . t)))
+  (org-modern-checkbox '((?X . "☑") (?- . "◫") (?\s . "☐")))
+  (org-modern-list '((?- . "•") (?+ . "◦") (?* . "▹"))))
+
+(defun nixmacs-org-dwim-at-point ()
+  "Act on the Org element at point, as Doom's RET does in normal state."
+  (interactive)
+  (let* ((context (org-element-context))
+         (type (org-element-type context)))
+    (while (and context (memq type '(verbatim code bold italic underline strike-through
+                                     subscript superscript)))
+      (setq context (org-element-parent context)
+            type (org-element-type context)))
+    (pcase type
+      ((or 'headline 'inlinetask)
+       (if (eq (org-element-property :todo-type context) 'done)
+           (org-todo 'none)
+         (org-todo (if (org-element-property :todo-type context) 'done 'todo))))
+      ('link (org-open-at-point))
+      ('footnote-reference (org-footnote-goto-definition (org-element-property :label context)))
+      ('footnote-definition (org-footnote-goto-previous-reference
+                             (org-element-property :label context)))
+      ('timestamp (org-follow-timestamp-link))
+      ('clock (org-clock-update-time-maybe))
+      ((or 'table 'table-row 'table-cell)
+       (if (org-at-TBLFM-p) (org-table-calc-current-TBLFM) (org-table-align)))
+      ((or 'src-block 'inline-src-block 'babel-call 'inline-babel-call)
+       (org-babel-execute-src-block))
+      ('statistics-cookie (org-update-statistics-cookies nil))
+      ((or 'item 'plain-list)
+       (let ((item (if (eq type 'item) context (org-element-lineage context '(item) t))))
+         (if (and item (org-element-property :checkbox item))
+             (save-excursion
+               (goto-char (org-element-property :begin item))
+               (org-toggle-checkbox))
+           (org-return))))
+      ((or 'paragraph 'keyword)
+       (let ((item (org-element-lineage context '(item))))
+         (if (and item (org-element-property :checkbox item))
+             (save-excursion
+               (goto-char (org-element-property :begin item))
+               (org-toggle-checkbox))
+           (org-return))))
+      (_ (org-return)))))
+
+(defun nixmacs-org-return ()
+  "Act on the element at point in normal state; insert a newline otherwise."
+  (interactive)
+  (if (bound-and-true-p meow-normal-mode)
+      (nixmacs-org-dwim-at-point)
+    (org-return)))
+
+(with-eval-after-load 'org
+  (keymap-set org-mode-map "RET" #'nixmacs-org-return))
 
 (defun nixmacs-org-progress-tag (cookie)
   "Return a progress bar for the statistics COOKIE, like [2/5] or [40%]."

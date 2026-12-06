@@ -358,13 +358,14 @@ wrap in a tag, a function call or bold markup."
     (meow-insert-exit)))
 
 (defun nixmacs-escape-normal ()
-  "Cancel the selection, or close the documentation popup."
+  "Cancel the selection, or close the documentation popup or the bottom popup."
   (interactive)
   (cond ((region-active-p) (meow-cancel-selection))
         ((and (fboundp 'eldoc-box-quit-frame)
               (bound-and-true-p eldoc-box--frame)
               (frame-visible-p eldoc-box--frame))
-         (eldoc-box-quit-frame))))
+         (eldoc-box-quit-frame))
+        ((nixmacs-close-popups))))
 
 (defun nixmacs-escape-motion ()
   "Leave the tool buffer shown in this window."

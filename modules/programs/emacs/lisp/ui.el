@@ -69,10 +69,7 @@
   (let* ((state (nixmacs-meow-state))
          (status (cond (buffer-read-only "RO") ((buffer-modified-p) "**") (t "RW")))
          (active (eq (get-buffer-window) nano-modeline--selected-window))
-         (color (cond ((not active) (nixmacs-faded-color))
-                      ((and (buffer-modified-p) (not buffer-read-only))
-                       (face-foreground 'nixmacs-salient nil t))
-                      (t (face-foreground 'default nil t))))
+         (color (if active (face-foreground 'default nil t) (nixmacs-faded-color)))
          (filled (and active (not buffer-read-only))))
     (cond ((not (and (display-graphic-p) (stringp color)))
            (nano-modeline-buffer-status (or state status)))
@@ -166,6 +163,10 @@
 (defface nixmacs-subtle
   '((t :inherit highlight))
   "Face for a background that sets an area apart.")
+
+(defface nixmacs-pulse
+  '((t :inherit nixmacs-subtle))
+  "Face for the pulse that marks the line after a jump.")
 
 (defvar nixmacs-label-cache (make-hash-table :test #'equal))
 
@@ -315,9 +316,14 @@ a cropped edge."
           (when (eq (face-attribute face :weight nil) 'unspecified)
             (set-face-attribute face nil :weight 'medium))))
       (dolist (face '(mode-line mode-line-active mode-line-inactive))
-        (face-spec-set face `((t :inherit nil :height 0.1 :background ,subtle
-                                 :foreground ,subtle :box nil :overline nil :underline nil))
+        (face-spec-set face `((t :inherit nil :height 0.1
+                                 :background ,(face-background 'default nil t)
+                                 :foreground ,(face-background 'default nil t)
+                                 :box nil :overline nil :underline nil))
                        'face-override-spec))
+      (face-spec-set 'eglot-code-action-indicator-face `((t :foreground ,faded))
+                     'face-override-spec)
+      (set-face-attribute 'nixmacs-pulse nil :background strong :extend t)
       (face-spec-set 'line-number-current-line
                      `((t :inherit line-number :foreground ,text :background unspecified
                           :weight bold))
@@ -347,17 +353,9 @@ a cropped edge."
 (add-hook 'server-after-make-frame-hook #'nixmacs-theme-faces)
 (add-hook 'after-init-hook #'nixmacs-quiet-faces 90)
 
+(setq modus-themes-headings '((0 . (semibold 1.4)) (1 . (semibold 1.3)) (2 . (semibold 1.15)) (t . (semibold 1.0))))
 (load-theme 'modus-vivendi t)
 
-(defun nixmacs-window-gaps (&optional frame)
-  "Space side-by-side windows on FRAME apart with a translucent right fringe.
-Window dividers are drawn opaque over `alpha-background'; fringes are not."
-  (dolist (window (window-list frame 'never))
-    (let ((right (and (window-in-direction 'right window) 17)))
-      (unless (equal right (nth 1 (window-fringes window)))
-        (set-window-fringes window nil right nil t)))))
-
-(add-hook 'window-state-change-functions #'nixmacs-window-gaps)
 
 (defun nixmacs-transparent-background (&rest _)
   "Let a terminal's own translucency show through in text frames."
@@ -496,13 +494,41 @@ Window dividers are drawn opaque over `alpha-background'; fringes are not."
 (use-package breadcrumb
   :commands breadcrumb-imenu-crumbs)
 
+(defvar nixmacs-popup-buffers
+  '("\\`\\*compilation" "\\`\\*Help\\*" "\\`\\*helpful" "\\`\\*grep\\*" "\\`\\*xref\\*"
+    "\\`\\*Occur\\*" "\\`\\*Flymake diagnostics" "\\`\\*eldoc" "\\`\\*Messages\\*"
+    "\\`\\*Warnings\\*" "\\`\\*Backtrace\\*" "\\`\\*Compile-Log\\*" "\\`\\*Apropos\\*"
+    "\\`\\*Async Shell Command\\*" "\\`\\*Shell Command Output\\*")
+  "Buffers shown in the bottom popup instead of a normal window.")
+
+(defun nixmacs-popup-buffer-p (buffer &optional _action)
+  "Return non-nil when BUFFER belongs in the bottom popup."
+  (let ((name (if (bufferp buffer) (buffer-name buffer) buffer)))
+    (seq-some (lambda (regexp) (string-match-p regexp name)) nixmacs-popup-buffers)))
+
+(add-to-list 'display-buffer-alist
+             '(nixmacs-popup-buffer-p
+               (display-buffer-reuse-window display-buffer-in-side-window)
+               (side . bottom) (slot . 0) (window-height . 0.3)))
+
+(setq display-buffer-base-action '((display-buffer-reuse-window display-buffer-same-window))
+      switch-to-buffer-obey-display-actions t
+      help-window-select t)
+
+(defun nixmacs-close-popups ()
+  "Close the bottom popup; return non-nil when one was open."
+  (let ((popups (seq-filter (lambda (window) (eq (window-parameter window 'window-side) 'bottom))
+                            (window-list nil 'never))))
+    (mapc #'delete-window popups)
+    popups))
+
 (use-package pulsar
   :demand t
   :custom
   (pulsar-pulse t)
   (pulsar-delay 0.04)
   (pulsar-iterations 8)
-  (pulsar-face 'pulsar-magenta)
+  (pulsar-face 'nixmacs-pulse)
   :config
   (dolist (command '(ace-window avy-goto-char-timer avy-goto-line
                      windmove-left windmove-right windmove-up windmove-down

@@ -225,11 +225,13 @@ in {
     # percentage from the shared style.
     m = import ../../appearance/_modus.nix;
     fillCss = file:
-      builtins.replaceStrings ["@GLASS_PERCENT@" "@BG@" "@FG@" "@CARD@" "@ACCENT@"] [
+      builtins.replaceStrings ["@GLASS_PERCENT@" "@RADIUS@" "@BG@" "@FG@" "@CARD@" "@BORDER@" "@ACCENT@"] [
         (toString (builtins.floor ((import ../../appearance/_style.nix).opacity * 100)))
+        (toString (import ../../appearance/_style.nix).radius)
         m.bg-main
         m.fg-main
         m.bg-dim
+        m.border
         m.accent
       ] (builtins.readFile file);
   in {

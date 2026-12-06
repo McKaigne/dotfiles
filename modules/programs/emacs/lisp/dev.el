@@ -271,3 +271,32 @@
       (with-temp-file file (insert "use flake\n")))
     (envrc-allow)
     (envrc-reload)))
+
+(defvar nixmacs-project-compile-commands (make-hash-table :test #'equal)
+  "The last compile command used in each project root.")
+
+(defun nixmacs-project-compile-guess (root)
+  "Return a build command for the project at ROOT from its build files."
+  (let ((has (lambda (file) (file-exists-p (expand-file-name file root)))))
+    (cond ((funcall has "CMakeLists.txt")
+           (if (funcall has "build/CMakeCache.txt")
+               "cmake --build build -j11"
+             "cmake -S . -B build && cmake --build build -j11"))
+          ((funcall has "Cargo.toml") "cargo build")
+          ((funcall has "go.mod") "go build ./...")
+          ((or (funcall has "Makefile") (funcall has "makefile") (funcall has "GNUmakefile"))
+           "make -k -j11")
+          ((funcall has "meson.build") "meson compile -C build")
+          ((funcall has "package.json") "npm run build")
+          ((funcall has "pyproject.toml") "python -m build")
+          ((funcall has "flake.nix") "nix build")
+          (t compile-command))))
+
+(defun nixmacs-project-compile ()
+  "Compile the project, offering the last command used there or one fitting its build files."
+  (interactive)
+  (let* ((root (project-root (project-current t)))
+         (compile-command (or (gethash root nixmacs-project-compile-commands)
+                              (nixmacs-project-compile-guess root))))
+    (call-interactively #'project-compile)
+    (puthash root compile-command nixmacs-project-compile-commands)))

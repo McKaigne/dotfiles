@@ -67,6 +67,25 @@ Typing ~(~ ~[~ ~{~ or ~"~ in insert state adds the closing half. To edit
 search results across files: ~SPC s p~, ~C-.~ ~E~ to export, ~e~ to edit,
 ~C-c C-c~ to finish, then ~SPC b S~ to save.
 
+* Windows
+
+Files and ordinary buffers open in the current window. Compilation, help,
+grep and xref results, diagnostics, documentation, ~*Messages*~, ~*Warnings*~
+and backtraces open in one popup along the bottom (30% of the frame). ~q~ or
+~Esc~ closes it.
+
+~SPC p c~ offers the last command used in the project, or else one chosen from
+its build files: CMake (~cmake --build build~, configuring first when ~build/~
+is missing), Cargo, Go, Make, Meson, npm, Python and Nix flakes, in that order.
+
+* Org
+
+In normal state, ~RET~ acts on what is at point, as in Doom: it follows a link,
+toggles a checkbox, cycles a heading's TODO (none → TODO → DONE → none),
+realigns a table, runs a code block, jumps between a footnote and its
+definition, follows a timestamp or updates a progress cookie. Anywhere else, and
+in insert state, it inserts a newline.
+
 * Terminal (ghostel)
 
 ~SPC o t~ toggles a terminal in a window at the bottom, one per project, opened in
@@ -127,7 +146,6 @@ Escape to the program. ~C-.~ stays with Nixmacs.
 | ~SPC S~ | correct spelling | ~jinx-correct~ |
 | ~SPC s~ | +search | |
 | ~SPC SPC~ | find file in project | ~project-find-file~ |
-| ~SPC TAB~ | +workspaces | |
 | ~SPC t~ | +toggle | |
 | ~SPC u~ | universal argument | ~meow-universal-argument~ |
 | ~SPC U~ | undo tree | ~vundo~ |
@@ -135,20 +153,6 @@ Escape to the program. ~C-.~ stays with Nixmacs.
 | ~SPC w~ | +window | |
 | ~SPC z~ | +folds | |
 | =SPC ~= | toggle side windows | ~window-toggle-side-windows~ |
-
-** ~SPC TAB~ workspaces
-
-Each project gets its own tab: ~SPC p p~ opens a project in a new tab, or
-goes back to its tab when one is open. The tab bar shows only with two or
-more tabs.
-
-| Key | Action | Command |
-|-----+--------+---------|
-| ~SPC TAB TAB~ | switch tab | ~tab-bar-switch-to-tab~ |
-| ~SPC TAB d~ | close tab | ~tab-bar-close-tab~ |
-| ~SPC TAB n~ | new tab | ~tab-bar-new-tab~ |
-| ~SPC TAB p~ | project tab | ~nixmacs-project-tab~ |
-| ~SPC TAB r~ | rename tab | ~tab-bar-rename-tab~ |
 
 ** ~SPC b~ buffer
 
@@ -321,7 +325,7 @@ Each key turns one check on or off in every buffer; ~k~ turns the whole set on o
 | ~SPC p &~ | async command in root | ~project-async-shell-command~ |
 | ~SPC p .~ | browse project | ~project-find-dir~ |
 | ~SPC p b~ | switch project buffer | ~consult-project-buffer~ |
-| ~SPC p c~ | compile project | ~project-compile~ |
+| ~SPC p c~ | compile project | ~nixmacs-project-compile~ |
 | ~SPC p C~ | recompile project | ~project-recompile~ |
 | ~SPC p d~ | forget project | ~project-forget-project~ |
 | ~SPC p D~ | discover projects | ~project-remember-projects-under~ |
@@ -331,7 +335,7 @@ Each key turns one check on or off in every buffer; ~k~ turns the whole set on o
 | ~SPC p k~ | kill project buffers | ~project-kill-buffers~ |
 | ~SPC p n~ | set up nix shell | ~nixmacs-project-environment-setup~ |
 | ~SPC p o~ | find sibling file | ~find-sibling-file~ |
-| ~SPC p p~ | switch project tab | ~nixmacs-project-tab~ |
+| ~SPC p p~ | switch project | ~project-switch-project~ |
 | ~SPC p s~ | save project buffers | ~nixmacs-project-save-buffers~ |
 
 ** ~SPC q~ quit
