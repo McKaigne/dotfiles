@@ -81,21 +81,21 @@ widget_order = [ "lockscreen-login-box@DP-1", "lockscreen-login-box@eDP-1" ]
 
 [theme]
 builtin = "Catppuccin"
-community_palette = "Kemuri Susu"
+community_palette = "Zenbones"
 source = "community"
 wallpaper_scheme = "m3-tonal-spot"
 
 [wallpaper.default]
-path = "/var/lib/wallpapers/a_sculpture_of_a_man_with_a_face_on_his_head.png"
+path = "/var/lib/wallpapers/Pretender.(Oberon).full.3921260.png"
 
 [wallpaper.last]
-path = "/var/lib/wallpapers/a_sculpture_of_a_man_with_a_face_on_his_head.png"
+path = "/var/lib/wallpapers/Pretender.(Oberon).full.3921260.png"
 
 [wallpaper.monitors.DP-1]
-path = "/var/lib/wallpapers/a_sculpture_of_a_man_with_a_face_on_his_head.png"
+path = "/var/lib/wallpapers/Pretender.(Oberon).full.3921260.png"
 
 [wallpaper.monitors.eDP-1]
-path = "/var/lib/wallpapers/a_sculpture_of_a_man_with_a_face_on_his_head.png"
+path = "/var/lib/wallpapers/Pretender.(Oberon).full.3921260.png"
 
 [[wallpaper.favorite]]
 community_palette = "Occult Umbral"
