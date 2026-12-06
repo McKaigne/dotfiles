@@ -1,9 +1,34 @@
 {
-  nixos.base = {lib, ...}: {
-    boot.loader.systemd-boot = {
+  nixos.base = {lib, ...}: let
+    m = import ../appearance/_modus.nix;
+    hex = m.bare;
+    palette = colors: lib.concatMapStringsSep ";" hex colors;
+  in {
+    # Limine rather than systemd-boot, because its menu can be styled: Modus
+    # Vivendi on pure black. The selected entry is drawn in reverse (white bar,
+    # black text); Limine has no setting for that.
+    boot.loader.limine = {
       enable = true;
-      editor = false;
-      configurationLimit = 10;
+      enableEditor = false;
+      maxGenerations = 10;
+      style = {
+        wallpapers = [];
+        backdrop = hex m.bg-main;
+        interface = {
+          branding = "NixOS";
+          brandingColor = hex m.accent;
+          helpColor = hex m.fg-dim;
+          helpColorBright = hex m.accent;
+        };
+        graphicalTerminal = {
+          foreground = hex m.fg-main;
+          background = "00${hex m.bg-main}";
+          brightForeground = hex m.fg-main;
+          brightBackground = hex m.bg-dim;
+          palette = palette (lib.take 8 m.ansi);
+          brightPalette = palette (lib.drop 8 m.ansi);
+        };
+      };
     };
     boot.loader.efi.canTouchEfiVariables = true;
 
