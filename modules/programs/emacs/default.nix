@@ -6,7 +6,6 @@
     ...
   }: let
     emacs = config.programs.emacs.finalPackage;
-    emacsDir = "${config.xdg.configHome}/emacs";
     style = import ../../appearance/_style.nix;
     orgDir = "${config.home.homeDirectory}/Areas/Org";
     ghostelDir = "${config.xdg.dataHome}/emacs/ghostel";
@@ -293,19 +292,6 @@
         (defvar nixmacs-glass ${toString (builtins.floor (style.opacity * 100))})
       '';
     };
-
-    home.activation.seedEmacsTheme =
-      lib.hm.dag.entryBetween
-      ["reloadSystemd"]
-      ["linkGeneration"]
-      ''
-        themeDir=${lib.escapeShellArg "${emacsDir}/themes"}
-        $DRY_RUN_CMD mkdir -p "$themeDir"
-        if [ ! -f "$themeDir/noctalia-theme.el" ]; then
-          $DRY_RUN_CMD cp ${./themes/noctalia-theme.el} "$themeDir/noctalia-theme.el"
-        fi
-        $DRY_RUN_CMD chmod u+w "$themeDir/noctalia-theme.el"
-      '';
 
     home.activation.seedEmacsOrg = lib.hm.dag.entryAfter ["writeBoundary"] ''
       orgDir=${lib.escapeShellArg orgDir}

@@ -35,20 +35,52 @@ in {
     pkgs,
     ...
   }: let
-    fzfTheme = "${config.xdg.configHome}/fzf/noctalia";
+    m = import ../appearance/_modus.nix;
+    # A TextMate theme for bat with modus-vivendi's code colors.
+    scope = name: scope: settings: {inherit name scope settings;};
+    batTheme = lib.generators.toPlist {escape = true;} {
+      name = "Modus Vivendi";
+      settings = [
+        {
+          settings = {
+            background = m.bg-main;
+            foreground = m.fg-main;
+            caret = m.fg-main;
+            selection = m.bg-region;
+            lineHighlight = m.bg-dim;
+            gutter = m.bg-main;
+            gutterForeground = m.fg-dim;
+          };
+        }
+        (scope "Comment" "comment" {foreground = m.syntax.comment;})
+        (scope "Docstring" "comment.block.documentation, string.quoted.docstring" {foreground = m.syntax.docstring;})
+        (scope "String" "string" {foreground = m.syntax.string;})
+        (scope "Regexp" "string.regexp" {foreground = m.syntax.regexp;})
+        (scope "Keyword" "keyword, storage, keyword.operator.word" {foreground = m.syntax.keyword;})
+        (scope "Operator" "keyword.operator" {foreground = m.fg-main;})
+        (scope "Constant" "constant, constant.numeric, constant.language" {foreground = m.syntax.constant;})
+        (scope "Escape" "constant.character.escape" {foreground = m.syntax.regexp;})
+        (scope "Function" "entity.name.function, support.function, meta.function-call" {foreground = m.syntax.fnname;})
+        (scope "Type" "entity.name.type, entity.name.class, support.type, support.class, storage.type" {foreground = m.syntax.type;})
+        (scope "Variable" "variable, variable.parameter" {foreground = m.syntax.variable;})
+        (scope "Plain variable" "variable.other.readwrite" {foreground = m.fg-main;})
+        (scope "Builtin" "support.function.builtin, variable.language" {foreground = m.syntax.builtin;})
+        (scope "Preprocessor" "meta.preprocessor, keyword.control.import, keyword.control.directive" {foreground = m.syntax.preprocessor;})
+        (scope "Property" "variable.other.property, support.type.property-name, entity.other.attribute-name" {foreground = m.syntax.property;})
+        (scope "Tag" "entity.name.tag" {foreground = m.syntax.keyword;})
+        (scope "Heading" "markup.heading, entity.name.section" {foreground = m.fg-main; fontStyle = "bold";})
+        (scope "Bold" "markup.bold" {fontStyle = "bold";})
+        (scope "Italic" "markup.italic" {fontStyle = "italic";})
+        (scope "Link" "markup.underline.link" {foreground = m.accent;})
+        (scope "Inserted" "markup.inserted" {foreground = m.fg-added; background = m.bg-added;})
+        (scope "Deleted" "markup.deleted" {foreground = m.fg-removed; background = m.bg-removed;})
+        (scope "Changed" "markup.changed" {foreground = m.fg-changed; background = m.bg-changed;})
+        (scope "Invalid" "invalid" {foreground = m.red;})
+      ];
+    };
   in {
-    # Noctalia renders the colours (noctalia/config/templates.nix).
-    home.sessionVariables.FZF_DEFAULT_OPTS_FILE = fzfTheme;
-
-    # fzf refuses to start if the options file is missing; seed it until
-    # Noctalia's first render.
-    home.activation.seedFzfTheme = lib.hm.dag.entryAfter ["writeBoundary"] ''
-      theme=${lib.escapeShellArg fzfTheme}
-      $DRY_RUN_CMD ${pkgs.coreutils}/bin/mkdir -p "$(dirname "$theme")"
-      if [ ! -f "$theme" ] && [ -z "''${DRY_RUN_CMD:-}" ]; then
-        printf -- '--color=bg:-1,preview-bg:-1,gutter:-1\n' > "$theme"
-      fi
-    '';
+    # Noctalia's old bat template left its own config here.
+    xdg.configFile."bat/config".force = true;
 
     programs = {
       zoxide = {
@@ -80,6 +112,27 @@ in {
           "--pointer='▶'"
           "--marker='✓'"
         ];
+        # Modus Vivendi over the terminal's own (glass) background.
+        colors = {
+          fg = m.fg-main;
+          bg = "-1";
+          preview-bg = "-1";
+          "fg+" = m.fg-main;
+          "bg+" = m.bg-inactive;
+          hl = m.accent;
+          "hl+" = m.accent;
+          info = m.fg-dim;
+          header = m.accent3;
+          prompt = m.accent;
+          pointer = m.accent;
+          marker = m.accent2;
+          spinner = m.accent2;
+          border = m.bg-inactive;
+          label = m.fg-main;
+          selected-bg = m.bg-dim;
+          query = m.fg-main;
+          gutter = "-1";
+        };
       };
 
       carapace = {
@@ -101,8 +154,9 @@ in {
       };
 
       bat = {
-        # Noctalia's bat template owns ~/.config/bat/config; BAT_THEME is set globally.
         enable = true;
+        config.theme = "modus-vivendi";
+        themes.modus-vivendi.src = pkgs.writeText "modus-vivendi.tmTheme" batTheme;
       };
     };
 

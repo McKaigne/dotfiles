@@ -6,6 +6,7 @@
     ...
   }: let
     desktops = import ../desktops/_metadata.nix;
+    m = import ../appearance/_modus.nix;
     greeterSession = desktops.greeterSession config.workstation.desktop;
 
     noctaliaGreeter = pkgs.noctalia-greeter.overrideAttrs (old: {
@@ -31,6 +32,25 @@
         scheme = "Synced";
         password_style = "random";
         font_family = (import ../appearance/_style.nix).font;
+        # Modus Vivendi; a declared palette wins over the synced one.
+        palette = {
+          primary = m.accent;
+          on_primary = m.on-accent;
+          secondary = m.accent2;
+          on_secondary = m.on-accent;
+          tertiary = m.accent3;
+          on_tertiary = m.on-accent;
+          error = m.red;
+          on_error = m.on-accent;
+          surface = m.bg-main;
+          on_surface = m.fg-main;
+          surface_variant = m.bg-dim;
+          on_surface_variant = m.fg-dim;
+          outline = m.bg-inactive;
+          shadow = m.bg-main;
+          hover = m.accent;
+          on_hover = m.on-accent;
+        };
       };
       cursor = {
         theme = config.workstation.cursor.theme;

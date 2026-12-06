@@ -76,10 +76,6 @@ in {
             installation_mode = "force_installed";
             install_url = xpiPath ff.stylus;
           };
-          "pywalfox@frewacom.org" = {
-            installation_mode = "force_installed";
-            install_url = xpiPath ff.pywalfox;
-          };
           "enhancerforyoutube@maximerf.addons.mozilla.org" = {
             installation_mode = "force_installed";
             install_url = "https://addons.mozilla.org/firefox/downloads/latest/enhancer-for-youtube/latest.xpi";
@@ -110,7 +106,7 @@ in {
             Status = "locked";
           };
           # Open files through the desktop portal's picker (Luciole), which
-          # follows the Noctalia palette, instead of LibreWolf's GTK dialog.
+          # is in Modus Vivendi too, instead of LibreWolf's GTK dialog.
           "widget.use-xdg-desktop-portal.file-picker" = {
             Value = 1;
             Status = "locked";
@@ -225,36 +221,19 @@ in {
     ...
   }: let
     ff = inputs.firefox-addons.packages.${pkgs.stdenv.hostPlatform.system};
-    # The chrome sheets are links into the store, so the palette file they
-    # import is named by its full path. Glass percentage comes from the shared
-    # style.
+    # The chrome sheets take their colors from Modus Vivendi and their glass
+    # percentage from the shared style.
+    m = import ../../appearance/_modus.nix;
     fillCss = file:
-      builtins.replaceStrings ["@GLASS_PERCENT@" "@PALETTE_CSS@"] [
+      builtins.replaceStrings ["@GLASS_PERCENT@" "@BG@" "@FG@" "@CARD@" "@ACCENT@"] [
         (toString (builtins.floor ((import ../../appearance/_style.nix).opacity * 100)))
-        "file://${config.home.homeDirectory}/.librewolf/default/chrome/noctalia-colors.css"
+        m.bg-main
+        m.fg-main
+        m.bg-dim
+        m.accent
       ] (builtins.readFile file);
   in {
     home.sessionVariables.BROWSER = lib.getExe pkgs.librewolf;
-
-    # The theme's background and text as CSS variables: userChrome.css's
-    # fallback for the moment before Pywalfox connects (Pywalfox itself
-    # provides them live afterwards). LibreWolf reads it at startup.
-    xdg.configFile."noctalia/librewolf.toml".source = (pkgs.formats.toml {}).generate "librewolf-template.toml" {
-      theme.templates.user.librewolf-colors = {
-        input_path = pkgs.writeText "noctalia-colors.css.in" ''
-          :root {
-            --nc-surface: {{colors.surface.default.hex}};
-            --nc-on-surface: {{colors.on_surface.default.hex}};
-          }
-        '';
-        output_path = "~/.librewolf/default/chrome/noctalia-colors.css";
-      };
-    };
-
-    # Noctalia is the Pywalfox host and keeps ~/.mozilla/.../pywalfox.json pointed at
-    # its current binary. LibreWolf only looks in ~/.librewolf, so link it there.
-    home.file.".librewolf/native-messaging-hosts/pywalfox.json".source =
-      config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.mozilla/native-messaging-hosts/pywalfox.json";
 
     xdg.configFile."tridactyl/tridactylrc" = {
       text = ''
@@ -286,7 +265,6 @@ in {
             ff.sidebery
             ff.darkreader
             ff.stylus
-            ff.pywalfox
           ];
         };
         userChrome = fillCss ./userChrome.css;

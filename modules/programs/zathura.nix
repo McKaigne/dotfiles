@@ -5,13 +5,10 @@ in {
     home-manager.sharedModules = [flakeConfig.flake.modules.homeManager.zathura];
   };
 
-  flake.modules.homeManager.zathura = {
-    config,
-    lib,
-    pkgs,
-    ...
-  }: let
-    zathuraTheme = "${config.xdg.configHome}/zathura/noctalia";
+  flake.modules.homeManager.zathura = let
+    m = import ../appearance/_modus.nix;
+    glass = color: m.rgba color (import ../appearance/_style.nix).opacity;
+    clear = color: m.rgba color 0;
   in {
     programs.zathura = {
       enable = true;
@@ -24,18 +21,36 @@ in {
         recolor-reverse-video = "true";
         selection-clipboard = "clipboard";
         window-title-basename = "true";
-      };
-      extraConfig = ''
-        include noctalia
-      '';
-    };
 
-    home.activation.seedZathuraTheme = lib.hm.dag.entryAfter ["writeBoundary"] ''
-      theme=${lib.escapeShellArg zathuraTheme}
-      $DRY_RUN_CMD ${pkgs.coreutils}/bin/mkdir -p "$(dirname "$theme")"
-      if [ ! -f "$theme" ] && [ -z "''${DRY_RUN_CMD:-}" ]; then
-        printf 'set default-bg "#1e1e2e"\nset default-fg "#cdd6f4"\n' > "$theme"
-      fi
-    '';
+        # Modus Vivendi; backgrounds take the shared glass opacity, the bars
+        # sit clear on top of it.
+        default-bg = glass m.bg-main;
+        default-fg = m.fg-main;
+        statusbar-bg = clear m.bg-main;
+        statusbar-fg = m.fg-main;
+        inputbar-bg = clear m.bg-main;
+        inputbar-fg = m.fg-main;
+        notification-bg = clear m.bg-main;
+        notification-fg = m.fg-main;
+        notification-error-bg = m.red;
+        notification-error-fg = m.on-accent;
+        notification-warning-bg = m.yellow-warmer;
+        notification-warning-fg = m.on-accent;
+        highlight-color = m.accent;
+        highlight-active-color = m.accent2;
+        completion-bg = glass m.bg-dim;
+        completion-fg = m.fg-main;
+        completion-highlight-bg = m.accent;
+        completion-highlight-fg = m.on-accent;
+        index-bg = glass m.bg-main;
+        index-fg = m.fg-main;
+        index-active-bg = m.accent;
+        index-active-fg = m.on-accent;
+        render-loading-bg = glass m.bg-main;
+        render-loading-fg = m.fg-main;
+        recolor-lightcolor = clear m.bg-main;
+        recolor-darkcolor = m.fg-main;
+      };
+    };
   };
 }

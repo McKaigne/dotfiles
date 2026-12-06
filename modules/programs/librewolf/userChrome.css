@@ -1,15 +1,18 @@
-/* Colours come live from Pywalfox, which Noctalia feeds the theme: the
-   window frame gets the theme's exact background (--lwt-accent-color) and
-   the text its exact text colour (--lwt-text-color). Pywalfox's toolbar and
-   popup shade is its own lightened mix, so nothing here uses it. Noctalia's
-   palette file (--nc-*) is only the fallback before Pywalfox connects. */
-@import url("@PALETTE_CSS@");
-
+/* Modus Vivendi, filled in from appearance/_modus.nix: the window frame,
+   toolbars and sidebar in its background, text in its foreground, menus and
+   the address field in its dim shade, focus and links in its blue accent. */
 :root {
-  --theme-bg: var(--lwt-accent-color, var(--nc-surface, #15141b));
-  --theme-fg: var(--lwt-text-color, var(--nc-on-surface, #edecee));
-  /* A step from background toward text, like Noctalia's cards. */
-  --theme-card: color-mix(in srgb, var(--theme-bg) 88%, var(--theme-fg));
+  --theme-bg: @BG@;
+  --theme-fg: @FG@;
+  --theme-card: @CARD@;
+  --lwt-accent-color: var(--theme-bg) !important;
+  --lwt-text-color: var(--theme-fg) !important;
+  --focus-outline-color: @ACCENT@ !important;
+  --toolbar-field-focus-border-color: @ACCENT@ !important;
+  --toolbarbutton-icon-fill-attention: @ACCENT@ !important;
+  --tab-loading-fill: @ACCENT@ !important;
+  --color-accent-primary: @ACCENT@ !important;
+  --link-color: @ACCENT@ !important;
 }
 
 #TabsToolbar { display: none !important; }
@@ -95,15 +98,14 @@ browser {
   box-shadow: none !important;
 }
 
-/* The address field: the palette's container shade, like Noctalia's cards. */
+/* The address field: the palette's dim shade. */
 #urlbar-background,
 #searchbar {
   background-color: color-mix(in srgb, var(--theme-card) @GLASS_PERCENT@%, transparent) !important;
 }
 
-/* Text, icons and menus from the same live theme colours (the names
-   LightweightThemeConsumer sets in this Firefox). Accents stay Pywalfox's
-   (the theme's primary). */
+/* Text, icons and menus in the same colours (the names
+   LightweightThemeConsumer sets in this Firefox). */
 :root {
   --toolbar-text-color: var(--theme-fg) !important;
   --toolbar-field-text-color: var(--theme-fg) !important;

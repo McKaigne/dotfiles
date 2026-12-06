@@ -1,10 +1,11 @@
 ;;; ui.el -*- lexical-binding: t -*-
 
-(add-to-list 'custom-theme-load-path (expand-file-name "themes" nixmacs-config-directory))
 (add-to-list 'default-frame-alist `(alpha-background . ,nixmacs-glass))
 (set-fringe-mode '(6 . 0))
 
 (set-face-attribute 'default nil :family nixmacs-font :weight 'regular)
+(dolist (face '(fixed-pitch fixed-pitch-serif variable-pitch))
+  (set-face-attribute face nil :family nixmacs-font))
 (setq face-font-rescale-alist `((,nixmacs-unicode-font . 1.14) (,nixmacs-icon-font . 0.86)))
 
 (defun nixmacs-fontsets (&optional frame)
@@ -70,7 +71,7 @@
          (active (eq (get-buffer-window) nano-modeline--selected-window))
          (color (cond ((not active) (nixmacs-faded-color))
                       ((and (buffer-modified-p) (not buffer-read-only))
-                       (face-foreground 'font-lock-function-name-face nil t))
+                       (face-foreground 'nixmacs-salient nil t))
                       (t (face-foreground 'default nil t))))
          (filled (and active (not buffer-read-only))))
     (cond ((not (and (display-graphic-p) (stringp color)))
@@ -265,7 +266,7 @@ a cropped edge."
         (faded (nixmacs-faded-color))
         (subtle (nixmacs-shade 0.07))
         (strong (nixmacs-shade 0.16))
-        (salient (face-foreground 'font-lock-function-name-face nil t)))
+        (salient (face-foreground 'link nil t)))
     (when (and (stringp text) (stringp faded) (stringp subtle) (stringp salient))
       (clrhash nixmacs-label-cache)
       (set-face-attribute 'nixmacs-faded nil :inherit nil :foreground faded)
@@ -334,10 +335,14 @@ a cropped edge."
                          :weight 'normal))))
 
 (add-hook 'enable-theme-functions #'nixmacs-quiet-faces 90)
-(add-hook 'server-after-make-frame-hook #'nixmacs-quiet-faces 90)
+(defun nixmacs-theme-faces ()
+  "Derive faces again once a graphical frame can resolve the theme's colors."
+  (run-hook-with-args 'enable-theme-functions (car custom-enabled-themes)))
+
+(add-hook 'server-after-make-frame-hook #'nixmacs-theme-faces)
 (add-hook 'after-init-hook #'nixmacs-quiet-faces 90)
 
-(load-theme 'noctalia t)
+(load-theme 'modus-vivendi t)
 
 (defun nixmacs-window-gaps (&optional frame)
   "Space side-by-side windows on FRAME apart with a translucent right fringe.

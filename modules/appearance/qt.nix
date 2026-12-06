@@ -14,13 +14,28 @@
     pkgs,
     ...
   }: let
-    qt5Color = "${config.xdg.configHome}/qt5ct/colors/noctalia.conf";
-    qt6Color = "${config.xdg.configHome}/qt6ct/colors/noctalia.conf";
-    mkQtConf = colorPath: ''
+    m = import ./_modus.nix;
+    # qt5ct/qt6ct palette, in QPalette's role order: windowText, button,
+    # light, midlight, dark, mid, text, brightText, buttonText, base, window,
+    # shadow, highlight, highlightedText, link, linkVisited, alternateBase,
+    # noRole, toolTipBase, toolTipText, placeholderText, accent.
+    qtPalette = text:
+      builtins.concatStringsSep ", " [
+        text m.bg-dim m.border m.bg-active m.bg-main m.bg-inactive text m.fg-main text m.bg-main m.bg-main
+        m.bg-main m.accent m.on-accent m.accent m.accent2 m.bg-dim
+        m.bg-main m.bg-dim m.fg-main m.fg-dim m.accent
+      ];
+    qtColors = pkgs.writeText "modus-vivendi.conf" ''
+      [ColorScheme]
+      active_colors=${qtPalette m.fg-main}
+      inactive_colors=${qtPalette m.fg-main}
+      disabled_colors=${qtPalette m.fg-dim}
+    '';
+    mkQtConf = ''
       [Appearance]
-      color_scheme_path=${colorPath}
+      color_scheme_path=${qtColors}
       custom_palette=true
-      icon_theme=Noctalia-Gruvbox
+      icon_theme=${config.gtk.iconTheme.name}
       standard_dialogs=xdgdesktopportal
       style=Adwaita-Dark
 
@@ -28,17 +43,70 @@
       fixed="Roboto Mono,10,-1,5,50,0,0,0,0,0"
       general="Roboto Mono,10,-1,5,50,0,0,0,0,0"
     '';
+
+    # KDE's color scheme, for Kirigami apps such as EasyEffects that read
+    # kdeglobals rather than the qt5ct/qt6ct palette.
+    rgb = m.rgb;
+    kdeGroup = background: alternate: {
+      BackgroundNormal = rgb background;
+      BackgroundAlternate = rgb alternate;
+      DecorationFocus = rgb m.accent;
+      DecorationHover = rgb m.accent;
+      ForegroundNormal = rgb m.fg-main;
+      ForegroundInactive = rgb m.fg-dim;
+      ForegroundActive = rgb m.accent;
+      ForegroundLink = rgb m.accent;
+      ForegroundVisited = rgb m.accent2;
+      ForegroundNegative = rgb m.red;
+      ForegroundNeutral = rgb m.yellow-warmer;
+      ForegroundPositive = rgb m.green;
+    };
+    kdeColors = {
+      General = {
+        ColorScheme = "ModusVivendi";
+        Name = "Modus Vivendi";
+      };
+      KDE.contrast = 4;
+      "Colors:Window" = kdeGroup m.bg-main m.bg-dim;
+      "Colors:View" = kdeGroup m.bg-main m.bg-dim;
+      "Colors:Button" = kdeGroup m.bg-dim m.bg-inactive;
+      "Colors:Header" = kdeGroup m.bg-dim m.bg-main;
+      "Colors:Header][Inactive" = kdeGroup m.bg-main m.bg-dim;
+      "Colors:Tooltip" = kdeGroup m.bg-dim m.bg-main;
+      "Colors:Complementary" = kdeGroup m.bg-main m.bg-dim;
+      "Colors:Selection" =
+        kdeGroup m.accent m.bg-completion
+        // {
+          ForegroundNormal = rgb m.on-accent;
+          ForegroundActive = rgb m.on-accent;
+          ForegroundInactive = rgb m.on-accent;
+        };
+      WM = {
+        activeBackground = rgb m.bg-dim;
+        activeForeground = rgb m.fg-main;
+        activeBlend = rgb m.fg-main;
+        inactiveBackground = rgb m.bg-main;
+        inactiveForeground = rgb m.fg-dim;
+        inactiveBlend = rgb m.fg-dim;
+      };
+    };
+    kdeColorsFile = lib.generators.toINI {} kdeColors;
   in {
     xdg.configFile = {
       "qt5ct/qt5ct.conf" = {
-        text = mkQtConf qt5Color;
+        text = mkQtConf;
         force = true;
       };
       "qt6ct/qt6ct.conf" = {
-        text = mkQtConf qt6Color;
+        text = mkQtConf;
+        force = true;
+      };
+      kdeglobals = {
+        text = kdeColorsFile;
         force = true;
       };
     };
+    xdg.dataFile."color-schemes/ModusVivendi.colors".text = kdeColorsFile;
 
     home.activation.makeQtConfigsWritable =
       lib.hm.dag.entryAfter ["onFilesChange"]
@@ -55,12 +123,6 @@
                 ;;
             esac
           fi
-        done
-
-        for d in \
-          ${lib.escapeShellArg "${config.xdg.configHome}/qt5ct/colors"} \
-          ${lib.escapeShellArg "${config.xdg.configHome}/qt6ct/colors"}; do
-          $DRY_RUN_CMD ${pkgs.coreutils}/bin/mkdir -p "$d"
         done
       '';
   };

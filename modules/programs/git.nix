@@ -44,10 +44,19 @@
         safe.directory = ["/etc/nixos"];
         core.pager = "delta";
         interactive.diffFilter = "delta --color-only";
-        delta = {
+        delta = let
+          m = import ../appearance/_modus.nix;
+        in {
           navigate = true;
           line-numbers = true;
           side-by-side = false;
+          # Modus Vivendi: bat's theme for the code, its diff backgrounds.
+          syntax-theme = "modus-vivendi";
+          plus-style = "syntax ${m.bg-added}";
+          minus-style = "syntax ${m.bg-removed}";
+          line-numbers-zero-style = m.fg-dim;
+          line-numbers-plus-style = m.green;
+          line-numbers-minus-style = m.red;
         };
         merge.conflictstyle = "zdiff3";
         diff = {

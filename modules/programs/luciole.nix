@@ -44,6 +44,7 @@ in {
 
   flake.modules.homeManager.luciole = {pkgs, ...}: let
     style = import ../appearance/_style.nix;
+    m = import ../appearance/_modus.nix;
     archives = [
       "application/zip"
       "application/x-7z-compressed"
@@ -95,6 +96,43 @@ in {
         chooser_grid_icon_size = 48;
         chooser_show_hidden = true;
         chooser_start_folder = "last";
+      };
+    };
+
+    # Modus Vivendi. Luciole reads its palette from this one path.
+    xdg.configFile."luciole/colors.toml" = {
+      force = true;
+      source = (pkgs.formats.toml {}).generate "luciole-colors.toml" {
+        colors = {
+          primary = m.accent;
+          on_primary = m.on-accent;
+          primary_container = m.bg-completion;
+          on_primary_container = m.fg-main;
+          secondary = m.accent2;
+          on_secondary = m.on-accent;
+          secondary_container = m.bg-active;
+          on_secondary_container = m.fg-main;
+          tertiary = m.accent3;
+          on_tertiary = m.on-accent;
+          tertiary_container = m.bg-hover;
+          on_tertiary_container = m.fg-main;
+          error = m.red;
+          on_error = m.on-accent;
+          error_container = m.bg-red-nuanced;
+          on_error_container = m.red-cooler;
+          surface = m.bg-main;
+          on_surface = m.fg-main;
+          on_surface_variant = m.fg-dim;
+          surface_container_low = m.bg-dim;
+          surface_container = m.bg-dim;
+          surface_container_high = m.bg-inactive;
+          surface_container_highest = m.bg-active;
+          outline_variant = m.bg-inactive;
+          shadow = m.bg-main;
+          scrim = m.bg-main;
+          hover = m.bg-hover;
+          on_hover = m.fg-main;
+        };
       };
     };
 

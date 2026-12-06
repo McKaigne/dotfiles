@@ -172,27 +172,18 @@
       };
     };
 
-    home.activation.ensureWritableCavaConfig =
-      lib.hm.dag.entryAfter ["writeBoundary"]
-      ''
-        cavaDir=${lib.escapeShellArg "${config.xdg.configHome}/cava"}
-        cavaConf="$cavaDir/config"
-        cavaThemeDir="$cavaDir/themes"
-        $DRY_RUN_CMD ${pkgs.coreutils}/bin/mkdir -p "$cavaThemeDir"
-        if [ -L "$cavaConf" ]; then
-          target="$(${pkgs.coreutils}/bin/readlink -f "$cavaConf")"
-          case "$target" in
-            /nix/store/*)
-              $DRY_RUN_CMD ${pkgs.coreutils}/bin/cp --remove-destination "$target" "$cavaConf"
-              $DRY_RUN_CMD ${pkgs.coreutils}/bin/chmod u+w "$cavaConf"
-              ;;
-          esac
-        elif [ ! -f "$cavaConf" ] && [ -z "''${DRY_RUN_CMD:-}" ]; then
-          printf '[color]\ntheme = "noctalia"\n' > "$cavaConf"
-        fi
-        if [ ! -f "$cavaThemeDir/noctalia" ] && [ -z "''${DRY_RUN_CMD:-}" ]; then
-          printf '[color]\nforeground = "#cba6f7"\n' > "$cavaThemeDir/noctalia"
-        fi
+    # Modus Vivendi: bars rise through the three accents, teal to purple.
+    xdg.configFile."cava/config" = {
+      force = true;
+      text = let
+        m = import ../appearance/_modus.nix;
+      in ''
+        [color]
+        gradient = 1
+        gradient_color_1 = '${m.accent3}'
+        gradient_color_2 = '${m.accent}'
+        gradient_color_3 = '${m.accent2}'
       '';
+    };
   };
 }

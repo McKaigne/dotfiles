@@ -22,7 +22,6 @@
 
     environment.sessionVariables = {
       NIXOS_OZONE_WL = "1";
-      BAT_THEME = "noctalia";
 
       NNN_COLORS = "5423";
       NNN_FCOLORS = "030305020704060801060501";

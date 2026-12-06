@@ -1,17 +1,9 @@
 {
-  flake.modules.nixos."helium" = {config, ...}: {
-    # Noctalia's theme color for Helium (see home.nix). The file is the user's
-    # so the theme hook can rewrite it in place; the directory and the other
-    # browser policies stay root's. The old community template's file is
-    # removed: Noctalia could never write it (it renames a temp file into the
-    # root-owned directory).
+  flake.modules.nixos."helium" = {...}: {
+    # The files Noctalia's theme hook used to write; the color is a plain
+    # policy now (BrowserThemeColor below).
     systemd.tmpfiles.settings."10-noctalia-chromium" = {
-      "/etc/chromium/policies/managed/helium-theme.json".f = {
-        user = config.workstation.username;
-        group = config.users.users.${config.workstation.username}.group;
-        mode = "0644";
-        argument = "{}";
-      };
+      "/etc/chromium/policies/managed/helium-theme.json".r = {};
       "/etc/chromium/policies/managed/noctalia-color.json".r = {};
     };
 
@@ -24,14 +16,15 @@
       defaultSearchProviderSearchURL = "https://www.google.com/search?q={searchTerms}";
 
       # Kept barebones: Helium is here for the Akko web driver and VIA, so
-      # Dark Reader is its only extension. It ships uBlock Origin built in,
-      # and Noctalia themes it through the policy file above, so Pywalfox
-      # (Firefox-only anyway) is not needed.
+      # Dark Reader is its only extension. It ships uBlock Origin built in.
       extensions = [
         "eimadpbcbfnmbkopoojfekhnkhdbieeh" # Dark Reader
       ];
 
       extraOpts = {
+        # Chromium builds its toolbar colors from this one seed: Modus
+        # Vivendi's background.
+        BrowserThemeColor = (import ../../appearance/_modus.nix).bg-main;
         HomepageIsNewTabPage = true;
         RestoreOnStartup = 1;
         # Nothing typed in the address bar leaves the machine before Enter.

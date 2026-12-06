@@ -1,6 +1,6 @@
 {
-  "id": "theme-noctalia",
-  "name": "Noctalia",
+  "id": "theme-modus-vivendi",
+  "name": "Modus Vivendi",
   "type": "dark",
   "colors": {
     "toolbar-header-document": "{{colors.surface.default.hex}}",
