@@ -496,11 +496,10 @@ FINDER takes a line's start and end and returns (BEG END HELP [FACE]) marks."
                        (format "Face for the %s prose check." (downcase (nth 1 check)))))
 
 (defun nixmacs-prose-faces (&rest _)
-  "Color the word classes, underline dialogue and checks, tint rhythm from the theme."
+  "Color the word classes, set dialogue in semibold, underline checks, tint rhythm."
   (pcase-dolist (`(,face . ,source) nixmacs-word-colors)
     (set-face-attribute face nil :foreground (face-foreground source nil t)))
-  (set-face-attribute 'nixmacs-dialogue nil :foreground 'unspecified
-                      :underline (face-foreground 'font-lock-string-face nil t))
+  (set-face-attribute 'nixmacs-dialogue nil :foreground 'unspecified :weight 'semibold)
   (pcase-dolist (`(,check . ,source) nixmacs-prose-check-colors)
     (set-face-attribute (intern (format "nixmacs-prose-%s" check)) nil
                         :underline (face-foreground source nil t)))
@@ -579,7 +578,7 @@ FINDER takes a line's start and end and returns (BEG END HELP [FACE]) marks."
       (funcall callback help))))
 
 (define-minor-mode nixmacs-dialogue-mode
-  "Underline dialogue in quotes and /italic/ inner speech."
+  "Set dialogue in quotes and /italic/ inner speech in semibold."
   :lighter nil
   (nixmacs-prose-refresh))
 
@@ -624,6 +623,13 @@ each sentence by its length.
   (nixmacs-prose-refresh-all)
   (message "%s %s" (nth 1 (assq check nixmacs-prose-checks-available))
            (if (memq check nixmacs-prose-checks) "on" "off")))
+
+(pcase-dolist (`(,check ,label ,_) nixmacs-prose-checks-available)
+  (defalias (intern (format "nixmacs-prose-toggle-%s" check))
+    (lambda ()
+      (interactive)
+      (nixmacs-prose-toggle-check check))
+    (format "Turn the %s check on or off everywhere." (downcase label))))
 
 (defun nixmacs-word-colors-focus (class)
   "Keep only CLASS colored and fade the other word classes; nil colors them all."
