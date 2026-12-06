@@ -122,13 +122,6 @@
   "Return FILE opened through sudo."
   (concat "/sudo::" (expand-file-name file)))
 
-(defun nixmacs-sudo-save-buffer ()
-  "Save this buffer's text to its file as root."
-  (interactive)
-  (unless buffer-file-name (user-error "This buffer isn't visiting a file"))
-  (write-region nil nil (nixmacs-sudo-file-name buffer-file-name))
-  (set-buffer-modified-p nil))
-
 (defun nixmacs-sudo-find-file (file)
   "Open FILE as root."
   (interactive "FSudo find file: ")
@@ -263,16 +256,6 @@
       (select-window window)
     (user-error "No other window")))
 
-(defun nixmacs-window-top-left ()
-  "Select the top-left window."
-  (interactive)
-  (select-window (frame-first-window)))
-
-(defun nixmacs-window-bottom-right ()
-  "Select the bottom-right window."
-  (interactive)
-  (select-window (previous-window (frame-first-window) 'nomini)))
-
 (defun nixmacs-window-quit ()
   "Close this window, or the frame when it is the last ordinary one."
   (interactive)
@@ -289,8 +272,6 @@
 (nixmacs-define-menu nixmacs-buffer-map
   ("-" "toggle narrowing" nixmacs-toggle-narrow)
   ("b" "switch buffer" consult-buffer)
-  ("c" "clone buffer" clone-indirect-buffer)
-  ("C" "clone buffer other window" clone-indirect-buffer-other-window)
   ("d" "kill buffer" nixmacs-kill-buffer)
   ("i" "ibuffer" ibuffer)
   ("K" "kill all buffers" nixmacs-kill-all-buffers)
@@ -304,11 +285,8 @@
   ("r" "revert buffer" revert-buffer)
   ("R" "rename buffer" rename-buffer)
   ("S" "save all buffers" nixmacs-save-all-buffers)
-  ("u" "save buffer as root" nixmacs-sudo-save-buffer)
   ("x" "scratch buffer" scratch-buffer)
-  ("y" "copy buffer" nixmacs-copy-buffer)
-  ("z" "bury buffer" bury-buffer)
-  ("Z" "kill old buffers" clean-buffer-list))
+  ("y" "copy buffer" nixmacs-copy-buffer))
 
 (nixmacs-define-menu nixmacs-errors-map
   ("e" "error at point" nixmacs-error-at-point)
@@ -436,7 +414,6 @@
   ("i" "jump to symbol" consult-imenu)
   ("I" "jump to symbol in buffers" consult-imenu-multi)
   ("j" "jump list" consult-global-mark)
-  ("L" "jump to link" ffap-menu)
   ("m" "jump to bookmark" consult-bookmark)
   ("o" "look up online" eww-search-words)
   ("p" "search project" consult-ripgrep)
@@ -508,9 +485,7 @@
 
 (nixmacs-define-menu nixmacs-window-map
   ("=" "balance windows" balance-windows)
-  ("b" "bottom-right window" nixmacs-window-bottom-right)
   ("d" "close window" delete-window)
-  ("f" "file at point in window" ffap-other-window)
   ("h" "window left" windmove-left)
   ("H" "swap with window left" windmove-swap-states-left)
   ("j" "window below" windmove-down)
@@ -523,7 +498,6 @@
   ("p" "last window" nixmacs-window-last-used)
   ("q" "quit window" nixmacs-window-quit)
   ("s" "split below" split-window-below)
-  ("t" "top-left window" nixmacs-window-top-left)
   ("T" "tear off window" tear-off-window)
   ("u" "undo layout" winner-undo)
   ("U" "redo layout" winner-redo)

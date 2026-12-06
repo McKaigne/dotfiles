@@ -154,8 +154,6 @@ more tabs.
 |-----+--------+---------|
 | ~SPC b -~ | toggle narrowing | ~nixmacs-toggle-narrow~ |
 | ~SPC b b~ | switch buffer | ~consult-buffer~ |
-| ~SPC b c~ | clone buffer | ~clone-indirect-buffer~ |
-| ~SPC b C~ | clone buffer other window | ~clone-indirect-buffer-other-window~ |
 | ~SPC b d~ | kill buffer | ~nixmacs-kill-buffer~ |
 | ~SPC b i~ | ibuffer | ~ibuffer~ |
 | ~SPC b K~ | kill all buffers | ~nixmacs-kill-all-buffers~ |
@@ -169,11 +167,8 @@ more tabs.
 | ~SPC b r~ | revert buffer | ~revert-buffer~ |
 | ~SPC b R~ | rename buffer | ~rename-buffer~ |
 | ~SPC b S~ | save all buffers | ~nixmacs-save-all-buffers~ |
-| ~SPC b u~ | save buffer as root | ~nixmacs-sudo-save-buffer~ |
 | ~SPC b x~ | scratch buffer | ~scratch-buffer~ |
 | ~SPC b y~ | copy buffer | ~nixmacs-copy-buffer~ |
-| ~SPC b z~ | bury buffer | ~bury-buffer~ |
-| ~SPC b Z~ | kill old buffers | ~clean-buffer-list~ |
 
 ** ~SPC e~ errors
 
@@ -331,7 +326,6 @@ more tabs.
 | ~SPC s i~ | jump to symbol | ~consult-imenu~ |
 | ~SPC s I~ | jump to symbol in buffers | ~consult-imenu-multi~ |
 | ~SPC s j~ | jump list | ~consult-global-mark~ |
-| ~SPC s L~ | jump to link | ~ffap-menu~ |
 | ~SPC s m~ | jump to bookmark | ~consult-bookmark~ |
 | ~SPC s o~ | look up online | ~eww-search-words~ |
 | ~SPC s p~ | search project | ~consult-ripgrep~ |
@@ -421,9 +415,7 @@ more tabs.
 | Key | Action | Command |
 |-----+--------+---------|
 | ~SPC w =~ | balance windows | ~balance-windows~ |
-| ~SPC w b~ | bottom-right window | ~nixmacs-window-bottom-right~ |
 | ~SPC w d~ | close window | ~delete-window~ |
-| ~SPC w f~ | file at point in window | ~ffap-other-window~ |
 | ~SPC w h~ | window left | ~windmove-left~ |
 | ~SPC w H~ | swap with window left | ~windmove-swap-states-left~ |
 | ~SPC w j~ | window below | ~windmove-down~ |
@@ -436,7 +428,6 @@ more tabs.
 | ~SPC w p~ | last window | ~nixmacs-window-last-used~ |
 | ~SPC w q~ | quit window | ~nixmacs-window-quit~ |
 | ~SPC w s~ | split below | ~split-window-below~ |
-| ~SPC w t~ | top-left window | ~nixmacs-window-top-left~ |
 | ~SPC w T~ | tear off window | ~tear-off-window~ |
 | ~SPC w u~ | undo layout | ~winner-undo~ |
 | ~SPC w U~ | redo layout | ~winner-redo~ |
