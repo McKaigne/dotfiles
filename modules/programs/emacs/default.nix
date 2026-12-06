@@ -125,7 +125,6 @@
         with epkgs; [
           meow
           vertico
-          vertico-posframe
           orderless
           consult
           corfu
@@ -263,7 +262,7 @@
         recursive = true;
         force = true;
       };
-      "emacs/splash.png".source = ./splash.png;
+      "emacs/splash.txt".source = ./splash.txt;
       "emacs/paths.el".text = ''
         ;;; paths.el -*- lexical-binding: t -*-
         (defvar nixmacs-tools-directory "${tools}/bin")

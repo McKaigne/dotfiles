@@ -297,7 +297,7 @@ a cropped edge."
                          (face-background 'default nil t) :background faded)
       (nixmacs-set-face 'minibuffer-prompt :inherit 'nixmacs-faded :foreground 'unspecified
                          :weight 'normal)
-      (nixmacs-set-face 'vertico-posframe-border :background faded)
+      (nixmacs-set-face 'dashboard-text-banner :inherit 'nixmacs-salient :foreground 'unspecified)
       (dolist (face '(dashboard-banner-logo-title dashboard-footer-face
                       dashboard-footer-icon-face dashboard-navigator))
         (nixmacs-set-face face :inherit 'nixmacs-faded :foreground 'unspecified
@@ -330,10 +330,6 @@ Window dividers are drawn opaque over `alpha-background'; fringes are not."
 
 (add-hook 'enable-theme-functions #'nixmacs-transparent-background 90)
 (add-hook 'after-make-frame-functions #'nixmacs-transparent-background 90)
-
-(with-eval-after-load 'posframe
-  (define-advice posframe--create-posframe (:after (&rest _) solid)
-    (set-frame-parameter posframe--frame 'alpha-background 100)))
 
 (defun nixmacs-delete-focused-child-frame (hide &optional frame &rest args)
   "Call HIDE on FRAME with ARGS, or delete FRAME when it is a focused child."

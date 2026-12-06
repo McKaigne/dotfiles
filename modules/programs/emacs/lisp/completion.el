@@ -16,16 +16,6 @@
   (keymap-set vertico-map "<escape>" #'abort-minibuffers)
   (vertico-mode 1))
 
-(use-package vertico-posframe
-  :after vertico
-  :demand t
-  :custom
-  (vertico-posframe-poshandler #'posframe-poshandler-frame-top-center)
-  (vertico-posframe-border-width 1)
-  (vertico-posframe-parameters '((left-fringe . 12) (right-fringe . 12)))
-  :config
-  (vertico-posframe-mode 1))
-
 (defun nixmacs-prompt-marker ()
   "Put an accent marker before the minibuffer prompt."
   (overlay-put (make-overlay (point-min) (point-min)) 'before-string

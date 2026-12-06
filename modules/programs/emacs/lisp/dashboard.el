@@ -69,8 +69,8 @@
          ("<escape>" . nixmacs-quit-dashboard))
   :hook (dashboard-mode . (lambda () (setq-local global-hl-line-mode nil)))
   :custom
-  (dashboard-banner-logo-title "NIXMACS - Enjoy Programming & Writing")
-  (dashboard-startup-banner (expand-file-name "splash.png" nixmacs-config-directory))
+  (dashboard-banner-logo-title "Enjoy Programming & Writing")
+  (dashboard-startup-banner (expand-file-name "splash.txt" nixmacs-config-directory))
   (dashboard-page-separator "\n\n")
   (dashboard-init-info #'nixmacs-dashboard-init-info)
   (dashboard-projects-backend 'project-el)
@@ -111,17 +111,6 @@
                                 (get-buffer-window-list buffer nil t))))
     (with-selected-window window
       (dashboard-insert-startupify-lists t))))
-
-(defun nixmacs-dashboard-fit-banner (insert &rest args)
-  "Call INSERT with ARGS, with the splash art fitted to the selected window."
-  (let ((dashboard-image-banner-max-width
-         (floor (* 0.8 (window-body-width nil t))))
-        (dashboard-image-banner-max-height
-         (min 220 (floor (* 0.3 (window-body-height nil t)))))
-        (dashboard-image-extra-props
-         `(:mask heuristic :background ,(face-background 'default nil t))))
-    (apply insert args)))
-(advice-add 'dashboard-insert-banner :around #'nixmacs-dashboard-fit-banner)
 
 (defun nixmacs-dashboard-buffer ()
   "Return the freshly drawn dashboard buffer."
