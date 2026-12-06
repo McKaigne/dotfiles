@@ -495,8 +495,7 @@ Window dividers are drawn opaque over `alpha-background'; fringes are not."
      "-~" "??" "?." "?:" "!!" "%%" "__" "_|_" "|-" "-|" "\\\\" "0x"))
   (global-ligature-mode 1))
 
-(setq scroll-margin 9999
-      maximum-scroll-margin 0.5
+(setq scroll-margin 8
       scroll-conservatively 101
       scroll-preserve-screen-position t)
 
