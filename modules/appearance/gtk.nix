@@ -31,7 +31,7 @@
         package = pkgs.adw-gtk3;
       };
       font = {
-        name = (import ./_style.nix).uiFont;
+        name = (import ./_style.nix).font;
         size = 10;
       };
       # Match the post-26.05 default; Noctalia themes GTK4 itself.

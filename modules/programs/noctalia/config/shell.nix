@@ -9,7 +9,7 @@ in {
         "button_borders" = false;
         "card_borders" = false;
         "circular_avatar" = false;
-        "font_family" = style.uiFont;
+        "font_family" = style.font;
         "input_borders" = false;
         "launch_apps_as_systemd_services" = true;
         "polkit_agent" = true;

@@ -25,8 +25,8 @@
       style=Adwaita-Dark
 
       [Fonts]
-      fixed="Maple Mono NF,10,-1,5,50,0,0,0,0,0"
-      general="Maple Mono NF,10,-1,5,50,0,0,0,0,0"
+      fixed="Roboto Mono,10,-1,5,50,0,0,0,0,0"
+      general="Roboto Mono,10,-1,5,50,0,0,0,0,0"
     '';
   in {
     xdg.configFile = {

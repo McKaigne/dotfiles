@@ -4,8 +4,23 @@
 (add-to-list 'default-frame-alist `(alpha-background . ,nixmacs-glass))
 (set-fringe-mode '(6 . 0))
 
+(set-face-attribute 'default nil :family nixmacs-font :weight 'light)
+(setq face-font-rescale-alist `((,nixmacs-unicode-font . 1.14) (,nixmacs-icon-font . 0.86)))
+
+(defun nixmacs-fontsets (&optional frame)
+  "Fill glyphs Roboto Mono lacks from the unicode, icon and emoji fonts on FRAME."
+  (when (display-graphic-p frame)
+    (set-fontset-font t 'unicode (font-spec :family nixmacs-unicode-font :weight 'light) frame 'prepend)
+    (set-fontset-font t '(#xe000 . #xffdd) (font-spec :family nixmacs-icon-font :weight 'light) frame 'prepend)
+    (set-fontset-font t 'emoji (font-spec :family "Noto Color Emoji") frame 'prepend)))
+
+(add-hook 'after-make-frame-functions #'nixmacs-fontsets)
+(nixmacs-fontsets)
+
 (use-package nerd-icons
-  :demand t)
+  :demand t
+  :custom
+  (nerd-icons-font-family nixmacs-icon-font))
 
 (defvar nixmacs-flat-faces
   '(header-line header-line-inactive tab-bar tab-bar-tab tab-bar-tab-inactive tab-line tab-line-tab
@@ -173,15 +188,8 @@
   (nixmacs-shade 0.5))
 
 (defun nixmacs-svg-cached (key draw)
-  "Return the image for KEY in the window's font, calling DRAW to make it.
-A `mixed-pitch' buffer is measured in `fixed-pitch', the font tags draw in."
-  (let* ((face-remapping-alist
-          (mapcar (lambda (entry)
-                    (if (eq (car-safe entry) 'default)
-                        (cons 'default (cons 'fixed-pitch (cdr entry)))
-                      entry))
-                  face-remapping-alist))
-         (key (list key (window-font-width) (window-font-height) line-spacing)))
+  "Return the image for KEY in the window's font, calling DRAW to make it."
+  (let ((key (list key (window-font-width) (window-font-height) line-spacing)))
     (or (gethash key nixmacs-label-cache)
         (puthash key (funcall draw) nixmacs-label-cache))))
 
@@ -291,14 +299,20 @@ a cropped edge."
       (set-face-attribute 'nixmacs-popout nil :inherit nil
                           :foreground (face-foreground 'error nil t))
       (set-face-attribute 'nixmacs-strong nil :inherit nil :foreground text
-                          :weight 'semibold)
+                          :weight 'regular)
       (set-face-attribute 'nixmacs-subtle nil :inherit nil :background subtle)
       (nixmacs-reset-face 'bold 'nixmacs-strong)
-      (nixmacs-set-face 'bold :weight 'medium)
+      (nixmacs-set-face 'bold :weight 'regular)
       (nixmacs-reset-face 'bold-italic 'nixmacs-strong)
-      (nixmacs-set-face 'bold-italic :weight 'medium)
+      (nixmacs-set-face 'bold-italic :family nixmacs-italic-font :weight 'regular :slant 'italic)
       (nixmacs-reset-face 'italic 'nixmacs-faded)
-      (nixmacs-set-face 'italic :weight 'light)
+      (nixmacs-set-face 'italic :family nixmacs-italic-font :weight 'semilight :slant 'italic)
+      (dolist (face (face-list))
+        (when (and (eq (face-attribute face :slant nil) 'italic)
+                   (eq (face-attribute face :family nil) 'unspecified))
+          (set-face-attribute face nil :family nixmacs-italic-font)
+          (when (eq (face-attribute face :weight nil) 'unspecified)
+            (set-face-attribute face nil :weight 'semilight))))
       (dolist (face '(mode-line mode-line-active mode-line-inactive))
         (nixmacs-set-face face :inherit nil :height 0.1 :background subtle
                            :foreground subtle :box nil :overline nil :underline nil))

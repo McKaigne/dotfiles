@@ -195,15 +195,15 @@ in {
             Status = "locked";
           };
           "font.name.sans-serif.x-western" = {
-            Value = "Maple Mono NF";
+            Value = "Roboto Mono";
             Status = "locked";
           };
           "font.name.serif.x-western" = {
-            Value = "Maple Mono NF";
+            Value = "Roboto Mono";
             Status = "locked";
           };
           "font.name.monospace.x-western" = {
-            Value = "Maple Mono NF";
+            Value = "Roboto Mono";
             Status = "locked";
           };
           "font.default.x-western" = {

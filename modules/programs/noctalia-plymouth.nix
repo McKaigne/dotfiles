@@ -6,7 +6,7 @@
       themePackages = [
         inputs.noctalia-plymouth.packages.${pkgs.stdenv.hostPlatform.system}.default
       ];
-      font = "${pkgs.maple-mono.NF}/share/fonts/truetype/MapleMono-NF-Regular.ttf";
+      font = "${pkgs.roboto-mono}/share/fonts/truetype/RobotoMono-Regular.ttf";
     };
   };
 }

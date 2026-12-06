@@ -175,7 +175,6 @@
           breadcrumb
           ligature
           olivetti
-          mixed-pitch
           typo
           focus
           binder
@@ -288,7 +287,9 @@
         (defvar nixmacs-org-directory "${orgDir}/")
         (defvar nixmacs-ghostel-module-directory "${ghostelDir}/")
         (defvar nixmacs-font "${style.font}")
-        (defvar nixmacs-prose-font "${style.uiFont}")
+        (defvar nixmacs-italic-font "${style.italicFont}")
+        (defvar nixmacs-unicode-font "${style.unicodeFont}")
+        (defvar nixmacs-icon-font "${style.iconFont}")
         (defvar nixmacs-glass ${toString (builtins.floor (style.opacity * 100))})
       '';
     };

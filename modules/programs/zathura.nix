@@ -16,7 +16,7 @@ in {
     programs.zathura = {
       enable = true;
       options = {
-        font = "Maple Mono NF 10";
+        font = "Roboto Mono 10";
         recolor = "true";
         recolor-keephue = "true";
         # Recolored pages take the glass background from the theme; pictures

@@ -1,11 +1,13 @@
 # One place for the desktop's shared look. Umbriel, the Noctalia bar and panels,
 # foot, GTK and the fonts all read from here. Ignored by import-tree (leading _).
 {
-  font = "Maple Mono NF";
-
-  # Proportional font for interface and prose: GTK, Noctalia, the greeter and
-  # Emacs's mode line and Org text. Terminals and code keep `font`.
-  uiFont = "Nunito";
+  # NANO font stack. `font` is used everywhere: terminals, GTK, Qt, Noctalia,
+  # the greeter, LibreWolf and Emacs. Emacs alone also uses the other three:
+  # italics, glyphs Roboto Mono lacks, and Nerd icons.
+  font = "Roboto Mono";
+  italicFont = "Victor Mono";
+  unicodeFont = "Inconsolata";
+  iconFont = "RobotoMono Nerd Font";
 
   # Background translucency for the bar, panels, terminals and GTK apps: the
   # 80% Noctalia gives floating panels in its "soft" mode (shell.nix), so
