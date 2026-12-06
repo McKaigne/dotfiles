@@ -22,6 +22,30 @@
   (eglot--read-execute-code-action (eglot-code-actions beg end)
                                    (eglot--current-server-or-lose)))
 
+(defun nixmacs-lsp-start ()
+  "Start a language server for this buffer, or reconnect the running one."
+  (interactive)
+  (if (eglot-current-server)
+      (call-interactively #'eglot-reconnect)
+    (call-interactively #'eglot)))
+
+(defun nixmacs-error-at-point ()
+  "Show the full text of the errors at point."
+  (interactive)
+  (if-let* ((diagnostics (flymake-diagnostics (point))))
+      (message "%s" (mapconcat #'flymake-diagnostic-text diagnostics "\n"))
+    (message "No error at point")))
+
+(defun nixmacs-project-tab (directory)
+  "Switch to the tab of the project in DIRECTORY, opening one for it if needed."
+  (interactive (list (funcall project-prompter)))
+  (let ((name (file-name-nondirectory (directory-file-name directory))))
+    (if (tab-bar--tab-index-by-name name)
+        (tab-bar-switch-to-tab name)
+      (tab-bar-new-tab)
+      (tab-bar-rename-tab name)
+      (project-switch-project directory))))
+
 (defun nixmacs-search-project-symbol ()
   "Search the project for the symbol at point."
   (interactive)
@@ -287,6 +311,7 @@
   ("Z" "kill old buffers" clean-buffer-list))
 
 (nixmacs-define-menu nixmacs-errors-map
+  ("e" "error at point" nixmacs-error-at-point)
   ("l" "buffer errors" flymake-show-buffer-diagnostics)
   ("L" "project errors" flymake-show-project-diagnostics)
   ("n" "next error" flymake-goto-next-error)
@@ -301,6 +326,7 @@
   ("E" "browse emacs.d" nixmacs-browse-emacs-directory)
   ("f" "find file" find-file)
   ("F" "find file from here" nixmacs-find-file-here)
+  ("j" "jump to directory" consult-dir)
   ("l" "locate file" consult-locate)
   ("p" "find file in config" nixmacs-find-in-config)
   ("P" "browse config" nixmacs-browse-config)
@@ -330,6 +356,7 @@
   ("n" "name macro" kmacro-name-last-macro))
 
 (nixmacs-define-menu nixmacs-code-map
+  ("a" "code actions" nixmacs-code-actions)
   ("b" "go back" xref-go-back)
   ("c" "compile" compile)
   ("C" "recompile" recompile)
@@ -339,13 +366,18 @@
   ("f" "format buffer" apheleia-format-buffer)
   ("i" "find implementations" eglot-find-implementation)
   ("j" "find workspace symbol" xref-find-apropos)
+  ("k" "documentation at point" eldoc-box-help-at-point)
+  ("l" "start or restart LSP" nixmacs-lsp-start)
   ("o" "organize imports" eglot-code-action-organize-imports)
   ("r" "rename" eglot-rename)
   ("t" "find type definition" eglot-find-typeDefinition)
-  ("w" "delete trailing whitespace" delete-trailing-whitespace))
+  ("w" "delete trailing whitespace" delete-trailing-whitespace)
+  ("x" "debug" dape))
 
 (nixmacs-define-menu nixmacs-notes-map
   ("a" "agenda" nixmacs-agenda)
+  ("d" "today's daily note" org-roam-dailies-goto-today)
+  ("D" "daily note for a date" org-roam-dailies-goto-date)
   ("f" "find or create note" org-roam-node-find)
   ("g" "note graph" org-roam-ui-open)
   ("i" "insert note link" org-roam-node-insert)
@@ -356,6 +388,8 @@
   ("s" "search notes" nixmacs-notes-search))
 
 (nixmacs-define-menu nixmacs-open-map
+  ("-" "directory of this file" dired-jump)
+  ("a" "agenda" nixmacs-agenda)
   ("b" "default browser" browse-url-of-file)
   ("f" "new frame" make-frame)
   ("F" "select frame" select-frame-by-name)
@@ -379,7 +413,7 @@
   ("k" "kill project buffers" project-kill-buffers)
   ("n" "set up nix shell" nixmacs-project-environment-setup)
   ("o" "find sibling file" find-sibling-file)
-  ("p" "switch project" project-switch-project)
+  ("p" "switch project tab" nixmacs-project-tab)
   ("s" "save project buffers" nixmacs-project-save-buffers))
 
 (nixmacs-define-menu nixmacs-quit-map
@@ -462,11 +496,14 @@
   ("g" "status" magit-status)
   ("G" "status here" magit-status-here)
   ("l" "list" nixmacs-git-list-map)
+  ("d" "diff this file" magit-diff-buffer-file)
   ("L" "file log" magit-log-buffer-file)
+  ("p" "push" magit-push)
   ("r" "revert hunk" diff-hl-revert-hunk)
   ("R" "revert file" vc-revert)
   ("s" "stage hunk" diff-hl-stage-current-hunk)
   ("S" "stage file" magit-file-stage)
+  ("t" "list todos" magit-todos-list)
   ("U" "unstage file" magit-file-unstage))
 
 (nixmacs-define-menu nixmacs-window-map
@@ -493,6 +530,13 @@
   ("v" "split right" split-window-right)
   ("w" "ace window" ace-window)
   ("W" "previous window" nixmacs-window-previous))
+
+(nixmacs-define-menu nixmacs-workspace-map
+  ("TAB" "switch tab" tab-bar-switch-to-tab)
+  ("d" "close tab" tab-bar-close-tab)
+  ("n" "new tab" tab-bar-new-tab)
+  ("p" "project tab" nixmacs-project-tab)
+  ("r" "rename tab" tab-bar-rename-tab))
 
 (nixmacs-define-menu nixmacs-surround-map
   ("s" "wrap selection" nixmacs-surround-wrap)
@@ -540,12 +584,13 @@
  '("e" "errors" nixmacs-errors-map)
  '("f" "file" nixmacs-file-map)
  '("i" "insert" nixmacs-insert-map)
- '("k" "macros" nixmacs-macro-map)
+ '("TAB" "workspaces" nixmacs-workspace-map)
  '("l" "code" nixmacs-code-map)
  '("n" "notes" nixmacs-notes-map)
  '("o" "open" nixmacs-open-map)
  '("p" "project" nixmacs-project-map)
  '("q" "quit" nixmacs-quit-map)
+ '("r" "macros" nixmacs-macro-map)
  '("s" "search" nixmacs-search-map)
  '("t" "toggle" nixmacs-toggle-map)
  '("v" "git" nixmacs-git-map)

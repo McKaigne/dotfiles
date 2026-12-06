@@ -161,6 +161,19 @@
   (magit-display-buffer-function #'magit-display-buffer-same-window-except-diff-v1)
   (magit-diff-refine-hunk t))
 
+(use-package magit-todos
+  :after magit
+  :demand t
+  :config
+  (magit-todos-mode 1))
+
+(use-package dape
+  :commands dape
+  :custom
+  (dape-buffer-window-arrangement 'right)
+  :config
+  (dape-breakpoint-global-mode 1))
+
 (defun nixmacs-diff-hl-bitmap (_type _pos)
   "Draw every change as the same solid bar."
   'nixmacs-diff-hl-bar)
@@ -195,6 +208,14 @@
   :commands vundo
   :custom
   (vundo-glyph-alist vundo-unicode-symbols))
+
+(use-package undo-fu-session
+  :demand t
+  :custom
+  (undo-fu-session-directory (nixmacs-state-file "undo/"))
+  (undo-fu-session-incompatible-files '("/COMMIT_EDITMSG\\'" "/git-rebase-todo\\'"))
+  :config
+  (undo-fu-session-global-mode 1))
 
 (use-package envrc
   :demand t

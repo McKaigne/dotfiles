@@ -286,6 +286,14 @@
                  (window-width . 0.3)))
   (org-roam-db-autosync-mode 1))
 
+(use-package org-roam-dailies
+  :after org-roam
+  :commands (org-roam-dailies-goto-today org-roam-dailies-goto-date)
+  :custom
+  (org-roam-dailies-directory "daily/")
+  :config
+  (make-directory (expand-file-name org-roam-dailies-directory org-roam-directory) t))
+
 (use-package consult-org-roam
   :after org-roam
   :demand t

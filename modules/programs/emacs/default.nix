@@ -124,6 +124,7 @@
       extraPackages = epkgs:
         with epkgs; [
           meow
+          meow-tree-sitter
           vertico
           ultra-scroll
           orderless
@@ -133,6 +134,7 @@
           marginalia
           embark
           embark-consult
+          consult-dir
           nerd-icons
           nerd-icons-completion
           nerd-icons-corfu
@@ -141,6 +143,7 @@
           avy
           ace-window
           vundo
+          undo-fu-session
           helpful
           gcmh
           jinx
@@ -150,6 +153,8 @@
           treesit-fold
           envrc
           magit
+          magit-todos
+          dape
           diff-hl
           ghostel
           dirvish

@@ -37,6 +37,8 @@ letter to force it plain: ~SPC h SPC f~ is ~C-h f~ (plain ~SPC h f~ is
 | ~C-.~                   | embark: act on the thing at point (GUI)     |
 | ~F2~                    | dashboard                                   |
 | ~C-h f~ ~v~ ~k~ ~x~     | helpful: function, variable, key, command   |
+| ~C-x C-d~               | in a prompt: jump to a recent directory     |
+| ~C-x C-j~               | in a prompt: jump to a file from there      |
 
 * Editing (normal state)
 
@@ -48,8 +50,16 @@ command works on the selection.
 | ~S s~ /char/    | wrap the selection in a pair                             |
 | ~S d~           | delete the pair at the ends of or around the selection   |
 | ~S c~ /char/    | change that pair                                         |
+| ~,f~ ~.f~       | inside / around a function (also ~a~ class, ~,~ argument, |
+|                 | ~/~ comment, ~t~ test, ~y~ entry; tree-sitter modes)      |
+| ~,<~ ~.<~       | inside / around angle brackets                           |
 | ~M-j~ ~M-k~     | move the selection or line down / up                     |
 | ~SPC d~         | duplicate the selection or line                          |
+
+For ~S s~ and ~S c~, an opening bracket ~(~ ~[~ ~{~ adds inner spaces and
+a closing one doesn't; ~t~ asks for an HTML tag, ~f~ for a function name and
+~b~ wraps in bold markup (~*~ in Org, ~**~ elsewhere). Any other character
+wraps in itself. With several beacon selections, each one is changed.
 
 Typing ~(~ ~[~ ~{~ or ~"~ in insert state adds the closing half. To edit
 search results across files: ~SPC s p~, ~C-.~ ~E~ to export, ~e~ to edit,
@@ -106,15 +116,16 @@ Escape to the program. ~C-.~ stays with Nixmacs.
 | ~SPC i~ | +insert | |
 | ~SPC j~ | jump to characters | ~avy-goto-char-timer~ |
 | ~SPC J~ | jump to line | ~avy-goto-line~ |
-| ~SPC k~ | +macros | |
 | ~SPC l~ | +code | |
 | ~SPC n~ | +notes | |
 | ~SPC o~ | +open | |
 | ~SPC p~ | +project | |
 | ~SPC q~ | +quit | |
+| ~SPC r~ | +macros | |
 | ~SPC S~ | correct spelling | ~jinx-correct~ |
 | ~SPC s~ | +search | |
 | ~SPC SPC~ | find file in project | ~project-find-file~ |
+| ~SPC TAB~ | +workspaces | |
 | ~SPC t~ | +toggle | |
 | ~SPC u~ | universal argument | ~meow-universal-argument~ |
 | ~SPC U~ | undo tree | ~vundo~ |
@@ -122,6 +133,20 @@ Escape to the program. ~C-.~ stays with Nixmacs.
 | ~SPC w~ | +window | |
 | ~SPC z~ | +folds | |
 | =SPC ~= | toggle side windows | ~window-toggle-side-windows~ |
+
+** ~SPC TAB~ workspaces
+
+Each project gets its own tab: ~SPC p p~ opens a project in a new tab, or
+goes back to its tab when one is open. The tab bar shows only with two or
+more tabs.
+
+| Key | Action | Command |
+|-----+--------+---------|
+| ~SPC TAB TAB~ | switch tab | ~tab-bar-switch-to-tab~ |
+| ~SPC TAB d~ | close tab | ~tab-bar-close-tab~ |
+| ~SPC TAB n~ | new tab | ~tab-bar-new-tab~ |
+| ~SPC TAB p~ | project tab | ~nixmacs-project-tab~ |
+| ~SPC TAB r~ | rename tab | ~tab-bar-rename-tab~ |
 
 ** ~SPC b~ buffer
 
@@ -154,6 +179,7 @@ Escape to the program. ~C-.~ stays with Nixmacs.
 
 | Key | Action | Command |
 |-----+--------+---------|
+| ~SPC e e~ | error at point | ~nixmacs-error-at-point~ |
 | ~SPC e l~ | buffer errors | ~flymake-show-buffer-diagnostics~ |
 | ~SPC e L~ | project errors | ~flymake-show-project-diagnostics~ |
 | ~SPC e n~ | next error | ~flymake-goto-next-error~ |
@@ -171,6 +197,7 @@ Escape to the program. ~C-.~ stays with Nixmacs.
 | ~SPC f E~ | browse emacs.d | ~nixmacs-browse-emacs-directory~ |
 | ~SPC f f~ | find file | ~find-file~ |
 | ~SPC f F~ | find file from here | ~nixmacs-find-file-here~ |
+| ~SPC f j~ | jump to directory | ~consult-dir~ |
 | ~SPC f l~ | locate file | ~consult-locate~ |
 | ~SPC f p~ | find file in config | ~nixmacs-find-in-config~ |
 | ~SPC f P~ | browse config | ~nixmacs-browse-config~ |
@@ -196,19 +223,11 @@ Escape to the program. ~C-.~ stays with Nixmacs.
 | ~SPC i u~ | unicode | ~insert-char~ |
 | ~SPC i y~ | from kill ring | ~consult-yank-pop~ |
 
-** ~SPC k~ macros
-
-| Key | Action | Command |
-|-----+--------+---------|
-| ~SPC k e~ | stop macro | ~meow-end-kmacro~ |
-| ~SPC k n~ | name macro | ~kmacro-name-last-macro~ |
-| ~SPC k r~ | run macro | ~kmacro-call-macro~ |
-| ~SPC k s~ | start macro | ~kmacro-start-macro~ |
-
 ** ~SPC l~ code
 
 | Key | Action | Command |
 |-----+--------+---------|
+| ~SPC l a~ | code actions | ~nixmacs-code-actions~ |
 | ~SPC l b~ | go back | ~xref-go-back~ |
 | ~SPC l c~ | compile | ~compile~ |
 | ~SPC l C~ | recompile | ~recompile~ |
@@ -218,16 +237,21 @@ Escape to the program. ~C-.~ stays with Nixmacs.
 | ~SPC l f~ | format buffer | ~apheleia-format-buffer~ |
 | ~SPC l i~ | find implementations | ~eglot-find-implementation~ |
 | ~SPC l j~ | find workspace symbol | ~xref-find-apropos~ |
+| ~SPC l k~ | documentation at point | ~eldoc-box-help-at-point~ |
+| ~SPC l l~ | start or restart LSP | ~nixmacs-lsp-start~ |
 | ~SPC l o~ | organize imports | ~eglot-code-action-organize-imports~ |
 | ~SPC l r~ | rename | ~eglot-rename~ |
 | ~SPC l t~ | find type definition | ~eglot-find-typeDefinition~ |
 | ~SPC l w~ | delete trailing whitespace | ~delete-trailing-whitespace~ |
+| ~SPC l x~ | debug | ~dape~ |
 
 ** ~SPC n~ notes
 
 | Key | Action | Command |
 |-----+--------+---------|
 | ~SPC n a~ | agenda | ~nixmacs-agenda~ |
+| ~SPC n d~ | today's daily note | ~org-roam-dailies-goto-today~ |
+| ~SPC n D~ | daily note for a date | ~org-roam-dailies-goto-date~ |
 | ~SPC n f~ | find or create note | ~org-roam-node-find~ |
 | ~SPC n g~ | note graph | ~org-roam-ui-open~ |
 | ~SPC n i~ | insert note link | ~org-roam-node-insert~ |
@@ -241,6 +265,8 @@ Escape to the program. ~C-.~ stays with Nixmacs.
 
 | Key | Action | Command |
 |-----+--------+---------|
+| ~SPC o -~ | directory of this file | ~dired-jump~ |
+| ~SPC o a~ | agenda | ~nixmacs-agenda~ |
 | ~SPC o b~ | default browser | ~browse-url-of-file~ |
 | ~SPC o f~ | new frame | ~make-frame~ |
 | ~SPC o F~ | select frame | ~select-frame-by-name~ |
@@ -267,7 +293,7 @@ Escape to the program. ~C-.~ stays with Nixmacs.
 | ~SPC p k~ | kill project buffers | ~project-kill-buffers~ |
 | ~SPC p n~ | set up nix shell | ~nixmacs-project-environment-setup~ |
 | ~SPC p o~ | find sibling file | ~find-sibling-file~ |
-| ~SPC p p~ | switch project | ~project-switch-project~ |
+| ~SPC p p~ | switch project tab | ~nixmacs-project-tab~ |
 | ~SPC p s~ | save project buffers | ~nixmacs-project-save-buffers~ |
 
 ** ~SPC q~ quit
@@ -284,6 +310,15 @@ Escape to the program. ~C-.~ stays with Nixmacs.
 | ~SPC q r~ | restart nixmacs | ~restart-emacs~ |
 | ~SPC q s~ | save session | ~desktop-save-in-desktop-dir~ |
 | ~SPC q S~ | save session to | ~desktop-save~ |
+
+** ~SPC r~ macros
+
+| Key | Action | Command |
+|-----+--------+---------|
+| ~SPC r e~ | stop macro | ~meow-end-kmacro~ |
+| ~SPC r n~ | name macro | ~kmacro-name-last-macro~ |
+| ~SPC r r~ | run macro | ~kmacro-call-macro~ |
+| ~SPC r s~ | start macro | ~kmacro-start-macro~ |
 
 ** ~SPC s~ search
 
@@ -340,6 +375,7 @@ Escape to the program. ~C-.~ stays with Nixmacs.
 | ~SPC v b~ | switch branch | ~magit-branch-checkout~ |
 | ~SPC v B~ | blame | ~magit-blame-addition~ |
 | ~SPC v c~ | +create | |
+| ~SPC v d~ | diff this file | ~magit-diff-buffer-file~ |
 | ~SPC v D~ | delete file | ~magit-file-delete~ |
 | ~SPC v f~ | +find | |
 | ~SPC v F~ | fetch | ~magit-fetch~ |
@@ -347,10 +383,12 @@ Escape to the program. ~C-.~ stays with Nixmacs.
 | ~SPC v G~ | status here | ~magit-status-here~ |
 | ~SPC v l~ | +list | |
 | ~SPC v L~ | file log | ~magit-log-buffer-file~ |
+| ~SPC v p~ | push | ~magit-push~ |
 | ~SPC v r~ | revert hunk | ~diff-hl-revert-hunk~ |
 | ~SPC v R~ | revert file | ~vc-revert~ |
 | ~SPC v s~ | stage hunk | ~diff-hl-stage-current-hunk~ |
 | ~SPC v S~ | stage file | ~magit-file-stage~ |
+| ~SPC v t~ | list todos | ~magit-todos-list~ |
 | ~SPC v U~ | unstage file | ~magit-file-unstage~ |
 
 ** ~SPC v c~ create

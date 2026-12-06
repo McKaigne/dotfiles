@@ -72,6 +72,11 @@
 (use-package embark
   :demand t)
 
+(use-package consult-dir
+  :bind (:map minibuffer-local-map
+         ("C-x C-d" . consult-dir)
+         ("C-x C-j" . consult-dir-jump-file)))
+
 (use-package embark-consult
   :after (embark consult)
   :hook (embark-collect-mode . consult-preview-at-point-mode))

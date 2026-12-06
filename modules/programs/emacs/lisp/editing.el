@@ -120,12 +120,29 @@
   (if (region-active-p) (meow-beacon-kill-delete) (meow-beacon-noop)))
 
 (defconst nixmacs-surround-pairs '((?\( . ?\)) (?\[ . ?\]) (?\{ . ?\}) (?< . ?>)))
+(defconst nixmacs-surround-spaced '(?\( ?\[ ?\{))
 
 (defun nixmacs-surround-pair (char)
-  "Return (OPEN . CLOSE) for the pair CHAR opens or closes."
+  "Return (OPEN . CLOSE), the characters of the pair CHAR opens or closes."
   (or (assq char nixmacs-surround-pairs)
-      (rassq char nixmacs-surround-pairs)
+      (when-let* ((pair (rassq char nixmacs-surround-pairs)))
+        (cons (car pair) (cdr pair)))
       (cons char char)))
+
+(defun nixmacs-surround-strings (char)
+  "Return (OPEN . CLOSE), the strings that wrap a selection for CHAR.
+t asks for an HTML tag, f for a function name and b gives bold markup."
+  (pcase char
+    (?t (let* ((tag (string-trim (read-string "Tag: ")))
+               (name (car (split-string tag))))
+          (when (string-empty-p tag) (user-error "No tag given"))
+          (cons (format "<%s>" tag) (format "</%s>" name))))
+    (?f (cons (concat (read-string "Function: ") "(") ")"))
+    (?b (if (derived-mode-p 'org-mode) '("*" . "*") '("**" . "**")))
+    (_ (let ((pair (nixmacs-surround-pair char)))
+         (if (memq char nixmacs-surround-spaced)
+             (cons (string (car pair) ?\s) (string ?\s (cdr pair)))
+           (cons (string (car pair)) (string (cdr pair))))))))
 
 (defun nixmacs-surround-pair-p (open close)
   "Return non-nil when the characters OPEN and CLOSE form a pair."
@@ -135,22 +152,26 @@
            (string-match-p "[[:punct:]]" (string open)))))
 
 (defun nixmacs-surround-matches-p (open close)
-  "Return non-nil when the characters at OPEN and CLOSE pair up around balanced text."
+  "Return non-nil when the characters at OPEN and CLOSE pair up around balanced text.
+Brackets the syntax table knows are matched with it, which skips strings and comments."
   (let ((left (char-after open))
-        (right (char-after close))
-        (depth 0))
+        (right (char-after close)))
     (and (nixmacs-surround-pair-p left right)
-         (or (eq left right)
-             (save-excursion
-               (goto-char (1+ open))
-               (while (and (>= depth 0) (< (point) close))
-                 (cond ((eq (char-after) left) (setq depth (1+ depth)))
-                       ((eq (char-after) right) (setq depth (1- depth))))
-                 (forward-char))
-               (zerop depth))))))
+         (cond ((eq left right))
+               ((eq (char-syntax left) ?\()
+                (eq (ignore-errors (scan-lists open 1 0)) (1+ close)))
+               (t (let ((depth 0))
+                    (save-excursion
+                      (goto-char (1+ open))
+                      (while (and (>= depth 0) (< (point) close))
+                        (cond ((eq (char-after) left) (setq depth (1+ depth)))
+                              ((eq (char-after) right) (setq depth (1- depth))))
+                        (forward-char))
+                      (zerop depth))))))))
 
 (defun nixmacs-surround-bounds ()
-  "Return (OPEN . CLOSE), the pair at the ends of or just around the selection."
+  "Return (OPEN . CLOSE), the pair at the ends of or around the selection.
+The pair may sit one space away from the selection on both sides."
   (unless (region-active-p) (user-error "Select a pair first"))
   (let ((beg (region-beginning))
         (end (region-end)))
@@ -159,48 +180,73 @@
           ((and (> beg (point-min)) (< end (point-max))
                 (nixmacs-surround-matches-p (1- beg) end))
            (cons (1- beg) end))
+          ((and (> beg (1+ (point-min))) (< (1+ end) (point-max))
+                (eq (char-before beg) ?\s) (eq (char-after end) ?\s)
+                (nixmacs-surround-matches-p (- beg 2) (1+ end)))
+           (cons (- beg 2) (1+ end)))
           (t (user-error "Selection is not inside or around a pair")))))
 
-(defun nixmacs-surround-wrap (char)
-  "Wrap the selection in the pair CHAR opens or closes."
-  (interactive (list (read-char "Wrap in: ")))
+(defun nixmacs-surround-everywhere (function)
+  "Call FUNCTION on the selection, then on every beacon selection."
+  (funcall function)
+  (when (bound-and-true-p meow-beacon-mode)
+    (meow--beacon-apply-command (lambda () (interactive) (funcall function)))))
+
+(defun nixmacs-surround-insert (strings)
+  "Wrap the selection in STRINGS, (OPEN . CLOSE), keeping it selected."
   (unless (region-active-p) (user-error "Select something first"))
-  (let ((pair (nixmacs-surround-pair char))
-        (beg (region-beginning))
+  (let ((beg (region-beginning))
         (end (region-end))
-        (forward (> (point) (mark))))
+        (forward (> (point) (mark)))
+        (shift (length (car strings))))
     (goto-char end)
-    (insert (cdr pair))
+    (insert (cdr strings))
     (goto-char beg)
-    (insert (car pair))
-    (set-mark (if forward (1+ beg) (1+ end)))
-    (goto-char (if forward (1+ end) (1+ beg)))))
+    (insert (car strings))
+    (set-mark (if forward (+ beg shift) (+ end shift)))
+    (goto-char (if forward (+ end shift) (+ beg shift)))))
+
+(defun nixmacs-surround-replace (strings)
+  "Replace the pair of the selection, and any inner spaces it has, with STRINGS.
+Delete the pair when STRINGS is nil."
+  (let* ((bounds (nixmacs-surround-bounds))
+         (open (car bounds))
+         (close (cdr bounds))
+         (padded (and (< (+ open 2) close)
+                      (eq (char-after (1+ open)) ?\s)
+                      (eq (char-before close) ?\s)))
+         (start (copy-marker (point) (> (point) (mark))))
+         (other (copy-marker (mark) (> (mark) (point)))))
+    (save-excursion
+      (goto-char close)
+      (delete-region (if padded (1- close) close) (1+ close))
+      (when strings (insert (cdr strings)))
+      (goto-char open)
+      (delete-region open (if padded (+ open 2) (1+ open)))
+      (when strings (insert (car strings))))
+    (set-mark other)
+    (goto-char start)
+    (set-marker start nil)
+    (set-marker other nil)))
+
+(defun nixmacs-surround-wrap (char)
+  "Wrap the selection in the pair CHAR opens or closes.
+An opening bracket adds inner spaces, a closing one doesn't; t, f and b
+wrap in a tag, a function call or bold markup."
+  (interactive (list (read-char "Wrap in: ")))
+  (let ((strings (nixmacs-surround-strings char)))
+    (nixmacs-surround-everywhere (lambda () (nixmacs-surround-insert strings)))))
 
 (defun nixmacs-surround-delete ()
   "Delete the pair at the ends of or just around the selection."
   (interactive)
-  (let ((bounds (nixmacs-surround-bounds)))
-    (save-excursion
-      (goto-char (cdr bounds))
-      (delete-char 1)
-      (goto-char (car bounds))
-      (delete-char 1))))
+  (nixmacs-surround-everywhere (lambda () (nixmacs-surround-replace nil))))
 
 (defun nixmacs-surround-change (char)
   "Replace the pair of the selection with the pair CHAR opens or closes."
   (interactive (list (read-char "Change pair to: ")))
-  (let ((bounds (nixmacs-surround-bounds))
-        (pair (nixmacs-surround-pair char))
-        (start (point))
-        (other (mark)))
-    (goto-char (cdr bounds))
-    (delete-char 1)
-    (insert (cdr pair))
-    (goto-char (car bounds))
-    (delete-char 1)
-    (insert (car pair))
-    (set-mark other)
-    (goto-char start)))
+  (let ((strings (nixmacs-surround-strings char)))
+    (nixmacs-surround-everywhere (lambda () (nixmacs-surround-replace strings)))))
 
 (use-package meow
   :demand t
@@ -227,6 +273,8 @@
     (add-to-list 'meow-mode-state-list entry))
   (define-key meow-beacon-state-keymap [remap nixmacs-change] #'nixmacs-beacon-change)
   (define-key meow-beacon-state-keymap [remap nixmacs-delete] #'nixmacs-beacon-delete)
+  (meow-thing-register 'angle '(pair ("<") (">")) '(pair ("<") (">")))
+  (add-to-list 'meow-char-thing-table '(?< . angle))
   (meow-global-mode 1)
   (add-hook 'server-after-make-frame-hook #'nixmacs-meow-faces)
   (add-hook 'enable-theme-functions #'nixmacs-meow-faces))
@@ -237,6 +285,14 @@
     (with-selected-frame frame (meow--prepare-face))))
 
 (electric-pair-mode 1)
+(delete-selection-mode 1)
+(global-so-long-mode 1)
+
+(use-package meow-tree-sitter
+  :after meow
+  :demand t
+  :config
+  (meow-tree-sitter-register-defaults))
 
 (use-package move-text
   :commands (move-text-up move-text-down))
