@@ -185,6 +185,13 @@
   (when (facep face)
     (apply #'set-face-attribute face nil attributes)))
 
+(defun nixmacs-reset-face (face role)
+  "Clear FACE's own look and make it inherit ROLE, as NANO's `set-face' does."
+  (nixmacs-set-face face :foreground 'unspecified :background 'unspecified
+                    :family 'unspecified :slant 'unspecified :weight 'unspecified
+                    :height 'unspecified :underline 'unspecified :overline 'unspecified
+                    :box 'unspecified :inherit role))
+
 (defun nixmacs-quiet-faces (&rest _)
   "Fade secondary text and keep highlights subtle."
   (let ((text (face-foreground 'default nil t))
@@ -222,6 +229,12 @@
       (set-face-attribute 'nixmacs-strong nil :inherit nil :foreground text
                           :weight 'semibold)
       (set-face-attribute 'nixmacs-subtle nil :inherit nil :background subtle)
+      (nixmacs-reset-face 'bold 'nixmacs-strong)
+      (nixmacs-set-face 'bold :weight 'medium)
+      (nixmacs-reset-face 'bold-italic 'nixmacs-strong)
+      (nixmacs-set-face 'bold-italic :weight 'medium)
+      (nixmacs-reset-face 'italic 'nixmacs-faded)
+      (nixmacs-set-face 'italic :weight 'light)
       (dolist (face '(mode-line mode-line-active mode-line-inactive))
         (nixmacs-set-face face :inherit nil :height 0.1 :background subtle
                            :foreground subtle :box nil :overline nil :underline nil))

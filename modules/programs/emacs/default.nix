@@ -164,7 +164,6 @@
           ligature
           olivetti
           org
-          org-modern
           org-appear
           org-tidy
           org-roam
