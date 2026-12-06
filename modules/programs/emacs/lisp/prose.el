@@ -192,6 +192,7 @@
 
 (defvar nixmacs-prose-face nil)
 (defvar nixmacs-prose-help nil)
+(defvar nixmacs-prose-mark-face nil)
 
 (defun nixmacs-word-face (word beg end)
   "Return the face for WORD between BEG and END, or nil to leave it plain."
@@ -210,7 +211,7 @@
       (let ((data (match-data))
             (beg (match-beginning 0))
             (end (match-end 0)))
-        (unless (get-text-property beg 'face)
+        (unless (remq 'nixmacs-dialogue (ensure-list (get-text-property beg 'face)))
           (setq face (nixmacs-word-face (match-string-no-properties 0) beg end)))
         (set-match-data data)))
     (when face
@@ -237,7 +238,7 @@
 
 (defun nixmacs-prose-queue-matcher (finder)
   "Return a matcher that walks, line by line, the marks FINDER returns.
-FINDER takes a line's start and end and returns (BEG END HELP) marks."
+FINDER takes a line's start and end and returns (BEG END HELP [FACE]) marks."
   (let (queue)
     (lambda (limit)
       (unless (or queue (bolp))
@@ -249,7 +250,8 @@ FINDER takes a line's start and end and returns (BEG END HELP) marks."
       (when-let* ((mark (pop queue)))
         (goto-char (nth 0 mark))
         (set-match-data (list (nth 0 mark) (nth 1 mark)))
-        (setq nixmacs-prose-help (nth 2 mark))
+        (setq nixmacs-prose-help (nth 2 mark)
+              nixmacs-prose-mark-face (nth 3 mark))
         t))))
 
 (defconst nixmacs-prose-fillers
@@ -399,28 +401,26 @@ FINDER takes a line's start and end and returns (BEG END HELP) marks."
           (when (= stop end) (goto-char end))))
       (nreverse sentences))))
 
+(defconst nixmacs-prose-rhythm-bands
+  '((7 short "short") (16 medium "medium") (25 long "long") (nil very-long "very long"))
+  "Sentence length bands for the rhythm tint: (MAX-WORDS NAME LABEL).")
+
 (defun nixmacs-prose-rhythm (beg end)
-  "Mark runs of three or more sentences of about the same length between BEG and END."
-  (unless (nixmacs-prose-skip-p beg)
-    (let ((sentences (nixmacs-prose-sentences beg end))
-          marks)
-      (while sentences
-        (let* ((run (list (pop sentences)))
-               (low (nth 2 (car run)))
-               (high low))
-          (while (and sentences
-                      (<= (- (max high (nth 2 (car sentences)))
-                             (min low (nth 2 (car sentences))))
-                          3))
-            (setq low (min low (nth 2 (car sentences)))
-                  high (max high (nth 2 (car sentences))))
-            (push (pop sentences) run))
-          (when (length> run 2)
-            (let ((help (format "%d sentences of %d–%d words in a row: vary the length"
-                                (length run) low high)))
-              (dolist (sentence run)
-                (push (list (nth 0 sentence) (nth 1 sentence) help) marks))))))
-      (sort marks :key #'car))))
+  "Tint each sentence between BEG and END, and the space after it, by its length band."
+  (unless (or (nixmacs-prose-skip-p beg)
+              (and (derived-mode-p 'org-mode)
+                   (save-excursion (goto-char beg) (org-at-heading-p))))
+    (mapcar (lambda (sentence)
+              (let ((band (seq-find (lambda (band)
+                                      (or (null (car band)) (<= (nth 2 sentence) (car band))))
+                                    nixmacs-prose-rhythm-bands)))
+                (list (nth 0 sentence)
+                      (save-excursion (goto-char (nth 1 sentence))
+                                      (skip-chars-forward " \t" end)
+                                      (point))
+                      (format "%d words: %s sentence" (nth 2 sentence) (nth 2 band))
+                      (intern (format "nixmacs-prose-rhythm-%s" (nth 1 band))))))
+            (nixmacs-prose-sentences beg end))))
 
 (defun nixmacs-prose-repeats (beg end)
   "Mark uncommon words between BEG and END used again within about 200 words."
@@ -467,19 +467,28 @@ FINDER takes a line's start and end and returns (BEG END HELP) marks."
   '((rhythm "Sentence rhythm" nil)
     (filler "Filler words" "Filler word: cut it or say it plainer")
     (passive "Passive voice" "Passive voice: say who does it")
-    (doubled "Doubled words" "The same word twice in a row")
+    (doubled "Lexical illusions" "The same word twice in a row")
     (cliche "Clichés" "Cliché: say it your own way")
-    (confused "Easily confused words" nil)
-    (repeat "Repeated uncommon words" nil)
-    (vague "Vague pronouns" "Vague pronoun: name what “this” or “that” is")))
+    (confused "Commonly misused" nil)
+    (repeat "Repetition radar" nil)
+    (vague "Loose pronouns" "Loose pronoun: name what “this” or “that” is")))
 
 (defvar nixmacs-prose-checks (mapcar #'car nixmacs-prose-checks-available)
   "Prose checks that mark text in `nixmacs-prose-check-mode'.")
 
 (defconst nixmacs-prose-check-colors
   '((filler . warning) (passive . font-lock-type-face) (doubled . font-lock-builtin-face)
-    (cliche . font-lock-keyword-face) (confused . error) (rhythm . font-lock-constant-face)
+    (cliche . font-lock-keyword-face) (confused . error)
     (repeat . font-lock-variable-name-face) (vague . font-lock-function-name-face)))
+
+(defconst nixmacs-prose-rhythm-colors
+  '((short . success) (medium . font-lock-keyword-face)
+    (long . font-lock-string-face) (very-long . error))
+  "Theme faces whose colors tint each sentence length band.")
+
+(pcase-dolist (`(,band . ,_) nixmacs-prose-rhythm-colors)
+  (custom-declare-face (intern (format "nixmacs-prose-rhythm-%s" band)) '((t))
+                       (format "Tint for %s sentences in the rhythm check." band)))
 
 (dolist (check nixmacs-prose-checks-available)
   (custom-declare-face (intern (format "nixmacs-prose-%s" (car check)))
@@ -487,12 +496,19 @@ FINDER takes a line's start and end and returns (BEG END HELP) marks."
                        (format "Face for the %s prose check." (downcase (nth 1 check)))))
 
 (defun nixmacs-prose-faces (&rest _)
-  "Color the word classes, dialogue and each check's marked text from the theme."
+  "Color the word classes, underline dialogue and checks, tint rhythm from the theme."
   (pcase-dolist (`(,face . ,source) nixmacs-word-colors)
     (set-face-attribute face nil :foreground (face-foreground source nil t)))
+  (set-face-attribute 'nixmacs-dialogue nil :foreground 'unspecified
+                      :underline (face-foreground 'font-lock-string-face nil t))
   (pcase-dolist (`(,check . ,source) nixmacs-prose-check-colors)
     (set-face-attribute (intern (format "nixmacs-prose-%s" check)) nil
-                        :foreground (face-foreground source nil t))))
+                        :underline (face-foreground source nil t)))
+  (pcase-dolist (`(,band . ,source) nixmacs-prose-rhythm-colors)
+    (set-face-attribute (intern (format "nixmacs-prose-rhythm-%s" band)) nil
+                        :background (nixmacs-mix-colors (face-foreground source nil t)
+                                                        (face-background 'default nil t)
+                                                        0.22))))
 
 (add-hook 'enable-theme-functions #'nixmacs-prose-faces 95)
 (nixmacs-prose-faces)
@@ -534,13 +550,14 @@ FINDER takes a line's start and end and returns (BEG END HELP) marks."
        (,(nixmacs-prose-regexp-matcher nixmacs-dialogue-thought-regexp 1)
         (0 'nixmacs-dialogue prepend))))
    (when (bound-and-true-p nixmacs-word-colors-mode)
-     '((nixmacs-word-matcher (0 nixmacs-prose-face))))
+     '((nixmacs-word-matcher (0 nixmacs-prose-face append))))
    (when (bound-and-true-p nixmacs-prose-check-mode)
      (mapcar (lambda (check)
                (let ((face (intern (format "nixmacs-prose-%s" check)))
                      (help (nth 2 (assq check nixmacs-prose-checks-available))))
                  `(,(nixmacs-prose-check-matcher check)
-                   (0 (list 'face ',face 'help-echo ,(or help 'nixmacs-prose-help))
+                   (0 (list 'face ,(if (eq check 'rhythm) 'nixmacs-prose-mark-face `',face)
+                            'help-echo ,(or help 'nixmacs-prose-help))
                       prepend))))
              (seq-filter (lambda (check) (memq check nixmacs-prose-checks))
                          (mapcar #'car nixmacs-prose-checks-available))))))
@@ -562,7 +579,7 @@ FINDER takes a line's start and end and returns (BEG END HELP) marks."
       (funcall callback help))))
 
 (define-minor-mode nixmacs-dialogue-mode
-  "Color dialogue in quotes and /italic/ inner speech."
+  "Underline dialogue in quotes and /italic/ inner speech."
   :lighter nil
   (nixmacs-prose-refresh))
 
@@ -572,7 +589,8 @@ FINDER takes a line's start and end and returns (BEG END HELP) marks."
   (nixmacs-prose-refresh))
 
 (define-minor-mode nixmacs-prose-check-mode
-  "Color filler, passive voice, clichés and other prose habits.
+  "Underline filler, passive voice, clichés and other prose habits, and tint
+each sentence by its length.
 `nixmacs-prose-checks' picks which checks run."
   :lighter nil
   (if nixmacs-prose-check-mode

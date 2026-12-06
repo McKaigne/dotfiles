@@ -76,7 +76,7 @@ With FORCE, recount anyway."
 
 (define-minor-mode nixmacs-writing-mode
   "Write prose: dim all but the current paragraph, keep the cursor line
-centered, type curly quotes and dashes, color dialogue and run the prose checks."
+centered, type curly quotes and dashes, underline dialogue and run the prose checks."
   :lighter nil
   (let ((arg (if nixmacs-writing-mode 1 -1)))
     (focus-mode arg)
