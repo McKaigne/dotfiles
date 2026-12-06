@@ -117,6 +117,12 @@
       ${guard}
       exec ${emacs}/bin/emacsclient --create-frame "''${args[@]}"
     '';
+    spellDictionaries = pkgs.runCommand "nixmacs-hunspell" {} ''
+      mkdir $out
+      ln -s ${pkgs.hunspellDicts.en_US}/share/hunspell/en_US.{aff,dic} $out/
+      printf 'SET UTF-8\nWORDCHARS \x27\n\nSFX M Y 1\nSFX M 0 \x27s .\n' > $out/nixmacs.aff
+      { wc -l < ${./words.txt}; sed 's|$|/M|' ${./words.txt}; } > $out/nixmacs.dic
+    '';
   in {
     programs.emacs = {
       enable = true;
@@ -249,7 +255,7 @@
     };
 
     xdg.configFile = {
-      "enchant/hunspell".source = "${pkgs.hunspellDicts.en_US}/share/hunspell";
+      "enchant/hunspell".source = spellDictionaries;
       "emacs/init.el" = {
         source = ./init.el;
         force = true;

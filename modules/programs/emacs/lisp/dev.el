@@ -150,7 +150,12 @@
 (use-package jinx
   :hook ((text-mode prog-mode conf-mode) . jinx-mode)
   :custom
-  (jinx-languages "en_US")
+  (jinx-languages "en_US nixmacs")
+  (jinx-include-faces '((prog-mode font-lock-comment-face font-lock-doc-face)
+                        (conf-mode font-lock-comment-face)
+                        (yaml-mode . conf-mode)
+                        (yaml-ts-mode . conf-mode)
+                        (toml-ts-mode . conf-mode)))
   :config
   (nixmacs-jinx-face)
   (add-hook 'enable-theme-functions #'nixmacs-jinx-face 90))
