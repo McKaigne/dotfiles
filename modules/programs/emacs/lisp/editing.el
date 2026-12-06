@@ -3,6 +3,30 @@
 (setq display-line-numbers-type 'relative)
 (add-hook 'prog-mode-hook #'display-line-numbers-mode)
 
+(setq-default fringe-indicator-alist
+              (cons '(continuation nil nil)
+                    (assq-delete-all 'continuation
+                                     (copy-sequence (default-value 'fringe-indicator-alist)))))
+
+(defun nixmacs-wrap-marker (prefix)
+  "Start the wrapped part of a code line at PREFIX with a faint ↳."
+  (let ((marker (propertize "↳ " 'face 'nixmacs-faded)))
+    (cond ((not (derived-mode-p 'prog-mode)) prefix)
+          ((numberp prefix)
+           (concat (propertize " " 'display `(space :width (,prefix . width))) marker))
+          ((stringp prefix) (concat prefix marker))
+          (t prefix))))
+
+(advice-add 'visual-wrap--adjust-prefix :filter-return #'nixmacs-wrap-marker)
+
+(defun nixmacs-code-wrap ()
+  "Wrap long code lines at word boundaries, indented, with a ↳ marker."
+  (setq-local word-wrap t
+              wrap-prefix (propertize "↳ " 'face 'nixmacs-faded))
+  (visual-wrap-prefix-mode 1))
+
+(add-hook 'prog-mode-hook #'nixmacs-code-wrap)
+
 (defun nixmacs-detect-indent-tabs ()
   "Indent with tabs when most indented lines in the buffer already do."
   (save-excursion

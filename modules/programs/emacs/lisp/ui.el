@@ -318,6 +318,10 @@ a cropped edge."
         (face-spec-set face `((t :inherit nil :height 0.1 :background ,subtle
                                  :foreground ,subtle :box nil :overline nil :underline nil))
                        'face-override-spec))
+      (face-spec-set 'line-number-current-line
+                     `((t :inherit line-number :foreground ,text :background unspecified
+                          :weight bold))
+                     'face-override-spec)
       (nixmacs-set-face 'nano-modeline-active :inherit nil :foreground text
                          :background 'unspecified :box nil)
       (nixmacs-set-face 'nano-modeline-inactive :inherit nil :foreground faded
