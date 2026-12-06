@@ -155,6 +155,8 @@
           dirvish
           dashboard
           nano-modeline
+          svg-lib
+          svg-tag-mode
           hl-todo
           rainbow-delimiters
           pulsar

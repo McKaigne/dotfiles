@@ -49,7 +49,7 @@
     (upcase (symbol-name meow--current-state))))
 
 (defun nixmacs-modeline-status ()
-  "Return the Meow state joined to the buffer status as rounded svg badges."
+  "Return the Meow state and the buffer status in one rounded svg badge."
   (let* ((state (nixmacs-meow-state))
          (status (cond (buffer-read-only "RO") ((buffer-modified-p) "**") (t "RW")))
          (active (eq (get-buffer-window) nano-modeline--selected-window))
@@ -60,12 +60,8 @@
          (filled (and active (not buffer-read-only))))
     (cond ((not (and (display-graphic-p) (stringp color)))
            (nano-modeline-buffer-status (or state status)))
-          (state
-           (concat (propertize state 'display
-                               (nixmacs-svg-label state color filled 'right))
-                   (propertize status 'display
-                               (nixmacs-svg-label status color nil 'left))))
-          (t (propertize status 'display (nixmacs-svg-label status color filled))))))
+          (t (let ((label (if state (concat state "│" status) status)))
+               (propertize label 'display (nixmacs-svg-tag label color filled)))))))
 
 (defun nixmacs-modeline-crumbs ()
   "Return the breadcrumb to the definition at point, faded."
@@ -172,46 +168,40 @@
   "Return the theme's text color faded halfway into the background."
   (nixmacs-shade 0.5))
 
-(defun nixmacs-svg-label (text color &optional filled crop)
-  "Return a rounded label showing TEXT in COLOR, FILLED or outlined.
-CROP is left or right to join the label to a neighbor on that side: that
-side gets square corners, and a left crop leaves the seam to the neighbor."
-  (require 'svg)
-  (let* ((char-width (window-font-width))
-         (line-height (+ (window-font-height)
-                         (if (integerp line-spacing) line-spacing 0)))
-         (key (list text color filled crop char-width line-height)))
+(defun nixmacs-svg-cached (key draw)
+  "Return the image for KEY in the window's font, calling DRAW to make it."
+  (let ((key (list key (window-font-width) (window-font-height) line-spacing)))
     (or (gethash key nixmacs-label-cache)
-        (puthash key (nixmacs-svg-label-draw text color filled crop
-                                             char-width line-height)
-                 nixmacs-label-cache))))
+        (puthash key (funcall draw) nixmacs-label-cache))))
 
-(defun nixmacs-svg-label-draw (text color filled crop char-width line-height)
-  "Draw the label for `nixmacs-svg-label' with CHAR-WIDTH and LINE-HEIGHT."
-  (let* ((page (face-background 'default nil t))
-         (width (* (1+ (length text)) char-width))
-         (height (round (* 0.9 line-height)))
-         (stroke (if filled 0 1))
-         (radius 4)
-         (scale (/ (float (window-font-height)) (frame-char-height)))
-         (font-size (* scale (aref (font-info (face-font 'default)) 2)))
-         (svg (svg-create width height)))
-    (cl-flet ((shape (x y w h fill r)
-                (svg-rectangle svg x y w h :fill fill :rx r)
-                (when (eq crop 'left)
-                  (svg-rectangle svg x y (/ w 2.0) h :fill fill))
-                (when (eq crop 'right)
-                  (svg-rectangle svg (+ x (/ w 2.0)) y (/ w 2.0) h :fill fill))))
-      (shape 0 0 width height color radius)
-      (unless filled
-        (let ((inset (if (eq crop 'left) 0 stroke)))
-          (shape inset stroke (- width inset stroke) (- height (* 2 stroke))
-                 page (- radius stroke)))))
-    (svg-text svg text :font-family nixmacs-font :font-weight 500
-              :font-size font-size :fill (if filled page color)
-              :x (/ width 2.0) :y (/ height 2.0)
-              :text-anchor "middle" :dominant-baseline "central")
-    (svg-image svg :ascent 'center)))
+(defun nixmacs-svg-style (color filled)
+  "Return `svg-lib' style elements for a tag in COLOR, FILLED or outlined."
+  (let ((page (face-background 'default nil t)))
+    (list :foreground (if filled page color) :background (if filled color page)
+          :stroke (if filled 0 1) :radius 4 :padding 1 :margin 0 :height 0.9
+          :font-family nixmacs-font :font-weight 500
+          :font-size (round (* (/ (face-attribute 'default :height nil t) 10.0)
+                               (/ (float (window-font-height)) (frame-char-height)))))))
+
+(defun nixmacs-svg-tag (label color &optional filled &rest args)
+  "Return an `svg-lib' tag showing LABEL in COLOR, FILLED or outlined.
+ARGS are more `svg-lib-tag' style elements, such as :crop-left."
+  (nixmacs-svg-cached (list 'tag label color filled args)
+                      (lambda ()
+                        (apply #'svg-lib-tag label nil
+                               (append args (nixmacs-svg-style color filled))))))
+
+(defun nixmacs-svg-progress (text value color)
+  "Return a progress bar filled to VALUE joined to a tag showing TEXT, in COLOR."
+  (nixmacs-svg-cached
+   (list 'progress text value color)
+   (lambda ()
+     (svg-image (svg-lib-concat
+                 (apply #'svg-lib-progress-bar (max value 0.1) nil
+                        (append '(:width 5 :padding 2)
+                                (nixmacs-svg-style color nil)))
+                 (apply #'svg-lib-tag text nil (nixmacs-svg-style color t)))
+                :ascent 'center))))
 
 (defun nixmacs-set-face (face &rest attributes)
   "Set ATTRIBUTES on FACE when it exists."
@@ -382,37 +372,38 @@ side gets square corners, and a left crop leaves the seam to the neighbor."
   :config
   (global-hl-todo-mode 1))
 
-(defun nixmacs-todo-label (keyword)
-  "Return the rounded label for comment KEYWORD, or nil when it has no face."
-  (when-let* ((entry (seq-find (lambda (entry)
-                                 (string-match-p (concat "\\`" (car entry) "\\'") keyword))
-                               hl-todo-keyword-faces))
-              (face (cdr entry))
-              (color (face-foreground face nil t)))
-    (nixmacs-svg-label keyword color
-                       (memq face '(nixmacs-label-todo nixmacs-label-next nixmacs-label-fix)))))
+(defun nixmacs-keyword-tag (keyword)
+  "Return the tag for KEYWORD, colored by its `hl-todo' face."
+  (let* ((entry (seq-find (lambda (entry)
+                            (string-match-p (concat "\\`" (car entry) "\\'") keyword))
+                          hl-todo-keyword-faces))
+         (face (or (cdr entry) 'nixmacs-label-note)))
+    (nixmacs-svg-tag keyword (face-foreground face nil t)
+                     (memq face '(nixmacs-label-todo nixmacs-label-next nixmacs-label-fix)))))
 
-(defun nixmacs-todo-labels (limit)
-  "Draw comment keywords up to LIMIT as rounded labels."
-  (when (display-graphic-p)
-    (let ((case-fold-search nil)
-          (regexp (concat "\\_<\\(" (mapconcat #'car hl-todo-keyword-faces "\\|") "\\)\\_>")))
-      (while (re-search-forward regexp limit t)
-        (let ((start (match-beginning 1))
-              (end (match-end 1))
-              (keyword (match-string 1)))
-          (when-let* (((save-excursion (nth 4 (syntax-ppss start))))
-                      (label (save-match-data (save-excursion (nixmacs-todo-label keyword)))))
-            (put-text-property start end 'display label))
-          (goto-char end)))))
-  nil)
+(defun nixmacs-comment-keyword-tag (keyword)
+  "Return the tag for comment KEYWORD, or nil outside a comment."
+  (when (and (display-graphic-p)
+             (save-match-data (save-excursion (nth 4 (syntax-ppss (match-beginning 1))))))
+    (nixmacs-keyword-tag keyword)))
 
-(defun nixmacs-todo-labels-setup ()
-  "Show comment keywords in this buffer as rounded labels."
-  (add-to-list (make-local-variable 'font-lock-extra-managed-props) 'display)
-  (font-lock-add-keywords nil '((nixmacs-todo-labels)) t))
+(defun nixmacs-svg-tags (tags)
+  "Draw TAGS in this buffer with `svg-tag-mode'."
+  (setq-local svg-tag-tags tags)
+  (svg-tag-mode 1))
 
-(add-hook 'prog-mode-hook #'nixmacs-todo-labels-setup)
+(use-package svg-tag-mode
+  :commands svg-tag-mode
+  :custom
+  (svg-tag-action-at-point nil)
+  :config
+  (make-variable-buffer-local 'svg-tag--active-tags))
+
+(add-hook 'prog-mode-hook
+          (lambda ()
+            (nixmacs-svg-tags
+             `((,(concat "\\_<\\(" (mapconcat #'car hl-todo-keyword-faces "\\|") "\\)\\_>")
+                nixmacs-comment-keyword-tag)))))
 
 (unless standard-display-table
   (setq standard-display-table (make-display-table)))
