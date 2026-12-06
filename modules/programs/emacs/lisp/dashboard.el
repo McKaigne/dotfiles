@@ -53,10 +53,6 @@
 
 (use-package dashboard
   :demand t
-  :custom-face
-  (dashboard-heading ((t (:inherit (font-lock-string-face bold)))))
-  (dashboard-items-face ((t (:weight normal))))
-  (dashboard-no-items-face ((t (:weight normal))))
   :bind (("<f2>" . nixmacs-open-dashboard)
          :map dashboard-mode-map
          ("H" . nixmacs-browse-homepage)

@@ -28,10 +28,7 @@
       (set-face-attribute face nil :background background))
     (dolist (face '(vertical-border window-divider window-divider-first-pixel
                     window-divider-last-pixel))
-      (set-face-attribute face nil :foreground background :background background))
-    (set-face-attribute 'mode-line-buffer-id nil
-                        :foreground (or (face-foreground 'mode-line nil t) 'unspecified)
-                        :weight 'bold)))
+      (set-face-attribute face nil :foreground background :background background))))
 
 (add-hook 'enable-theme-functions #'nixmacs-flatten-frame 85)
 (add-hook 'server-after-make-frame-hook #'nixmacs-flatten-frame)

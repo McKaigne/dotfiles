@@ -279,19 +279,12 @@
   ("p" "previous buffer" previous-buffer)
   ("r" "revert buffer" revert-buffer)
   ("R" "rename buffer" rename-buffer)
-  ("s" "save buffer" basic-save-buffer)
   ("S" "save all buffers" nixmacs-save-all-buffers)
   ("u" "save buffer as root" nixmacs-sudo-save-buffer)
   ("x" "scratch buffer" scratch-buffer)
   ("y" "copy buffer" nixmacs-copy-buffer)
   ("z" "bury buffer" bury-buffer)
   ("Z" "kill old buffers" clean-buffer-list))
-
-(nixmacs-define-menu nixmacs-docs-map
-  ("d" "documentation at point" eldoc-box-help-at-point)
-  ("f" "describe function" helpful-callable)
-  ("v" "describe variable" helpful-variable)
-  ("k" "describe key" helpful-key))
 
 (nixmacs-define-menu nixmacs-errors-map
   ("l" "buffer errors" flymake-show-buffer-diagnostics)
@@ -420,6 +413,8 @@
   ("t" "dictionary" dictionary-lookup-definition))
 
 (nixmacs-define-menu nixmacs-toggle-map
+  ("+" "zoom in" text-scale-increase)
+  ("-" "zoom out" text-scale-decrease)
   ("b" "big text" global-text-scale-adjust)
   ("c" "fill column indicator" global-display-fill-column-indicator-mode)
   ("d" "git gutter" diff-hl-mode)
@@ -480,9 +475,13 @@
   ("d" "close window" delete-window)
   ("f" "file at point in window" ffap-other-window)
   ("h" "window left" windmove-left)
+  ("H" "swap with window left" windmove-swap-states-left)
   ("j" "window below" windmove-down)
+  ("J" "swap with window below" windmove-swap-states-down)
   ("k" "window above" windmove-up)
+  ("K" "swap with window above" windmove-swap-states-up)
   ("l" "window right" windmove-right)
+  ("L" "swap with window right" windmove-swap-states-right)
   ("o" "close other windows" delete-other-windows)
   ("p" "last window" nixmacs-window-last-used)
   ("q" "quit window" nixmacs-window-quit)
@@ -501,14 +500,18 @@
   ("c" "change pair" nixmacs-surround-change))
 
 (nixmacs-define-keys meow-normal-state-keymap
-  '("S" "surround" nixmacs-surround-map))
+  '("S" "surround" nixmacs-surround-map)
+  '("M-j" "move down" move-text-down)
+  '("M-k" "move up" move-text-up))
+
+(nixmacs-define-keys help-map
+  '("." "documentation at point" eldoc-box-help-at-point)
+  '("C-f" "describe function" helpful-callable))
 
 (nixmacs-define-menu nixmacs-fold-map
   ("z" "toggle fold" treesit-fold-toggle)
   ("o" "open all folds" treesit-fold-open-all)
-  ("c" "close all folds" treesit-fold-close-all)
-  ("+" "zoom in" text-scale-increase)
-  ("-" "zoom out" text-scale-decrease))
+  ("c" "close all folds" treesit-fold-close-all))
 
 (nixmacs-define-keys
  mode-specific-map
@@ -526,13 +529,14 @@
  '("a" "code actions" nixmacs-code-actions)
  '("j" "jump to characters" avy-goto-char-timer)
  '("J" "jump to line" avy-goto-line)
+ '("d" "duplicate" duplicate-dwim)
  '("S" "correct spelling" jinx-correct)
- '("u" "undo tree" vundo))
+ '("u" "universal argument" meow-universal-argument)
+ '("U" "undo tree" vundo))
 
 (nixmacs-define-keys
  mode-specific-map
  '("b" "buffer" nixmacs-buffer-map)
- '("d" "docs" nixmacs-docs-map)
  '("e" "errors" nixmacs-errors-map)
  '("f" "file" nixmacs-file-map)
  '("i" "insert" nixmacs-insert-map)
@@ -546,7 +550,7 @@
  '("t" "toggle" nixmacs-toggle-map)
  '("v" "git" nixmacs-git-map)
  '("w" "window" nixmacs-window-map)
- '("z" "folds and zoom" nixmacs-fold-map))
+ '("z" "folds" nixmacs-fold-map))
 
 (keymap-global-set "C-." #'embark-act)
 (keymap-global-set "<remap> <describe-function>" #'helpful-callable)

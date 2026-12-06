@@ -22,8 +22,7 @@
   (setq meow-cheatsheet-layout meow-cheatsheet-layout-qwerty)
   (meow-motion-define-key
    '("j" . meow-next)
-   '("k" . meow-prev)
-   '("<escape>" . ignore))
+   '("k" . meow-prev))
   (meow-leader-define-key
    '("1" . meow-digit-argument)
    '("2" . meow-digit-argument)
@@ -95,8 +94,7 @@
    '("y" . meow-save)
    '("Y" . meow-sync-grab)
    '("z" . meow-pop-selection)
-   '("'" . repeat)
-   '("<escape>" . ignore)))
+   '("'" . repeat)))
 
 (defun nixmacs-delete ()
   "Delete the selection and save it to the kill ring, as in Helix."
@@ -237,6 +235,11 @@
   "Recompute Meow's hint colors in a graphical frame, not the daemon's tty."
   (when-let* ((frame (seq-find #'display-graphic-p (frame-list))))
     (with-selected-frame frame (meow--prepare-face))))
+
+(electric-pair-mode 1)
+
+(use-package move-text
+  :commands (move-text-up move-text-down))
 
 (use-package which-key
   :demand t

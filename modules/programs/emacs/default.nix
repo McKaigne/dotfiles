@@ -163,6 +163,7 @@
           breadcrumb
           ligature
           olivetti
+          move-text
           org
           org-appear
           org-tidy

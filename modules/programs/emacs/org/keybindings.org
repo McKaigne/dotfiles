@@ -25,7 +25,9 @@ the keypad's own and are not menus:
 After a keypad key, Meow tries each letter with =Ctrl= first and uses the
 plain letter only when the =Ctrl= version is unbound. Put ~SPC~ before a
 letter to force it plain: ~SPC h SPC f~ is ~C-h f~ (plain ~SPC h f~ is
-~C-h C-f~, the FAQ), ~SPC c SPC ,~ is ~C-c ,~. Or use ~SPC d f/v/k~.
+~C-h C-f~), ~SPC c SPC ,~ is ~C-c ,~. ~C-h C-f~ is rebound to helpful, so
+~SPC h f~, ~SPC h v~ and ~SPC h k~ describe a function, variable and key, and
+~SPC h .~ shows the documentation at point.
 
 * Everywhere
 
@@ -35,6 +37,23 @@ letter to force it plain: ~SPC h SPC f~ is ~C-h f~ (plain ~SPC h f~ is
 | ~C-.~                   | embark: act on the thing at point (GUI)     |
 | ~F2~                    | dashboard                                   |
 | ~C-h f~ ~v~ ~k~ ~x~     | helpful: function, variable, key, command   |
+
+* Editing (normal state)
+
+Select first, then act: ~,~ / ~.~ pick the inside / bounds of a thing, then a
+command works on the selection.
+
+| Key             | Action                                                   |
+|-----------------+----------------------------------------------------------|
+| ~S s~ /char/    | wrap the selection in a pair                             |
+| ~S d~           | delete the pair at the ends of or around the selection   |
+| ~S c~ /char/    | change that pair                                         |
+| ~M-j~ ~M-k~     | move the selection or line down / up                     |
+| ~SPC d~         | duplicate the selection or line                          |
+
+Typing ~(~ ~[~ ~{~ or ~"~ in insert state adds the closing half. To edit
+search results across files: ~SPC s p~, ~C-.~ ~E~ to export, ~e~ to edit,
+~C-c C-c~ to finish, then ~SPC b S~ to save.
 
 * Terminal (ghostel)
 
@@ -81,7 +100,7 @@ Escape to the program. ~C-.~ stays with Emacs.
 | ~SPC `~ | last buffer | ~meow-last-buffer~ |
 | ~SPC a~ | code actions | ~nixmacs-code-actions~ |
 | ~SPC b~ | +buffer | |
-| ~SPC d~ | +docs | |
+| ~SPC d~ | duplicate | ~duplicate-dwim~ |
 | ~SPC e~ | +errors | |
 | ~SPC f~ | +file | |
 | ~SPC i~ | +insert | |
@@ -97,10 +116,11 @@ Escape to the program. ~C-.~ stays with Emacs.
 | ~SPC s~ | +search | |
 | ~SPC SPC~ | find file in project | ~project-find-file~ |
 | ~SPC t~ | +toggle | |
-| ~SPC u~ | undo tree | ~vundo~ |
+| ~SPC u~ | universal argument | ~meow-universal-argument~ |
+| ~SPC U~ | undo tree | ~vundo~ |
 | ~SPC v~ | +git | |
 | ~SPC w~ | +window | |
-| ~SPC z~ | +folds and zoom | |
+| ~SPC z~ | +folds | |
 | =SPC ~= | toggle side windows | ~window-toggle-side-windows~ |
 
 ** ~SPC b~ buffer
@@ -123,22 +143,12 @@ Escape to the program. ~C-.~ stays with Emacs.
 | ~SPC b p~ | previous buffer | ~previous-buffer~ |
 | ~SPC b r~ | revert buffer | ~revert-buffer~ |
 | ~SPC b R~ | rename buffer | ~rename-buffer~ |
-| ~SPC b s~ | save buffer | ~basic-save-buffer~ |
 | ~SPC b S~ | save all buffers | ~nixmacs-save-all-buffers~ |
 | ~SPC b u~ | save buffer as root | ~nixmacs-sudo-save-buffer~ |
 | ~SPC b x~ | scratch buffer | ~scratch-buffer~ |
 | ~SPC b y~ | copy buffer | ~nixmacs-copy-buffer~ |
 | ~SPC b z~ | bury buffer | ~bury-buffer~ |
 | ~SPC b Z~ | kill old buffers | ~clean-buffer-list~ |
-
-** ~SPC d~ docs
-
-| Key | Action | Command |
-|-----+--------+---------|
-| ~SPC d d~ | documentation at point | ~eldoc-box-help-at-point~ |
-| ~SPC d f~ | describe function | ~helpful-callable~ |
-| ~SPC d k~ | describe key | ~helpful-key~ |
-| ~SPC d v~ | describe variable | ~helpful-variable~ |
 
 ** ~SPC e~ errors
 
@@ -300,6 +310,8 @@ Escape to the program. ~C-.~ stays with Emacs.
 
 | Key | Action | Command |
 |-----+--------+---------|
+| ~SPC t +~ | zoom in | ~text-scale-increase~ |
+| ~SPC t -~ | zoom out | ~text-scale-decrease~ |
 | ~SPC t b~ | big text | ~global-text-scale-adjust~ |
 | ~SPC t c~ | fill column indicator | ~global-display-fill-column-indicator-mode~ |
 | ~SPC t d~ | git gutter | ~diff-hl-mode~ |
@@ -375,9 +387,13 @@ Escape to the program. ~C-.~ stays with Emacs.
 | ~SPC w d~ | close window | ~delete-window~ |
 | ~SPC w f~ | file at point in window | ~ffap-other-window~ |
 | ~SPC w h~ | window left | ~windmove-left~ |
+| ~SPC w H~ | swap with window left | ~windmove-swap-states-left~ |
 | ~SPC w j~ | window below | ~windmove-down~ |
+| ~SPC w J~ | swap with window below | ~windmove-swap-states-down~ |
 | ~SPC w k~ | window above | ~windmove-up~ |
+| ~SPC w K~ | swap with window above | ~windmove-swap-states-up~ |
 | ~SPC w l~ | window right | ~windmove-right~ |
+| ~SPC w L~ | swap with window right | ~windmove-swap-states-right~ |
 | ~SPC w o~ | close other windows | ~delete-other-windows~ |
 | ~SPC w p~ | last window | ~nixmacs-window-last-used~ |
 | ~SPC w q~ | quit window | ~nixmacs-window-quit~ |
@@ -390,12 +406,10 @@ Escape to the program. ~C-.~ stays with Emacs.
 | ~SPC w w~ | ace window | ~ace-window~ |
 | ~SPC w W~ | previous window | ~nixmacs-window-previous~ |
 
-** ~SPC z~ folds and zoom
+** ~SPC z~ folds
 
 | Key | Action | Command |
 |-----+--------+---------|
-| ~SPC z +~ | zoom in | ~text-scale-increase~ |
-| ~SPC z -~ | zoom out | ~text-scale-decrease~ |
 | ~SPC z c~ | close all folds | ~treesit-fold-close-all~ |
 | ~SPC z o~ | open all folds | ~treesit-fold-open-all~ |
 | ~SPC z z~ | toggle fold | ~treesit-fold-toggle~ |
