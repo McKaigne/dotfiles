@@ -8,8 +8,7 @@
   :demand t)
 
 (defvar nixmacs-flat-faces
-  '(mode-line mode-line-active mode-line-inactive header-line header-line-inactive
-    tab-bar tab-bar-tab tab-bar-tab-inactive tab-line tab-line-tab
+  '(header-line header-line-inactive tab-bar tab-bar-tab tab-bar-tab-inactive tab-line tab-line-tab
     tab-line-tab-active tab-line-tab-inactive tab-line-tab-current))
 
 (defun nixmacs-flatten-frame (&rest _)
@@ -32,13 +31,7 @@
       (set-face-attribute face nil :foreground background :background background))
     (set-face-attribute 'mode-line-buffer-id nil
                         :foreground (or (face-foreground 'mode-line nil t) 'unspecified)
-                        :weight 'bold)
-    (when (facep 'doom-modeline-bar)
-      (set-face-attribute 'doom-modeline-bar nil
-                          :background (or (face-background 'cursor nil t)
-                                          (face-foreground 'font-lock-keyword-face nil t)))
-      (set-face-attribute 'doom-modeline-bar-inactive nil :background background)
-      (doom-modeline-refresh-bars))))
+                        :weight 'bold)))
 
 (add-hook 'enable-theme-functions #'nixmacs-flatten-frame 85)
 (add-hook 'server-after-make-frame-hook #'nixmacs-flatten-frame)
@@ -46,71 +39,110 @@
 (use-package spacious-padding
   :demand t
   :custom
-  (spacious-padding-widths '(:internal-border-width 12 :header-line-width 0
+  (spacious-padding-widths '(:internal-border-width 24 :header-line-width 0
                              :mode-line-width 0 :tab-width 0
-                             :right-divider-width 1 :scroll-bar-width 0
+                             :right-divider-width 24 :scroll-bar-width 0
                              :fringe-width 6))
   :config
   (spacious-padding-mode 1))
 
-(use-package doom-modeline
+(defun nixmacs-meow-state ()
+  "Return the Meow state as a status label, or nil outside Meow."
+  (when (bound-and-true-p meow--current-state)
+    (upcase (symbol-name meow--current-state))))
+
+(defun nixmacs-modeline-status ()
+  "Return the Meow state as a rounded svg badge colored by buffer status."
+  (let* ((text (or (nixmacs-meow-state)
+                   (cond (buffer-read-only "RO") ((buffer-modified-p) "**") (t "RW"))))
+         (active (eq (get-buffer-window) nano-modeline--selected-window))
+         (color (cond ((not active) (nixmacs-faded-color))
+                      ((and (buffer-modified-p) (not buffer-read-only))
+                       (face-foreground 'font-lock-function-name-face nil t))
+                      (t (face-foreground 'default nil t)))))
+    (if (and (display-graphic-p) (stringp color))
+        (propertize text 'display
+                    (nixmacs-svg-label text color (and active (not buffer-read-only))))
+      (nano-modeline-buffer-status text))))
+
+(defun nixmacs-modeline-crumbs ()
+  "Return the breadcrumb to the definition at point, faded."
+  (let ((crumbs (and (fboundp 'breadcrumb-imenu-crumbs) (breadcrumb-imenu-crumbs))))
+    (if (and crumbs (not (string-empty-p crumbs)))
+        (propertize (concat (substring-no-properties crumbs) "  ")
+                    'face (nano-modeline-face 'secondary))
+      "")))
+
+(defun nixmacs-modeline-text (&optional default)
+  "Install the status line for text buffers, or for every buffer with DEFAULT."
+  (funcall nano-modeline-position
+           '((nixmacs-modeline-status) " "
+             (nano-modeline-buffer-name) " "
+             (nano-modeline-git-info))
+           '((nano-modeline-cursor-position)
+             (nano-modeline-window-dedicated))
+           default))
+
+(defun nixmacs-modeline-prog ()
+  "Install the status line for code buffers."
+  (funcall nano-modeline-position
+           '((nixmacs-modeline-status) " "
+             (nano-modeline-buffer-name) " "
+             (nano-modeline-git-info))
+           '((nixmacs-modeline-crumbs)
+             (nano-modeline-cursor-position)
+             (nano-modeline-window-dedicated))))
+
+(defun nixmacs-modeline-org ()
+  "Install the status line for Org buffers."
+  (funcall nano-modeline-position
+           '((nixmacs-modeline-status) " "
+             (nano-modeline-org-buffer-name) " "
+             (nano-modeline-git-info))
+           '((nano-modeline-cursor-position)
+             (nano-modeline-window-dedicated))))
+
+(use-package nano-modeline
   :demand t
   :custom
-  (doom-modeline-height 28)
-  (doom-modeline-bar-width 4)
-  (doom-modeline-buffer-file-name-style 'relative-from-project)
-  (doom-modeline-minor-modes nil)
-  (doom-modeline-modal-icon t)
+  (nano-modeline-position #'nano-modeline-header)
+  (nano-modeline-faces
+   '((header-active . (nano-modeline-active))
+     (header-inactive . (nano-modeline-inactive))
+     (status-RW-active . (nano-modeline-status))
+     (status-RO-active . (nano-modeline-status))
+     (status-**-active . (nano-modeline-status))
+     (name-active . (bold))
+     (primary-active . ())
+     (secondary-active . (nixmacs-faded))
+     (secondary-inactive . (nixmacs-faded))))
+  :hook ((prog-mode . nixmacs-modeline-prog)
+         (text-mode . nixmacs-modeline-text)
+         (org-mode . nixmacs-modeline-org)
+         (org-agenda-mode . nano-modeline-org-agenda-mode)
+         (org-capture-mode . nano-modeline-org-capture-mode))
   :config
-  (defun nixmacs-modeline-icon (icon)
-    "Return ICON followed by a gap, or nothing when ICON is empty."
-    (when (and icon (not (string-empty-p icon)))
-      (concat icon (propertize " " 'face (doom-modeline-spc-face)
-                               'display '(space :width 1.5)))))
-  (doom-modeline-def-segment buffer-info
-    "The buffer's icon, state and name."
-    (concat
-     (doom-modeline-spc)
-     (when (and doom-modeline-icon doom-modeline-major-mode-icon)
-       (when-let* ((icon (or doom-modeline--buffer-file-icon
-                             (doom-modeline-update-buffer-file-icon))))
-         (nixmacs-modeline-icon
-          (if doom-modeline-major-mode-color-icon
-              (doom-modeline-display-icon icon)
-            (doom-modeline-propertize-icon icon (doom-modeline-face))))))
-     (when (and doom-modeline-icon doom-modeline-buffer-state-icon
-                doom-modeline--buffer-file-state-icon)
-       (nixmacs-modeline-icon
-        (doom-modeline-display-icon doom-modeline--buffer-file-state-icon)))
-     (doom-modeline--buffer-name)))
-  (defun nixmacs-modeline-directory (face &optional state)
-    "Return the folder icon and `default-directory' in FACE, with STATE icon."
-    (concat
-     (doom-modeline-spc)
-     (and doom-modeline-major-mode-icon
-          (nixmacs-modeline-icon
-           (doom-modeline-icon 'octicon "nf-oct-file_directory_fill" "🖿" ""
-                               :face face)))
-     (and state doom-modeline-icon doom-modeline-buffer-state-icon
-          doom-modeline--buffer-file-state-icon
-          (nixmacs-modeline-icon
-           (doom-modeline-display-icon doom-modeline--buffer-file-state-icon)))
-     (propertize (abbreviate-file-name default-directory) 'face face)))
-  (doom-modeline-def-segment buffer-default-directory
-    "The folder icon and `default-directory'."
-    (nixmacs-modeline-directory
-     (doom-modeline-face (if (and buffer-file-name (buffer-modified-p))
-                             'doom-modeline-buffer-modified
-                           'doom-modeline-buffer-path))
-     t))
-  (doom-modeline-def-segment buffer-default-directory-simple
-    "The folder icon and `default-directory', without state."
-    (nixmacs-modeline-directory (doom-modeline-face 'doom-modeline-buffer-path)))
-  (doom-modeline-mode 1))
+  (nixmacs-modeline-text t))
 
 (defface nixmacs-faded
   '((t :inherit shadow))
   "Face for secondary text: paths, annotations and hints.")
+
+(defface nixmacs-salient
+  '((t :inherit font-lock-function-name-face))
+  "Face for text that should stand out with the theme's accent.")
+
+(defface nixmacs-popout
+  '((t :inherit error))
+  "Face for text that must catch the eye.")
+
+(defface nixmacs-strong
+  '((t :inherit bold))
+  "Face for structural text such as headings.")
+
+(defface nixmacs-subtle
+  '((t :inherit highlight))
+  "Face for a background that sets an area apart.")
 
 (defvar nixmacs-label-cache (make-hash-table :test #'equal))
 
@@ -184,30 +216,31 @@
       (nixmacs-set-face 'corfu-annotations :inherit 'nixmacs-faded :foreground 'unspecified)
       (nixmacs-set-face 'corfu-deprecated :inherit 'nixmacs-faded :foreground 'unspecified
                          :strike-through t)
-      (dolist (face '(mode-line mode-line-active))
-        (nixmacs-set-face face :background subtle :foreground faded))
-      (nixmacs-set-face 'mode-line-inactive :foreground faded)
-      (nixmacs-set-face 'mode-line-buffer-id :foreground text :weight 'semibold)
-      (nixmacs-set-face 'doom-modeline-buffer-file :inherit nil :foreground text
-                         :weight 'semibold)
-      (nixmacs-set-face 'doom-modeline-buffer-modified :inherit nil :foreground salient
-                         :weight 'semibold)
-      (dolist (face '(doom-modeline-buffer-path doom-modeline-buffer-major-mode
-                      doom-modeline-buffer-minor-mode doom-modeline-project-dir
-                      doom-modeline-info))
-        (nixmacs-set-face face :inherit 'nixmacs-faded :foreground 'unspecified
-                           :weight 'normal))
-      (when (facep 'doom-modeline-bar)
-        (set-face-attribute 'doom-modeline-bar nil :background subtle)
-        (set-face-attribute 'doom-modeline-bar-inactive nil
-                            :background (face-background 'default nil t))
-        (doom-modeline-refresh-bars))
+      (set-face-attribute 'nixmacs-salient nil :inherit nil :foreground salient)
+      (set-face-attribute 'nixmacs-popout nil :inherit nil
+                          :foreground (face-foreground 'error nil t))
+      (set-face-attribute 'nixmacs-strong nil :inherit nil :foreground text
+                          :weight 'semibold)
+      (set-face-attribute 'nixmacs-subtle nil :inherit nil :background subtle)
+      (dolist (face '(mode-line mode-line-active mode-line-inactive))
+        (nixmacs-set-face face :inherit nil :height 0.1 :background subtle
+                           :foreground subtle :box nil :overline nil :underline nil))
+      (nixmacs-set-face 'nano-modeline-active :inherit nil :foreground text
+                         :background subtle :box nil)
+      (nixmacs-set-face 'nano-modeline-inactive :inherit nil :foreground faded
+                         :background subtle :box nil)
+      (nixmacs-set-face 'nano-modeline-status :inherit 'bold :foreground
+                         (face-background 'default nil t) :background faded)
+      (nixmacs-set-face 'minibuffer-prompt :inherit 'nixmacs-faded :foreground 'unspecified
+                         :weight 'normal)
+      (nixmacs-set-face 'vertico-posframe-border :background faded)
       (dolist (face '(dashboard-banner-logo-title dashboard-footer-face
                       dashboard-footer-icon-face dashboard-navigator))
         (nixmacs-set-face face :inherit 'nixmacs-faded :foreground 'unspecified
                            :slant 'normal))
-      (nixmacs-set-face 'dashboard-heading :inherit 'nixmacs-faded :foreground 'unspecified
-                         :weight 'semibold))))
+      (nixmacs-set-face 'dashboard-heading :inherit 'nixmacs-strong :foreground 'unspecified)
+      (nixmacs-set-face 'dashboard-items-face :inherit nil :foreground text
+                         :weight 'normal))))
 
 (add-hook 'enable-theme-functions #'nixmacs-quiet-faces 90)
 (add-hook 'server-after-make-frame-hook #'nixmacs-quiet-faces 90)
@@ -355,7 +388,7 @@
   (indent-bars-highlight-current-depth '(:face font-lock-function-name-face :blend 0.45)))
 
 (use-package breadcrumb
-  :hook (prog-mode . breadcrumb-local-mode))
+  :commands breadcrumb-imenu-crumbs)
 
 (use-package pulsar
   :demand t
@@ -367,7 +400,7 @@
   :config
   (dolist (command '(ace-window avy-goto-char-timer avy-goto-line
                      windmove-left windmove-right windmove-up windmove-down
-                     nixmacs-select-next-pane nixmacs-select-previous-pane
+                     other-window nixmacs-window-previous
                      xref-find-definitions xref-go-back consult-line
                      consult-imenu consult-ripgrep))
     (add-to-list 'pulsar-pulse-functions command))

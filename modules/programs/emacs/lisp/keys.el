@@ -475,7 +475,7 @@
   ("U" "unstage file" magit-file-unstage))
 
 (nixmacs-define-menu nixmacs-window-map
-  ("RET" "zoom to master" nixmacs-zoom)
+  ("=" "balance windows" balance-windows)
   ("b" "bottom-right window" nixmacs-window-bottom-right)
   ("d" "close window" delete-window)
   ("f" "file at point in window" ffap-other-window)
@@ -483,13 +483,15 @@
   ("j" "window below" windmove-down)
   ("k" "window above" windmove-up)
   ("l" "window right" windmove-right)
-  ("n" "new pane" nixmacs-new-pane)
+  ("o" "close other windows" delete-other-windows)
   ("p" "last window" nixmacs-window-last-used)
   ("q" "quit window" nixmacs-window-quit)
+  ("s" "split below" split-window-below)
   ("t" "top-left window" nixmacs-window-top-left)
   ("T" "tear off window" tear-off-window)
   ("u" "undo layout" winner-undo)
   ("U" "redo layout" winner-redo)
+  ("v" "split right" split-window-right)
   ("w" "ace window" ace-window)
   ("W" "previous window" nixmacs-window-previous))
 

@@ -27,12 +27,11 @@
   (ghostel-send-string "git -C /etc/nixos add -A && nh os switch\n"))
 
 (defun nixmacs-open-keybindings ()
-  "Open the key reference in a pane on the right."
+  "Open the key reference in another window."
   (interactive)
   (unless (file-readable-p nixmacs-keybindings-file)
     (user-error "Key reference is missing: %s" nixmacs-keybindings-file))
-  (pop-to-buffer (find-file-noselect nixmacs-keybindings-file)
-                 '(display-buffer-reuse-window nixmacs-display-buffer-below-selected))
+  (pop-to-buffer (find-file-noselect nixmacs-keybindings-file))
   (setq buffer-read-only t)
   (goto-char (point-min)))
 
@@ -88,35 +87,20 @@
                                dashboard-insert-newline
                                dashboard-insert-init-info
                                dashboard-insert-items))
-  (dashboard-icon-type 'nerd-icons)
-  (dashboard-set-file-icons t)
-  (dashboard-set-heading-icons t)
-  (dashboard-heading-icons '((recents . "nf-oct-history")
-                             (bookmarks . "nf-oct-bookmark")
-                             (agenda . "nf-oct-calendar")
-                             (projects . "nf-oct-briefcase")
-                             (registers . "nf-oct-database")))
+  (dashboard-set-file-icons nil)
+  (dashboard-set-heading-icons nil)
   :config
-  (defun nixmacs-dashboard-faded-icon (icon-for-file file &rest args)
-    "Draw the dashboard's file icons in the faded color."
-    (apply icon-for-file file :face 'nixmacs-faded args))
-  (advice-add 'dashboard-icon-for-file :around #'nixmacs-dashboard-faded-icon)
   (setq dashboard-navigator-buttons
-        `(((,(nerd-icons-mdicon "nf-md-github" :height 1.4)
-            "Homepage" "Visit homepage (H)"
-            (lambda (&rest _) (nixmacs-browse-homepage)))
-           (,(nerd-icons-mdicon "nf-md-backup_restore" :height 1.5)
-            "Restore" "Restore previous session (O)"
-            (lambda (&rest _) (nixmacs-restore-session)))
-           (,(nerd-icons-mdicon "nf-md-tools" :height 1.3)
-            "Settings" "Open this Emacs config (S)"
-            (lambda (&rest _) (nixmacs-open-settings)))
-           (,(nerd-icons-mdicon "nf-md-update" :height 1.3)
-            "Update" "Rebuild the system: nh os switch (U)"
-            (lambda (&rest _) (nixmacs-update-system)))
-           (,(nerd-icons-mdicon "nf-md-help" :height 1.2)
-            "" "Key reference (?)"
-            (lambda (&rest _) (nixmacs-open-keybindings)))))))
+        '((("" "Homepage" "Visit homepage (H)"
+             (lambda (&rest _) (nixmacs-browse-homepage)))
+            ("" "Restore" "Restore previous session (O)"
+             (lambda (&rest _) (nixmacs-restore-session)))
+            ("" "Settings" "Open this Emacs config (S)"
+             (lambda (&rest _) (nixmacs-open-settings)))
+            ("" "Update" "Rebuild the system: nh os switch (U)"
+             (lambda (&rest _) (nixmacs-update-system)))
+            ("" "Keys" "Key reference (?)"
+             (lambda (&rest _) (nixmacs-open-keybindings)))))))
 
 (defun nixmacs-dashboard-redraw (&rest _)
   "Draw the dashboard again, sized to a graphical window showing it."

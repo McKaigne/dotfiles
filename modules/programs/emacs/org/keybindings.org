@@ -2,7 +2,7 @@
 #+startup: overview
 #+options: toc:nil num:nil
 
-*Open* ~F2~ then ~?~ · *Fold a section* ~TAB~ · *Close this pane* ~SPC w q~
+*Open* ~F2~ then ~?~ · *Fold a section* ~TAB~ · *Close this window* ~SPC w q~
 
 * Reading the keys
 
@@ -32,21 +32,13 @@ letter to force it plain: ~SPC h SPC f~ is ~C-h f~ (plain ~SPC h f~ is
 | Key                     | Action                                      |
 |-------------------------+---------------------------------------------|
 | ~Esc~                   | leave a menu, prompt or popup; insert → normal |
-| ~M-j~ ~M-k~             | next / previous pane                        |
-| ~M-J~ ~M-K~             | swap with next / previous pane              |
-| ~M-h~ ~M-l~             | shrink / grow the master area               |
-| ~M-i~ ~M-d~             | more / fewer panes in the master area       |
-| ~M-RET~                 | zoom: swap with the master                  |
-| ~M-S-RET~               | show this buffer in a new pane              |
-| ~M-C~                   | close this pane                             |
-| ~M-r~                   | re-tile and reset sizes                     |
 | ~C-.~                   | embark: act on the thing at point (GUI)     |
 | ~F2~                    | dashboard                                   |
 | ~C-h f~ ~v~ ~k~ ~x~     | helpful: function, variable, key, command   |
 
 * Terminal (ghostel)
 
-~SPC o t~ toggles a terminal in a new pane, one per project, opened in
+~SPC o t~ toggles a terminal in a window at the bottom, one per project, opened in
 the project root; it keeps running while hidden, and closing it returns to
 the window you came from. ~C-u SPC o t~ starts it fresh. ~SPC o T~ opens a
 terminal in the current window (with ~C-u~, in the current directory).
@@ -54,17 +46,17 @@ terminal in the current window (with ~C-u~, in the current directory).
 Opens in insert state; keys go to the program. ~Esc~ leaves insert state
 (then ~i~ to type again). ~M-SPC~ opens the leader, so ~M-SPC o t~ hides the
 popup from inside it. ~C-q Esc~ sends a real
-Escape to the program. ~C-.~ and the pane keys (~M-j~, ~M-k~, ~M-RET~ …) stay with Emacs.
+Escape to the program. ~C-.~ stays with Emacs.
 
 * Files (dirvish)
 
-~SPC o p~ toggles the project sidebar, ~SPC f d~ opens any folder in this pane. ~SPC w h~ / ~SPC w l~ move into and out of the sidebar.
+~SPC o p~ toggles the project sidebar, ~SPC f d~ opens any folder in this window. ~SPC w h~ / ~SPC w l~ move into and out of the sidebar.
 
 | Key           | Action                                       |
 |---------------+----------------------------------------------|
 | ~j~ ~k~       | down / up (the arrow keys too)               |
-| ~l~ ~RET~     | open the folder or file in this pane         |
-| ~L~ ~o~       | open in a new pane at the bottom of the stack |
+| ~l~ ~RET~     | open the folder or file in this window       |
+| ~L~ ~o~       | open in another window                       |
 | ~h~ ~Backspace~ | up a folder                                |
 | ~TAB~         | fold a folder open in place                  |
 | ~m~ ~u~ ~U~   | mark / unmark / unmark all                   |
@@ -376,13 +368,9 @@ Escape to the program. ~C-.~ and the pane keys (~M-j~, ~M-k~, ~M-RET~ …) stay 
 
 ** ~SPC w~ window
 
-Panes tile dwm style, like Edwina: master on the left (on top in frames under
-132 columns), the stack beside it. New buffers open in a pane right after the
-one you are in. The Meta pane keys are listed under Everywhere.
-
 | Key | Action | Command |
 |-----+--------+---------|
-| ~SPC w RET~ | zoom to master | ~nixmacs-zoom~ |
+| ~SPC w =~ | balance windows | ~balance-windows~ |
 | ~SPC w b~ | bottom-right window | ~nixmacs-window-bottom-right~ |
 | ~SPC w d~ | close window | ~delete-window~ |
 | ~SPC w f~ | file at point in window | ~ffap-other-window~ |
@@ -390,13 +378,15 @@ one you are in. The Meta pane keys are listed under Everywhere.
 | ~SPC w j~ | window below | ~windmove-down~ |
 | ~SPC w k~ | window above | ~windmove-up~ |
 | ~SPC w l~ | window right | ~windmove-right~ |
-| ~SPC w n~ | new pane | ~nixmacs-new-pane~ |
+| ~SPC w o~ | close other windows | ~delete-other-windows~ |
 | ~SPC w p~ | last window | ~nixmacs-window-last-used~ |
 | ~SPC w q~ | quit window | ~nixmacs-window-quit~ |
+| ~SPC w s~ | split below | ~split-window-below~ |
 | ~SPC w t~ | top-left window | ~nixmacs-window-top-left~ |
 | ~SPC w T~ | tear off window | ~tear-off-window~ |
 | ~SPC w u~ | undo layout | ~winner-undo~ |
 | ~SPC w U~ | redo layout | ~winner-redo~ |
+| ~SPC w v~ | split right | ~split-window-right~ |
 | ~SPC w w~ | ace window | ~ace-window~ |
 | ~SPC w W~ | previous window | ~nixmacs-window-previous~ |
 

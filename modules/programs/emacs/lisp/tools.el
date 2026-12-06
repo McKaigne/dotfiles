@@ -8,7 +8,7 @@
   :custom
   (ghostel-keymap-exceptions
    '("C-c" "C-x" "C-u" "C-h" "M-x" "M-:" "C-\\"
-     "C-." "M-SPC" "M-h" "M-j" "M-k" "M-l"))
+     "C-." "M-SPC"))
   :config
   (keymap-set ghostel-mode-map "M-SPC" #'meow-keypad)
   (add-hook 'ghostel-exit-functions #'nixmacs-terminal-popup-exit))
@@ -17,7 +17,7 @@
 (defvar-local nixmacs-terminal-popup-origin nil)
 
 (defvar nixmacs-terminal-popup-action
-  '((display-buffer-reuse-window nixmacs-display-buffer-below-selected)))
+  '((display-buffer-reuse-window display-buffer-at-bottom) (window-height . 0.3)))
 
 (defun nixmacs-terminal-root ()
   "Return the project root, or `default-directory' outside a project."
@@ -98,8 +98,8 @@ With HERE, open it in `default-directory' instead."
   (nixmacs-terminal-enter-insert))
 
 (defun nixmacs-dirvish-side-select-last ()
-  "Select the pane used last before the sidebar."
-  (when-let* ((window (nixmacs-last-tiled-window)))
+  "Select the window used last before the sidebar."
+  (when-let* ((window (get-mru-window nil nil t)))
     (select-window window)))
 
 (use-package dirvish
@@ -185,8 +185,7 @@ With HERE, open it in `default-directory' instead."
               (let ((map (copy-keymap eww-mode-map)))
                 (keymap-set map "g" #'nixmacs-markdown-preview)
                 (use-local-map map)))
-            (pop-to-buffer preview
-                           '((display-buffer-reuse-window nixmacs-display-buffer-below-selected)))
+            (pop-to-buffer preview)
             (with-current-buffer html
               (goto-char (point-min))
               (eww-display-html 'utf-8 url nil nil preview))

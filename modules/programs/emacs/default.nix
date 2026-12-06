@@ -125,6 +125,7 @@
         with epkgs; [
           meow
           vertico
+          vertico-posframe
           orderless
           consult
           corfu
@@ -153,7 +154,7 @@
           ghostel
           dirvish
           dashboard
-          doom-modeline
+          nano-modeline
           hl-todo
           rainbow-delimiters
           pulsar
