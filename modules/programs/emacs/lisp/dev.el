@@ -21,11 +21,34 @@
       '(("\\([^/]+\\)\\.\\(?:c\\|cc\\|cpp\\|cxx\\)\\'" "\\1.\\(?:h\\|hh\\|hpp\\|hxx\\)\\'")
         ("\\([^/]+\\)\\.\\(?:h\\|hh\\|hpp\\|hxx\\)\\'" "\\1.\\(?:c\\|cc\\|cpp\\|cxx\\)\\'")))
 
+(defun nixmacs-go-tab-indent ()
+  "Indent Go and templ one tab per level, as gofmt does, whatever `tab-width' is."
+  (setq-local go-ts-mode-indent-offset tab-width))
+
+(add-hook 'go-ts-mode-hook #'nixmacs-go-tab-indent)
+(add-hook 'templ-ts-mode-hook #'nixmacs-go-tab-indent)
+
 (use-package nix-ts-mode
   :mode "\\.nix\\'")
 
 (use-package templ-ts-mode
-  :mode "\\.templ\\'")
+  :mode "\\.templ\\'"
+  :init
+  (pcase-dolist (`(,check . ,node) '((go-ts-mode--iota-query-supported-p . iota)
+                                     (go-ts-mode--method-elem-supported-p . method_elem)))
+    (unless (fboundp check)
+      (defalias check (lambda () (treesit-query-valid-p 'templ `((,node) @x)))
+        (format "Whether the templ grammar has Go's `%s' node; Emacs 31 dropped this check."
+                node))))
+  (with-eval-after-load 'js
+    (dolist (rules '(js--treesit-indent-rules js--treesit-font-lock-settings))
+      (unless (boundp rules)
+        (set rules (funcall rules)))))
+  :config
+  (defun nixmacs-templ-primary-parser ()
+    "Make templ the primary parser; Emacs 31 can't guess it from a function range rule."
+    (setq-local treesit-primary-parser (treesit-parser-create 'templ)))
+  (advice-add 'templ-ts--setup :before #'nixmacs-templ-primary-parser))
 
 (use-package fish-mode
   :mode ("\\.fish\\'" "/fish_funced\\..*\\'"))

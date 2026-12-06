@@ -205,6 +205,8 @@
               tree-sitter-gomod
               tree-sitter-templ
               tree-sitter-html
+              tree-sitter-javascript
+              tree-sitter-jsdoc
               tree-sitter-nix
               tree-sitter-bash
               tree-sitter-yaml
