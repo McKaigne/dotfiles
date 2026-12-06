@@ -218,13 +218,13 @@
   "Save, then restart the Emacs daemon through systemd."
   (interactive)
   (save-some-buffers)
-  (when (yes-or-no-p "Restart the Emacs daemon? Every frame closes. ")
+  (when (yes-or-no-p "Restart the Nixmacs daemon? Every frame closes. ")
     (call-process "systemctl" nil 0 nil "--user" "restart" "emacs.service")))
 
 (defun nixmacs-quit-without-saving ()
   "Stop Emacs without saving, after asking."
   (interactive)
-  (when (yes-or-no-p "Quit Emacs without saving? ")
+  (when (yes-or-no-p "Quit Nixmacs without saving? ")
     (kill-emacs 1)))
 
 (defun nixmacs-window-previous ()
@@ -385,12 +385,12 @@
 (nixmacs-define-menu nixmacs-quit-map
   ("d" "restart daemon" nixmacs-restart-daemon)
   ("f" "delete frame" delete-frame)
-  ("K" "kill emacs" save-buffers-kill-emacs)
+  ("K" "kill nixmacs" save-buffers-kill-emacs)
   ("l" "restore session" desktop-read)
   ("L" "restore session from" desktop-change-dir)
-  ("q" "quit emacs" save-buffers-kill-terminal)
+  ("q" "quit nixmacs" save-buffers-kill-terminal)
   ("Q" "quit without saving" nixmacs-quit-without-saving)
-  ("r" "restart emacs" restart-emacs)
+  ("r" "restart nixmacs" restart-emacs)
   ("s" "save session" desktop-save-in-desktop-dir)
   ("S" "save session to" desktop-save))
 

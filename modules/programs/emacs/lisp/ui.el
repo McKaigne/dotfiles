@@ -38,7 +38,7 @@
   :custom
   (spacious-padding-widths '(:internal-border-width 24 :header-line-width 0
                              :mode-line-width 0 :tab-width 0
-                             :right-divider-width 24 :scroll-bar-width 0
+                             :right-divider-width 0 :scroll-bar-width 0
                              :fringe-width 6))
   :config
   (spacious-padding-mode 1))
@@ -49,7 +49,7 @@
     (upcase (symbol-name meow--current-state))))
 
 (defun nixmacs-modeline-status ()
-  "Return the Meow state and the buffer status in one rounded svg badge."
+  "Return the Meow state and the buffer status in one rounded svg pill."
   (let* ((state (nixmacs-meow-state))
          (status (cond (buffer-read-only "RO") ((buffer-modified-p) "**") (t "RW")))
          (active (eq (get-buffer-window) nano-modeline--selected-window))
@@ -60,6 +60,9 @@
          (filled (and active (not buffer-read-only))))
     (cond ((not (and (display-graphic-p) (stringp color)))
            (nano-modeline-buffer-status (or state status)))
+          ((and state filled)
+           (propertize (concat state status) 'display
+                       (nixmacs-svg-joined state status color)))
           (t (let ((label (if state (concat state "│" status) status)))
                (propertize label 'display (nixmacs-svg-tag label color filled)))))))
 
@@ -191,6 +194,31 @@ ARGS are more `svg-lib-tag' style elements, such as :crop-left."
                         (apply #'svg-lib-tag label nil
                                (append args (nixmacs-svg-style color filled))))))
 
+(defun nixmacs-svg-dom (image)
+  "Return the svg document of IMAGE."
+  (with-temp-buffer
+    (insert (plist-get (cdr image) :data))
+    (car (xml-parse-region (point-min) (point-max)))))
+
+(defun nixmacs-svg-joined (left right color)
+  "Return one pill in COLOR, filled behind LEFT and outlined around RIGHT.
+Each half is nested as its own svg, which clips what `svg-lib' draws past
+a cropped edge."
+  (nixmacs-svg-cached
+   (list 'joined left right color)
+   (lambda ()
+     (let* ((filled (nixmacs-svg-dom (apply #'svg-lib-tag left nil :crop-right t
+                                            (nixmacs-svg-style color t))))
+            (outlined (nixmacs-svg-dom (apply #'svg-lib-tag right nil :crop-left t
+                                              (nixmacs-svg-style color nil))))
+            (width (string-to-number (dom-attr filled 'width)))
+            (svg (svg-create (+ width (string-to-number (dom-attr outlined 'width)))
+                             (string-to-number (dom-attr filled 'height)))))
+       (dom-set-attribute outlined 'x (number-to-string width))
+       (dom-append-child svg filled)
+       (dom-append-child svg outlined)
+       (svg-image svg :ascent 'center)))))
+
 (defun nixmacs-svg-progress (text value color)
   "Return a progress bar filled to VALUE joined to a tag showing TEXT, in COLOR."
   (nixmacs-svg-cached
@@ -284,6 +312,16 @@ ARGS are more `svg-lib-tag' style elements, such as :crop-left."
 
 (load-theme 'noctalia t)
 
+(defun nixmacs-window-gaps (&optional frame)
+  "Space side-by-side windows on FRAME apart with a translucent right fringe.
+Window dividers are drawn opaque over `alpha-background'; fringes are not."
+  (dolist (window (window-list frame 'never))
+    (let ((right (and (window-in-direction 'right window) 17)))
+      (unless (equal right (nth 1 (window-fringes window)))
+        (set-window-fringes window nil right nil t)))))
+
+(add-hook 'window-state-change-functions #'nixmacs-window-gaps)
+
 (defun nixmacs-transparent-background (&rest _)
   "Let a terminal's own translucency show through in text frames."
   (dolist (frame (frame-list))
@@ -368,9 +406,7 @@ ARGS are more `svg-lib-tag' style elements, such as :crop-left."
      ("KLUDGE" . nixmacs-label-hack)
      ("NOTE" . nixmacs-label-note)
      ("OKAY" . nixmacs-label-note)
-     ("DONE" . nixmacs-label-note)))
-  :config
-  (global-hl-todo-mode 1))
+     ("DONE" . nixmacs-label-note))))
 
 (defun nixmacs-keyword-tag (keyword)
   "Return the tag for KEYWORD, colored by its `hl-todo' face."

@@ -1,4 +1,4 @@
-#+title: Emacs · Key guide
+#+title: Nixmacs · Key guide
 #+startup: overview
 #+options: toc:nil num:nil
 
@@ -65,7 +65,7 @@ terminal in the current window (with ~C-u~, in the current directory).
 Opens in insert state; keys go to the program. ~Esc~ leaves insert state
 (then ~i~ to type again). ~M-SPC~ opens the leader, so ~M-SPC o t~ hides the
 popup from inside it. ~C-q Esc~ sends a real
-Escape to the program. ~C-.~ stays with Emacs.
+Escape to the program. ~C-.~ stays with Nixmacs.
 
 * Files (dirvish)
 
@@ -276,12 +276,12 @@ Escape to the program. ~C-.~ stays with Emacs.
 |-----+--------+---------|
 | ~SPC q d~ | restart daemon | ~nixmacs-restart-daemon~ |
 | ~SPC q f~ | delete frame | ~delete-frame~ |
-| ~SPC q K~ | kill emacs | ~save-buffers-kill-emacs~ |
+| ~SPC q K~ | kill nixmacs | ~save-buffers-kill-emacs~ |
 | ~SPC q l~ | restore session | ~desktop-read~ |
 | ~SPC q L~ | restore session from | ~desktop-change-dir~ |
-| ~SPC q q~ | quit emacs | ~save-buffers-kill-terminal~ |
+| ~SPC q q~ | quit nixmacs | ~save-buffers-kill-terminal~ |
 | ~SPC q Q~ | quit without saving | ~nixmacs-quit-without-saving~ |
-| ~SPC q r~ | restart emacs | ~restart-emacs~ |
+| ~SPC q r~ | restart nixmacs | ~restart-emacs~ |
 | ~SPC q s~ | save session | ~desktop-save-in-desktop-dir~ |
 | ~SPC q S~ | save session to | ~desktop-save~ |
 

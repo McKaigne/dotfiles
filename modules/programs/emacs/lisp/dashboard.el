@@ -35,6 +35,10 @@
   (setq buffer-read-only t)
   (goto-char (point-min)))
 
+(defun nixmacs-dashboard-init-info ()
+  "Return the dashboard's startup line, naming Nixmacs."
+  (string-replace "Emacs" "Nixmacs" (dashboard-init--info)))
+
 (defun nixmacs-open-dashboard ()
   "Show the dashboard in a single window."
   (interactive)
@@ -65,9 +69,10 @@
          ("<escape>" . nixmacs-quit-dashboard))
   :hook (dashboard-mode . (lambda () (setq-local global-hl-line-mode nil)))
   :custom
-  (dashboard-banner-logo-title "GNU EMACS - Enjoy Programming & Writing")
+  (dashboard-banner-logo-title "NIXMACS - Enjoy Programming & Writing")
   (dashboard-startup-banner (expand-file-name "splash.png" nixmacs-config-directory))
   (dashboard-page-separator "\n\n")
+  (dashboard-init-info #'nixmacs-dashboard-init-info)
   (dashboard-projects-backend 'project-el)
   (dashboard-path-style 'truncate-middle)
   (dashboard-path-max-length 60)
@@ -91,7 +96,7 @@
              (lambda (&rest _) (nixmacs-browse-homepage)))
             ("" "Restore" "Restore previous session (O)"
              (lambda (&rest _) (nixmacs-restore-session)))
-            ("" "Settings" "Open this Emacs config (S)"
+            ("" "Settings" "Open this Nixmacs config (S)"
              (lambda (&rest _) (nixmacs-open-settings)))
             ("" "Update" "Rebuild the system: nh os switch (U)"
              (lambda (&rest _) (nixmacs-update-system)))

@@ -213,7 +213,7 @@
 
     xdg.desktopEntries = {
       emacs = {
-        name = "Emacs";
+        name = "Nixmacs";
         genericName = "Text Editor";
         exec = "${lib.getExe launcher} %F";
         icon = "emacs";
@@ -221,17 +221,17 @@
         mimeType = textTypes;
       };
       emacsclient = {
-        name = "Emacs (Client)";
+        name = "Nixmacs (Client)";
         exec = "${lib.getExe launcher} %F";
         noDisplay = true;
       };
       emacs-mail = {
-        name = "Emacs (Mail)";
+        name = "Nixmacs (Mail)";
         exec = "${lib.getExe launcher} %u";
         noDisplay = true;
       };
       emacsclient-mail = {
-        name = "Emacs (Mail, Client)";
+        name = "Nixmacs (Mail, Client)";
         exec = "${lib.getExe launcher} %u";
         noDisplay = true;
       };
