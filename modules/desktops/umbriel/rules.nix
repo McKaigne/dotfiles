@@ -102,6 +102,16 @@ in {
           match.app_id = ["^librewolf$" "^[Bb]itwarden$" "^gcr-prompter$"];
           block_capture = true;
         }
+        # Terminals running Claude Code, for as long as it runs. Claude titles
+        # the window "✳ topic" when idle and "◐/◑ topic" while working; fish
+        # titles it "claude dir" (or "cl dir") until Claude sets its own.
+        {
+          match = {
+            app_id = "^foot$";
+            title = ["^(✳|◐|◑) " "^(claude|cl) "];
+          };
+          block_capture = true;
+        }
         {
           match.title = "^(Picture-in-Picture|Picture in picture)$";
           default_floating = true;
