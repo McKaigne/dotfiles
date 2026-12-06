@@ -374,6 +374,7 @@ wrap in a tag, a function call or bold markup."
         ((and (derived-mode-p 'dired-mode) (fboundp 'dirvish-curr) (dirvish-curr))
          (dirvish-quit))
         ((derived-mode-p 'org-agenda-mode) (org-agenda-quit))
+        ((bound-and-true-p nano-agenda-mode) (nano-agenda-kill))
         ((region-active-p) (meow-cancel-selection))
         (t (quit-window))))
 

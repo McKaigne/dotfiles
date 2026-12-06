@@ -44,6 +44,9 @@ in {
       noto-fonts-cjk-sans
       roboto-mono
       nerd-fonts.roboto-mono
+      # Emacs Org prose (NANO writer): Roboto Slab body, Roboto headings.
+      roboto
+      roboto-slab
       inconsolata
       victor-mono-italic
     ];

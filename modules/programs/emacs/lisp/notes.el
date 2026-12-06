@@ -58,7 +58,7 @@
      org-archived org-block-begin-line org-block-end-line
      org-checkbox-statistics-done org-checkbox-statistics-todo org-clock-overlay
      org-code org-column org-column-title org-date org-date-selected org-default
-     org-document-info org-document-info-keyword org-document-title org-drawer
+     org-document-info org-document-info-keyword org-drawer
      org-ellipsis org-footnote org-formula org-headline-done org-latex-and-related
      org-list-dt org-macro org-meta-line org-mode-line-clock org-mode-line-clock-overrun
      org-priority org-property-value org-quote org-scheduled org-scheduled-previously
@@ -122,9 +122,9 @@
   :hook ((org-mode . org-modern-mode)
          (org-agenda-finalize . org-modern-agenda))
   :custom
-  (org-startup-indented t)
   (org-modern-star 'replace)
   (org-modern-replace-stars '(""))
+  (org-modern-hide-stars "")
   (org-modern-todo nil)
   (org-modern-tag nil)
   (org-modern-priority nil)
@@ -133,9 +133,83 @@
   (org-modern-table t)
   (org-modern-table-vertical 1)
   (org-modern-block-name '((t "" "")))
-  (org-modern-keyword '(("title" . "") (t . t)))
-  (org-modern-checkbox '((?X . "☑") (?- . "◫") (?\s . "☐")))
+  (org-modern-block-fringe nil)
+  (org-modern-keyword t)
+  (org-modern-checkbox nil)
   (org-modern-list '((?- . "•") (?+ . "◦") (?* . "▹"))))
+
+(defface nixmacs-prose
+  '((t :family "Roboto Slab"))
+  "Face for prose in Org buffers, as NANO writer's body text.")
+
+(defconst nixmacs-org-heading-font "Roboto"
+  "Font of Org titles and headings, as in NANO writer.")
+
+(defun nixmacs-org-writer-faces (&rest _)
+  "Style the Org title and headings as NANO writer does, in Modus colors."
+  (let ((text (face-foreground 'default nil t))
+        (faded (nixmacs-faded-color))
+        (rule (nixmacs-shade 0.16)))
+    (when (seq-every-p (lambda (color) (and (stringp color) (string-prefix-p "#" color)))
+                       (list text faded rule))
+      (pcase-dolist (`(,face . ,spec)
+                     `((org-document-title :height 1.8 :weight semibold :foreground ,text)
+                       (org-level-1 :height 1.45 :weight semibold :foreground ,text
+                                    :overline ,rule)
+                       (org-level-2 :height 1.2 :weight semibold :foreground ,faded)
+                       (org-level-3 :height 1.1 :weight semibold :foreground ,text)
+                       (org-level-4 :weight semibold :foreground ,text)
+                       (org-level-5 :weight semibold :foreground ,text)
+                       (org-level-6 :weight semibold :foreground ,text)
+                       (org-level-7 :weight semibold :foreground ,text)
+                       (org-level-8 :weight semibold :foreground ,text)))
+        (face-spec-set face `((t :inherit nil :family ,nixmacs-org-heading-font ,@spec
+                                 :background unspecified :slant normal :box nil))
+                       'face-override-spec))
+      (face-spec-set 'olivetti-fringe
+                     `((t :background ,(face-background 'default nil t)))
+                     'face-override-spec))))
+
+(add-hook 'enable-theme-functions #'nixmacs-org-writer-faces 96)
+(with-eval-after-load 'org
+  (nixmacs-org-writer-faces)
+  (setq org-hidden-keywords '(title author date)
+        org-hide-leading-stars nil
+        org-startup-indented nil
+        org-num-skip-unnumbered t
+        org-num-skip-footnotes t
+        org-num-skip-commented t
+        org-num-format-function #'nixmacs-org-num-format))
+
+(defun nixmacs-org-num-format (numbering)
+  "Number a heading as NANO writer does: \"1 | \" on level 1, \"1.1 — \" below."
+  (let ((level (length numbering)))
+    (propertize (concat (mapconcat #'number-to-string numbering ".")
+                        (if (= level 1) " | " " — "))
+                'face `(:inherit ,(nth (1- (min level 8)) org-level-faces)
+                        :foreground ,(nixmacs-faded-color)))))
+
+(use-package mixed-pitch
+  :commands mixed-pitch-mode
+  :custom
+  (mixed-pitch-face 'nixmacs-prose)
+  (mixed-pitch-set-height nil)
+  :config
+  (dolist (face '(org-checkbox org-modern-symbol org-modern-label org-modern-block-name org-num-face
+                  org-modern-horizontal-rule org-drawer org-property-value org-special-keyword
+                  nixmacs-faded))
+    (add-to-list 'mixed-pitch-fixed-pitch-faces face)))
+
+(defun nixmacs-org-writer ()
+  "Lay out an Org buffer as NANO writer: prose font, centered measure,
+numbered headings outside novels."
+  (mixed-pitch-mode 1)
+  (setq-local olivetti-body-width 72)
+  (olivetti-mode 1)
+  (unless (nixmacs-novel-root)
+    (org-num-mode 1)))
+
+(add-hook 'org-mode-hook #'nixmacs-org-writer)
 
 (defun nixmacs-org-dwim-at-point ()
   "Act on the Org element at point, as Doom's RET does in normal state."
@@ -449,3 +523,32 @@
   "Search the notes directory."
   (interactive)
   (consult-ripgrep org-directory))
+
+(defvar nano-agenda-busy-foregrounds (make-list 10 nil)
+  "Busy levels shown in the calendar; nano-agenda 0.3 reads but never defines it.")
+
+(defun nixmacs-nano-agenda-palette ()
+  "Return ten Modus shades from the dim background to blue, for busy days."
+  (let ((from (modus-themes-get-color-value 'bg-dim))
+        (to (modus-themes-get-color-value 'bg-blue-intense)))
+    (mapcar (lambda (step)
+              (apply #'color-rgb-to-hex
+                     (append (cl-mapcar (lambda (a b) (+ a (* (/ step 9.0) (- b a))))
+                                        (color-name-to-rgb from) (color-name-to-rgb to))
+                             '(2))))
+            (number-sequence 0 9))))
+
+(use-package nano-agenda
+  :commands nano-agenda
+  :config
+  (setf (alist-get 'modus nano-agenda-palettes) (nixmacs-nano-agenda-palette))
+  (setq nano-agenda-palette 'modus)
+  (pcase-dolist (`(,face . ,role)
+                 '((nano-agenda-time . nixmacs-faded) (nano-agenda-weekend . nixmacs-faded)
+                   (nano-agenda-holidays . nixmacs-faded) (nano-agenda-outday . nixmacs-faded)
+                   (nano-agenda-day-name . nixmacs-faded) (nano-agenda-button . nixmacs-faded)
+                   (nano-agenda-current-day . nixmacs-strong)
+                   (nano-agenda-month-name . nixmacs-strong)
+                   (nano-agenda-mouse . nixmacs-subtle)))
+    (set-face-attribute face nil :inherit role))
+  (add-hook 'nano-agenda-mode-hook #'meow-motion-mode))

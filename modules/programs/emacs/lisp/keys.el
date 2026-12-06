@@ -370,6 +370,7 @@
 
 (nixmacs-define-menu nixmacs-notes-map
   ("a" "agenda" nixmacs-agenda)
+  ("c" "calendar" nano-agenda)
   ("d" "today's daily note" org-roam-dailies-goto-today)
   ("D" "daily note for a date" org-roam-dailies-goto-date)
   ("f" "find or create note" org-roam-node-find)
@@ -386,6 +387,7 @@
   ("-" "directory of this file" dired-jump)
   ("a" "agenda" nixmacs-agenda)
   ("b" "default browser" browse-url-of-file)
+  ("c" "calendar" nano-agenda)
   ("f" "new frame" make-frame)
   ("F" "select frame" select-frame-by-name)
   ("m" "markdown preview" nixmacs-markdown-preview)

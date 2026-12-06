@@ -154,3 +154,25 @@
   :demand t
   :config
   (yas-global-mode 1))
+
+(defun nixmacs-mini-frame-parameters ()
+  "Float the minibuffer at the top center, opaque in the dim Modus shade."
+  `((top . 64) (left . 0.5) (width . 0.6) (height . 1)
+    (background-color . ,(modus-themes-get-color-value 'bg-dim))
+    (alpha-background . 100)
+    (internal-border-width . 12)
+    (child-frame-border-width . 1)
+    (no-accept-focus . nil)))
+
+(use-package mini-frame
+  :custom
+  (mini-frame-show-parameters #'nixmacs-mini-frame-parameters)
+  (mini-frame-resize t)
+  (mini-frame-resize-max-height 16)
+  (mini-frame-detach-on-hide nil)
+  (mini-frame-internal-border-color nil)
+  :config
+  (face-spec-set 'child-frame-border
+                 `((t :background ,(modus-themes-get-color-value 'border)))
+                 'face-override-spec)
+  (mini-frame-mode 1))

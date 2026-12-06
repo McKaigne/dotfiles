@@ -371,6 +371,8 @@ a cropped edge."
   (let ((frame (or frame (selected-frame))))
     (if-let* (((frame-live-p frame))
               (parent (frame-parent frame))
+              ((not (and (boundp 'mini-frame-frame)
+                         (memq frame (list mini-frame-frame mini-frame-completions-frame)))))
               ((or (eq frame (selected-frame))
                    (eq (frame-focus-state frame) t))))
         (let ((selected (eq frame (selected-frame)))

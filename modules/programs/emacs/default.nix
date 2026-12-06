@@ -183,6 +183,9 @@
           org
           org-appear
           org-modern
+          mixed-pitch
+          nano-agenda
+          mini-frame
           org-tidy
           org-roam
           consult-org-roam

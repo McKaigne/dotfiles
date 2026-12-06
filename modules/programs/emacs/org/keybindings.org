@@ -74,6 +74,9 @@ grep and xref results, diagnostics, documentation, ~*Messages*~, ~*Warnings*~
 and backtraces open in one popup along the bottom (30% of the frame). ~q~ or
 ~Esc~ closes it.
 
+Prompts float at the top center of the frame, 60% of its width. ~M-:~ still
+asks in the bottom line, where messages also appear.
+
 ~SPC p c~ offers the last command used in the project, or else one chosen from
 its build files: CMake (~cmake --build build~, configuring first when ~build/~
 is missing), Cargo, Go, Make, Meson, npm, Python and Nix flakes, in that order.
@@ -85,6 +88,15 @@ toggles a checkbox, cycles a heading's TODO (none → TODO → DONE → none),
 realigns a table, runs a code block, jumps between a footnote and its
 definition, follows a timestamp or updates a progress cookie. Anywhere else, and
 in insert state, it inserts a newline.
+
+Org files are laid out like NANO writer: prose in Roboto Slab, the title and
+headings in Roboto, code, tables and blocks in Roboto Mono, all in a column 72
+characters wide in the middle of the window. Headings are numbered ~1 |~ and
+~1.1 —~, except in a Binder novel's chapters.
+
+~SPC n c~ opens a month calendar below the current window with the selected
+day's agenda beside it; busier days are shaded. The arrow keys move by day, ~t~
+jumps to today, and ~q~ or ~Esc~ closes it.
 
 * Terminal (ghostel)
 
@@ -251,6 +263,7 @@ Escape to the program. ~C-.~ stays with Nixmacs.
 | Key | Action | Command |
 |-----+--------+---------|
 | ~SPC n a~ | agenda | ~nixmacs-agenda~ |
+| ~SPC n c~ | calendar | ~nano-agenda~ |
 | ~SPC n d~ | today's daily note | ~org-roam-dailies-goto-today~ |
 | ~SPC n D~ | daily note for a date | ~org-roam-dailies-goto-date~ |
 | ~SPC n f~ | find or create note | ~org-roam-node-find~ |
@@ -310,6 +323,7 @@ Each key turns one check on or off in every buffer; ~k~ turns the whole set on o
 | ~SPC o -~ | directory of this file | ~dired-jump~ |
 | ~SPC o a~ | agenda | ~nixmacs-agenda~ |
 | ~SPC o b~ | default browser | ~browse-url-of-file~ |
+| ~SPC o c~ | calendar | ~nano-agenda~ |
 | ~SPC o f~ | new frame | ~make-frame~ |
 | ~SPC o F~ | select frame | ~select-frame-by-name~ |
 | ~SPC o m~ | markdown preview | ~nixmacs-markdown-preview~ |
