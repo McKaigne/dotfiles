@@ -267,10 +267,15 @@ a cropped edge."
                               :background 'unspecified :weight 'normal :slant 'normal)))
       (nixmacs-set-face 'marginalia-key :inherit nil :foreground text :weight 'semibold)
       (nixmacs-set-face 'corfu-default :background subtle :foreground text)
-      (nixmacs-set-face 'corfu-current :inherit nil :background strong :foreground text
-                         :weight 'semibold)
+      (nixmacs-set-face 'corfu-current :inherit nil :background (nixmacs-shade 0.16)
+                         :foreground text :weight 'semibold)
       (nixmacs-set-face 'corfu-border :background faded)
-      (nixmacs-set-face 'corfu-bar :background faded)
+      (nixmacs-set-face 'corfu-bar :background salient)
+      (nixmacs-set-face 'completion-preview :inherit 'nixmacs-faded :foreground 'unspecified)
+      (nixmacs-set-face 'completion-preview-common :inherit 'nixmacs-faded
+                         :foreground 'unspecified :underline nil)
+      (nixmacs-set-face 'completion-preview-exact :inherit 'nixmacs-faded
+                         :foreground 'unspecified :underline t)
       (nixmacs-set-face 'corfu-annotations :inherit 'nixmacs-faded :foreground 'unspecified)
       (nixmacs-set-face 'corfu-deprecated :inherit 'nixmacs-faded :foreground 'unspecified
                          :strike-through t)
@@ -290,9 +295,9 @@ a cropped edge."
         (nixmacs-set-face face :inherit nil :height 0.1 :background subtle
                            :foreground subtle :box nil :overline nil :underline nil))
       (nixmacs-set-face 'nano-modeline-active :inherit nil :foreground text
-                         :background subtle :box nil)
+                         :background 'unspecified :box nil)
       (nixmacs-set-face 'nano-modeline-inactive :inherit nil :foreground faded
-                         :background subtle :box nil)
+                         :background 'unspecified :box nil)
       (nixmacs-set-face 'nano-modeline-status :inherit 'bold :foreground
                          (face-background 'default nil t) :background faded)
       (nixmacs-set-face 'minibuffer-prompt :inherit 'nixmacs-faded :foreground 'unspecified
@@ -489,3 +494,28 @@ Window dividers are drawn opaque over `alpha-background'; fringes are not."
      "#!" "#:" "#=" "#_" "#_(" "{{" "}}" "[|" "|]" ";;" "~~" "~>" "<~" "~-"
      "-~" "??" "?." "?:" "!!" "%%" "__" "_|_" "|-" "-|" "\\\\" "0x"))
   (global-ligature-mode 1))
+
+(setq scroll-margin 9999
+      maximum-scroll-margin 0.5
+      scroll-conservatively 101
+      scroll-preserve-screen-position t)
+
+(defun nixmacs-free-scroll ()
+  "Let point reach every line of this buffer's window."
+  (setq-local scroll-margin 0))
+
+(dolist (hook '(ghostel-mode-hook dashboard-mode-hook minibuffer-setup-hook))
+  (add-hook hook #'nixmacs-free-scroll))
+
+(use-package ultra-scroll
+  :demand t
+  :config
+  (ultra-scroll-mode 1))
+
+(use-package pixel-scroll
+  :demand t
+  :custom
+  (pixel-scroll-precision-interpolate-page t)
+  (pixel-scroll-precision-interpolation-total-time 0.18)
+  :bind (([remap scroll-up-command] . pixel-scroll-interpolate-down)
+         ([remap scroll-down-command] . pixel-scroll-interpolate-up)))

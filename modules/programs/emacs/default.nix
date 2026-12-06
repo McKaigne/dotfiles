@@ -125,6 +125,7 @@
         with epkgs; [
           meow
           vertico
+          ultra-scroll
           orderless
           consult
           corfu

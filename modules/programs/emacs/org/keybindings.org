@@ -131,7 +131,7 @@ Escape to the program. ~C-.~ stays with Nixmacs.
 | ~SPC b b~ | switch buffer | ~consult-buffer~ |
 | ~SPC b c~ | clone buffer | ~clone-indirect-buffer~ |
 | ~SPC b C~ | clone buffer other window | ~clone-indirect-buffer-other-window~ |
-| ~SPC b d~ | kill buffer | ~kill-current-buffer~ |
+| ~SPC b d~ | kill buffer | ~nixmacs-kill-buffer~ |
 | ~SPC b i~ | ibuffer | ~ibuffer~ |
 | ~SPC b K~ | kill all buffers | ~nixmacs-kill-all-buffers~ |
 | ~SPC b l~ | last buffer | ~meow-last-buffer~ |

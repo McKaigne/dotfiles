@@ -84,6 +84,11 @@
   (corfu-auto-prefix 2)
   (corfu-cycle t)
   (corfu-preselect 'prompt)
+  (corfu-left-margin-width 1.0)
+  (corfu-right-margin-width 1.0)
+  (corfu-bar-width 0.3)
+  (corfu-min-width 24)
+  (corfu-max-width 80)
   :config
   (keymap-set corfu-map "<escape>" #'nixmacs-escape-insert)
   (global-corfu-mode 1))
@@ -98,7 +103,41 @@
   :after corfu
   :demand t
   :config
-  (add-to-list 'corfu-margin-formatters #'nerd-icons-corfu-formatter))
+  (add-to-list 'corfu-margin-formatters #'nixmacs-corfu-badge-formatter))
+
+(defun nixmacs-face-color (face)
+  "Return the foreground color FACE gives, following anonymous faces and inheritance."
+  (cond ((null face) nil)
+        ((symbolp face) (face-foreground face nil t))
+        ((keywordp (car face))
+         (or (plist-get face :foreground) (nixmacs-face-color (plist-get face :inherit))))
+        (t (seq-some #'nixmacs-face-color face))))
+
+(defun nixmacs-corfu-badge-formatter (metadata)
+  "Draw `nerd-icons-corfu' kind icons for METADATA on a tinted badge."
+  (require 'color)
+  (when-let* ((format (nerd-icons-corfu-formatter metadata)))
+    (lambda (candidate)
+      (let* ((icon (funcall format candidate))
+             (color (seq-some (lambda (i)
+                                (nixmacs-face-color (get-text-property i 'face icon)))
+                              (number-sequence 0 (max 0 (1- (length icon)))))))
+        (if (not (and color (color-defined-p color)))
+            icon
+          (let ((icon (copy-sequence icon))
+                (tint (apply #'color-rgb-to-hex
+                             (append (cl-mapcar (lambda (a b) (+ (* 0.22 a) (* 0.78 b)))
+                                                (color-name-to-rgb color)
+                                                (color-name-to-rgb
+                                                 (face-background 'corfu-default nil t)))
+                                     '(2)))))
+            (add-face-text-property 0 (length icon) `(:background ,tint) t icon)
+            icon))))))
+
+(use-package completion-preview
+  :hook ((prog-mode text-mode) . completion-preview-mode)
+  :custom
+  (completion-preview-minimum-symbol-length 2))
 
 (use-package cape
   :demand t

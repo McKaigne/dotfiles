@@ -47,13 +47,31 @@
     (delete-other-windows))
   (dashboard-open))
 
-(defun nixmacs-quit-dashboard ()
-  "Close the dashboard and bring back the previous layout."
+(defun nixmacs-real-buffer-p (buffer)
+  "Return non-nil when BUFFER is one worth going back to from the dashboard."
+  (and (not (equal (buffer-name buffer) dashboard-buffer-name))
+       (or (buffer-file-name buffer)
+           (not (string-match-p "\\`[ *]" (buffer-name buffer)))
+           (with-current-buffer buffer (derived-mode-p 'ghostel-mode)))))
+
+(defun nixmacs-kill-buffer ()
+  "Kill this buffer; show the dashboard when no real buffer is left."
   (interactive)
-  (quit-window t)
-  (when nixmacs-dashboard-recover-layout
-    (winner-undo)
-    (setq nixmacs-dashboard-recover-layout nil)))
+  (kill-current-buffer)
+  (unless (seq-some #'nixmacs-real-buffer-p (buffer-list))
+    (nixmacs-open-dashboard)))
+
+(defun nixmacs-quit-dashboard ()
+  "Close the dashboard and bring back the previous layout.
+Stay on the dashboard when there is no real buffer to go back to."
+  (interactive)
+  (when (seq-some #'nixmacs-real-buffer-p (buffer-list))
+    (quit-window t)
+    (if nixmacs-dashboard-recover-layout
+        (progn (winner-undo)
+               (setq nixmacs-dashboard-recover-layout nil))
+      (unless (nixmacs-real-buffer-p (window-buffer))
+        (switch-to-buffer (seq-find #'nixmacs-real-buffer-p (buffer-list)))))))
 
 (use-package dashboard
   :demand t

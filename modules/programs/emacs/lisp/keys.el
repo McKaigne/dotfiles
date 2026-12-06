@@ -267,7 +267,7 @@
   ("b" "switch buffer" consult-buffer)
   ("c" "clone buffer" clone-indirect-buffer)
   ("C" "clone buffer other window" clone-indirect-buffer-other-window)
-  ("d" "kill buffer" kill-current-buffer)
+  ("d" "kill buffer" nixmacs-kill-buffer)
   ("i" "ibuffer" ibuffer)
   ("K" "kill all buffers" nixmacs-kill-all-buffers)
   ("l" "last buffer" meow-last-buffer)
