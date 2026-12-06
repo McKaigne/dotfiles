@@ -83,7 +83,7 @@ widget_order = [ "lockscreen-login-box@DP-1", "lockscreen-login-box@eDP-1" ]
 builtin = "Catppuccin"
 community_palette = "Kemuri Susu"
 source = "community"
-wallpaper_scheme = "m3-content"
+wallpaper_scheme = "m3-tonal-spot"
 
 [wallpaper.default]
 path = "/var/lib/wallpapers/a_sculpture_of_a_man_with_a_face_on_his_head.png"
