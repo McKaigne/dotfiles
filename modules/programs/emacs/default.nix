@@ -170,7 +170,6 @@
           org-roam
           consult-org-roam
           org-roam-ui
-          svg-lib
           org-super-agenda
           nix-ts-mode
           markdown-mode
