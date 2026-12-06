@@ -352,6 +352,22 @@
   ("w" "delete trailing whitespace" delete-trailing-whitespace)
   ("x" "debug" dape))
 
+(nixmacs-define-menu nixmacs-novel-map
+  ("a" "add chapter" binder-add-file)
+  ("b" "chapter sidebar" binder-toggle-sidebar)
+  ("c" "compile and export" nixmacs-novel-compile)
+  ("d" "dialogue colors" nixmacs-dialogue-mode)
+  ("f" "focus one word class" nixmacs-word-colors-focus)
+  ("g" "session word goal" nixmacs-writing-goal)
+  ("i" "chapter notes" binder-toggle-notes)
+  ("k" "prose checks" nixmacs-prose-check-mode)
+  ("K" "choose prose checks" nixmacs-prose-toggle-check)
+  ("n" "next chapter" binder-next)
+  ("o" "pronoun colors" nixmacs-word-colors-pronouns)
+  ("p" "previous chapter" binder-previous)
+  ("s" "word colors" nixmacs-word-colors-mode)
+  ("w" "writing mode" nixmacs-writing-mode))
+
 (nixmacs-define-menu nixmacs-notes-map
   ("a" "agenda" nixmacs-agenda)
   ("d" "today's daily note" org-roam-dailies-goto-today)
@@ -363,7 +379,8 @@
   ("n" "capture to inbox" nixmacs-capture)
   ("p" "process inbox item" nixmacs-process-item)
   ("r" "weekly review" nixmacs-weekly-review)
-  ("s" "search notes" nixmacs-notes-search))
+  ("s" "search notes" nixmacs-notes-search)
+  ("w" "writing" nixmacs-novel-map))
 
 (nixmacs-define-menu nixmacs-open-map
   ("-" "directory of this file" dired-jump)
@@ -414,6 +431,8 @@
   ("i" "jump to symbol" consult-imenu)
   ("I" "jump to symbol in buffers" consult-imenu-multi)
   ("j" "jump list" consult-global-mark)
+  ("k" "look up docs" devdocs-lookup)
+  ("K" "install docs" devdocs-install)
   ("m" "jump to bookmark" consult-bookmark)
   ("o" "look up online" eww-search-words)
   ("p" "search project" consult-ripgrep)

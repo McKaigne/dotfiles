@@ -176,6 +176,13 @@
           breadcrumb
           ligature
           olivetti
+          mixed-pitch
+          typo
+          focus
+          writegood-mode
+          binder
+          ws-butler
+          devdocs
           move-text
           org
           org-appear
@@ -283,6 +290,7 @@
         (defvar nixmacs-org-directory "${orgDir}/")
         (defvar nixmacs-ghostel-module-directory "${ghostelDir}/")
         (defvar nixmacs-font "${style.font}")
+        (defvar nixmacs-prose-font "${style.uiFont}")
         (defvar nixmacs-glass ${toString (builtins.floor (style.opacity * 100))})
       '';
     };

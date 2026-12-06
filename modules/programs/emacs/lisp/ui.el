@@ -100,7 +100,8 @@
            '((nixmacs-modeline-status) " "
              (nano-modeline-org-buffer-name) " "
              (nano-modeline-git-info))
-           '((nano-modeline-cursor-position)
+           '((nixmacs-modeline-words)
+             (nano-modeline-cursor-position)
              (nano-modeline-window-dedicated))))
 
 (use-package nano-modeline

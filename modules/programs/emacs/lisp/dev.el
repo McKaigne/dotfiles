@@ -100,6 +100,35 @@
         (alist-get 'nix-ts-mode apheleia-mode-alist) 'nixfmt)
   (apheleia-global-mode 1))
 
+(defvar-local nixmacs-format-deferred nil)
+
+(defun nixmacs-defer-idle-format (&rest _)
+  "Skip formatting a save made while idle in insert state, until insert ends."
+  (when (and (current-idle-time) (bound-and-true-p meow-insert-mode))
+    (setq nixmacs-format-deferred t)))
+
+(defun nixmacs-format-deferred ()
+  "Format and save the buffer if an idle save skipped formatting it."
+  (when nixmacs-format-deferred
+    (setq nixmacs-format-deferred nil)
+    (apheleia-format-after-save)))
+
+(advice-add 'apheleia-format-after-save :before-until #'nixmacs-defer-idle-format)
+(add-hook 'meow-insert-exit-hook #'nixmacs-format-deferred)
+
+(setq auto-save-visited-interval 5)
+(auto-save-visited-mode 1)
+
+(use-package ws-butler
+  :demand t
+  :config
+  (ws-butler-global-mode 1))
+
+(use-package devdocs
+  :commands (devdocs-lookup devdocs-install devdocs-delete)
+  :custom
+  (devdocs-data-dir (nixmacs-state-file "devdocs/")))
+
 (use-package treesit-fold
   :commands (treesit-fold-toggle treesit-fold-open-all treesit-fold-close-all)
   :config

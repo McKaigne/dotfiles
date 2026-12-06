@@ -40,6 +40,8 @@ letter to force it plain: ~SPC h SPC f~ is ~C-h f~ (plain ~SPC h f~ is
 | ~C-x C-d~               | in a prompt: jump to a recent directory     |
 | ~C-x C-j~               | in a prompt: jump to a file from there      |
 
+Files save themselves after 5 idle seconds. Saves made in insert state skip the formatter, which runs when you leave insert state. Trailing spaces are trimmed only on lines you edited.
+
 * Editing (normal state)
 
 Select first, then act: ~,~ / ~.~ pick the inside / bounds of a thing, then a
@@ -255,6 +257,32 @@ more tabs.
 | ~SPC n p~ | process inbox item | ~nixmacs-process-item~ |
 | ~SPC n r~ | weekly review | ~nixmacs-weekly-review~ |
 | ~SPC n s~ | search notes | ~nixmacs-notes-search~ |
+| ~SPC n w~ | writing | /menu below/ |
+
+** ~SPC n w~ writing
+
+A novel is a folder with a ~.binder.el~ file listing its chapter files in order; ~SPC n w a~ in a new folder offers to start one. Opening a chapter turns on writing mode: the current paragraph stays bright and the rest dims, the cursor line stays centered, ~"~ types curly quotes and ~--~ / ~---~ type dashes, text in quotes and ~/italic/~ inner speech is colored, and the prose checks underline filler words, passive voice, doubled words, clichés, easily confused words, runs of same-length sentences, uncommon words used again within about 200 words, and a sentence opening on a vague /This/, /That/, /These/ or /Those/ plus a verb. With the cursor on a mark, the echo area says what it found.
+
+Every Org buffer shows wrapped proportional text (Nunito) in a centered column, with tables and code kept monospace, and the header counts the words of the visible text (the narrowed scene when narrowed). After ~SPC n w g~ it also shows the words added this session against the goal, counted across all Org buffers.
+
+| Key | Action | Command |
+|-----+--------+---------|
+| ~SPC n w a~ | add chapter | ~binder-add-file~ |
+| ~SPC n w b~ | chapter sidebar | ~binder-toggle-sidebar~ |
+| ~SPC n w c~ | compile and export | ~nixmacs-novel-compile~ |
+| ~SPC n w d~ | dialogue colors | ~nixmacs-dialogue-mode~ |
+| ~SPC n w f~ | focus one word class | ~nixmacs-word-colors-focus~ |
+| ~SPC n w g~ | session word goal | ~nixmacs-writing-goal~ |
+| ~SPC n w i~ | chapter notes | ~binder-toggle-notes~ |
+| ~SPC n w k~ | prose checks | ~nixmacs-prose-check-mode~ |
+| ~SPC n w K~ | choose prose checks | ~nixmacs-prose-toggle-check~ |
+| ~SPC n w n~ | next chapter | ~binder-next~ |
+| ~SPC n w o~ | pronoun colors | ~nixmacs-word-colors-pronouns~ |
+| ~SPC n w p~ | previous chapter | ~binder-previous~ |
+| ~SPC n w s~ | word colors | ~nixmacs-word-colors-mode~ |
+| ~SPC n w w~ | writing mode | ~nixmacs-writing-mode~ |
+
+Word colors (off until ~SPC n w s~) give nouns, verbs, adjectives, adverbs and conjunctions their own color, from a built-in word list, suffix rules and the neighboring words; pronouns count as nouns until ~SPC n w o~. ~SPC n w f~ fades every class but one. Compile saves the novel's buffers, joins its chapters in order into ~manuscript.org~ (rewritten each time) and opens the Org export menu; ODT, HTML and plain text work offline. In the sidebar: ~RET~ open, ~a~ add, ~M-n~ / ~M-p~ move, ~r~ rename, ~d~ remove, ~?~ all keys.
 
 ** ~SPC o~ open
 
@@ -326,6 +354,8 @@ more tabs.
 | ~SPC s i~ | jump to symbol | ~consult-imenu~ |
 | ~SPC s I~ | jump to symbol in buffers | ~consult-imenu-multi~ |
 | ~SPC s j~ | jump list | ~consult-global-mark~ |
+| ~SPC s k~ | look up docs | ~devdocs-lookup~ |
+| ~SPC s K~ | install docs | ~devdocs-install~ |
 | ~SPC s m~ | jump to bookmark | ~consult-bookmark~ |
 | ~SPC s o~ | look up online | ~eww-search-words~ |
 | ~SPC s p~ | search project | ~consult-ripgrep~ |
