@@ -138,10 +138,7 @@
         inherit hash;
       }} '${modus.bg-active}' '${modus.fg-dim}' $out/${name}.eld
     '') {
-      shader = "sha256-dmCjb6AuFV4Y76qpB6i1NaeFhmiYBZ1NFvpvCUz6JtU=";
-      shadertwo = "sha256-3Zm5P7Lt1sxXUpmKDjD2JksLBnsAJvRqp25AWiK/3sA=";
       lights = "sha256-F7VB4CwLVGBwTu/g23V1qpMkNsHQZthn1hPGckrYLrM=";
-      spinner = "sha256-i88+zik6bQNs70oCMap0A+vNiMz0AFt39/pUXMfI/NI=";
     });
   in {
     programs.emacs = {
