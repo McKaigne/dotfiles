@@ -1,7 +1,15 @@
 function fish_greeting
     if test -t 1
-        # pfetch uses ANSI palette slots; foot's Noctalia theme maps them.
-        env -u NO_COLOR pfetch
+        # microfetch uses ANSI palette slots; foot's Noctalia theme maps them.
+        # Lines are cut to the window width with an ellipsis, so a long
+        # hardware name doesn't wrap under the logo.
+        for line in (env -u NO_COLOR microfetch)
+            if test (string length --visible -- $line) -gt $COLUMNS
+                printf '%s\e[0m\n' (string shorten --max $COLUMNS -- $line)
+            else
+                printf '%s\n' $line
+            end
+        end
     end
 end
 
