@@ -225,7 +225,7 @@ in {
     # percentage from the shared style.
     m = import ../../appearance/_modus.nix;
     fillCss = file:
-      builtins.replaceStrings ["@GLASS_PERCENT@" "@RADIUS@" "@BG@" "@FG@" "@CARD@" "@BORDER@" "@ACCENT@"] [
+      builtins.replaceStrings ["@GLASS_PERCENT@" "@RADIUS@" "@BG@" "@FG@" "@CARD@" "@BORDER@" "@ACCENT@" "@ACTIVE@"] [
         (toString (builtins.floor ((import ../../appearance/_style.nix).opacity * 100)))
         (toString (import ../../appearance/_style.nix).radius)
         m.bg-main
@@ -233,6 +233,7 @@ in {
         m.bg-dim
         m.border
         m.accent
+        m.bg-active
       ] (builtins.readFile file);
   in {
     home.sessionVariables.BROWSER = lib.getExe pkgs.librewolf;

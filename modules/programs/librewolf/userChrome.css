@@ -1,7 +1,7 @@
 /* Modus Vivendi, filled in from appearance/_modus.nix: the window frame,
    toolbars and sidebar in its background, text in its foreground, menus and
-   the address field in its dim shade with a grey focus border, other focus
-   rings and links in its blue accent. */
+   the address field in its dim shade with a grey border and grey highlights,
+   other focus rings and links in its blue accent. */
 :root {
   --theme-bg: @BG@;
   --theme-fg: @FG@;
@@ -31,7 +31,7 @@
 }
 
 * {
-  font-family: "Maple Mono NF", monospace !important;
+  font-family: "Roboto Mono", monospace !important;
 }
 
 /* Square the page frame and the sidebar (Sidebery): no rounded corner (or
@@ -99,26 +99,52 @@ browser {
   box-shadow: none !important;
 }
 
-/* The address field: the palette's dim shade, rounded like the rest of the
-   desktop, with a thin grey border instead of the blue ring when focused. */
+/* The address field: solid in the palette's dim shade with a thin grey
+   border and barely rounded corners, like Emacs's floating prompt; no glass,
+   so the wallpaper doesn't tint it, and no blue ring when focused. */
 #urlbar-background,
 #searchbar {
-  background-color: color-mix(in srgb, var(--theme-card) @GLASS_PERCENT@%, transparent) !important;
-  border: 1px solid transparent !important;
-  border-radius: @RADIUS@px !important;
+  background-color: var(--theme-card) !important;
+  border: 1px solid @BORDER@ !important;
+  border-radius: 4px !important;
+  outline: none !important;
+  box-shadow: none !important;
 }
 
 #urlbar[focused] > #urlbar-background,
 #urlbar[open] > #urlbar-background,
 #searchbar:focus-within {
-  border-color: @BORDER@ !important;
   outline: none !important;
   box-shadow: none !important;
 }
 
+/* The selected suggestion, search-mode chip and field buttons in grey
+   instead of the accent. */
 #urlbar {
-  --urlbar-container-border-radius: @RADIUS@px !important;
-  --toolbarbutton-border-radius: @RADIUS@px !important;
+  --urlbar-container-border-radius: 4px !important;
+  --toolbarbutton-border-radius: 4px !important;
+  --toolbar-field-background-color: var(--theme-card) !important;
+  --toolbar-field-focus-background-color: var(--theme-card) !important;
+  --urlbarView-highlight-background: @ACTIVE@ !important;
+  --urlbarView-highlight-color: var(--theme-fg) !important;
+  --urlbarView-hover-background: color-mix(in srgb, @ACTIVE@ 50%, transparent) !important;
+  --urlbar-box-bgcolor: transparent !important;
+  --urlbar-box-hover-bgcolor: @ACTIVE@ !important;
+  --urlbar-box-focus-bgcolor: @ACTIVE@ !important;
+  --urlbar-box-active-bgcolor: @ACTIVE@ !important;
+}
+
+#urlbar-search-mode-indicator,
+#urlbar-label-box {
+  background-color: @ACTIVE@ !important;
+  color: var(--theme-fg) !important;
+  border-radius: 4px !important;
+}
+
+.urlbarView-row[selected] > .urlbarView-row-inner,
+.searchbar-engine-one-off-item[selected] {
+  background-color: @ACTIVE@ !important;
+  color: var(--theme-fg) !important;
 }
 
 /* Text, icons and menus in the same colours (the names
