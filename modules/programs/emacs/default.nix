@@ -185,7 +185,7 @@
           org-modern
           mixed-pitch
           nano-agenda
-          mini-frame
+          vertico-posframe
           org-tidy
           org-roam
           consult-org-roam

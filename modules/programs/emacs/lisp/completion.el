@@ -155,36 +155,32 @@
   :config
   (yas-global-mode 1))
 
-(defun nixmacs-mini-frame-parameters ()
-  "Float the minibuffer at the top center, opaque in the dim Modus shade."
-  `((top . 64) (left . 0.5) (width . 0.6) (height . 1)
-    (background-color . ,(modus-themes-get-color-value 'bg-dim))
-    (alpha-background . 100)
-    (internal-border-width . 12)
-    (child-frame-border-width . 1)
-    (no-accept-focus . nil)))
+(defun nixmacs-posframe-top-center (info)
+  "Place the prompt 64 pixels from the top, centered, as INFO describes."
+  (cons (/ (- (plist-get info :parent-frame-width)
+              (plist-get info :posframe-width))
+           2)
+        64))
 
-(use-package mini-frame
+(defun nixmacs-posframe-size (_buffer)
+  "Size the prompt 60% of the frame wide, up to `vertico-count' rows tall."
+  (let ((width (round (* (frame-width) 0.6))))
+    (list :width width :min-width width
+          :min-height 1 :max-height (1+ vertico-count))))
+
+(use-package vertico-posframe
+  :after vertico
+  :demand t
   :custom
-  (mini-frame-show-parameters #'nixmacs-mini-frame-parameters)
-  (mini-frame-resize t)
-  (mini-frame-resize-max-height 16)
-  (mini-frame-detach-on-hide nil)
-  (mini-frame-internal-border-color nil)
+  (vertico-posframe-poshandler #'nixmacs-posframe-top-center)
+  (vertico-posframe-size-function #'nixmacs-posframe-size)
+  (vertico-posframe-border-width 1)
+  (vertico-posframe-parameters '((left-fringe . 12) (right-fringe . 12)))
   :config
-  (face-spec-set 'child-frame-border
+  (face-spec-set 'vertico-posframe
+                 `((t :background ,(modus-themes-get-color-value 'bg-dim)))
+                 'face-override-spec)
+  (face-spec-set 'vertico-posframe-border
                  `((t :background ,(modus-themes-get-color-value 'border)))
                  'face-override-spec)
-  (mini-frame-mode 1))
-
-(defun nixmacs-mini-frame-refocus (read &rest args)
-  "Call READ with ARGS, then hand the keyboard back to the frame under the prompt.
-On pgtk, focusing a top-level frame only presents its window, so the
-hidden mini-frame kept GTK's focus and every key press was lost."
-  (unwind-protect (apply read args)
-    (when (and (frame-live-p mini-frame-selected-frame)
-               (display-graphic-p mini-frame-selected-frame)
-               (not (and (frame-live-p mini-frame-frame)
-                         (frame-visible-p mini-frame-frame))))
-      (x-focus-frame mini-frame-selected-frame t))))
-(advice-add 'mini-frame-read-from-minibuffer :around #'nixmacs-mini-frame-refocus)
+  (vertico-posframe-mode 1))
