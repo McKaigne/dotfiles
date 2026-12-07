@@ -36,7 +36,7 @@ in {
         notification-error-fg = m.on-accent;
         notification-warning-bg = m.yellow-warmer;
         notification-warning-fg = m.on-accent;
-        highlight-color = m.accent;
+        highlight-color = m.bg-region;
         highlight-active-color = m.accent2;
         completion-bg = glass m.bg-dim;
         completion-fg = m.fg-main;

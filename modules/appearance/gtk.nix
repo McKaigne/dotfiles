@@ -105,6 +105,43 @@
         --overview-fg-color: ${m.fg-main};
       }
     '';
+    # Selected text in Modus's grey region (selected items keep the accent),
+    # and menus in the dim shade with grey hover and 6px corners.
+    gtk3Rules = ''
+      selection, entry selection, label selection, textview text selection,
+      .view text selection, iconview text selection {
+        background-color: ${m.bg-region};
+        color: ${m.fg-main};
+      }
+      menu, .menu, .context-menu, .csd menu, .csd .menu, .csd .context-menu,
+      menubar .csd.popup decoration, .menubar .csd.popup decoration {
+        border-radius: 6px;
+      }
+      menu menuitem, .menu menuitem, .context-menu menuitem,
+      .menubar > menuitem menu menuitem {
+        border-radius: 4px;
+      }
+      menu menuitem:hover, .menu menuitem:hover, .context-menu menuitem:hover {
+        background-color: ${m.bg-active};
+        color: ${m.fg-main};
+      }
+    '';
+    gtk4Rules = ''
+      text selection, label > selection, textview > text > selection {
+        background-color: ${m.bg-region};
+        color: ${m.fg-main};
+      }
+      popover.menu > contents {
+        border-radius: 6px;
+      }
+      popover.menu modelbutton {
+        border-radius: 4px;
+      }
+      popover.menu modelbutton:hover, popover.menu modelbutton:selected {
+        background-color: ${m.bg-active};
+        color: ${m.fg-main};
+      }
+    '';
   in {
     gtk = {
       enable = true;
@@ -129,11 +166,11 @@
     # Modus Vivendi for GTK3 and GTK4 apps.
     xdg.configFile = {
       "gtk-3.0/gtk.css" = {
-        text = colors;
+        text = colors + gtk3Rules;
         force = true;
       };
       "gtk-4.0/gtk.css" = {
-        text = colors + variables;
+        text = colors + variables + gtk4Rules;
         force = true;
       };
     };

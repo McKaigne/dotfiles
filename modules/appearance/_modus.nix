@@ -105,6 +105,7 @@ in rec {
     bg-main = "#ffffff";
     bg-dim = "#f2f2f2";
     bg-inactive = "#e0e0e0";
+    bg-active = "#c4c4c4";
     border = "#9f9f9f";
     fg-main = "#000000";
     fg-dim = "#595959";

@@ -31,6 +31,7 @@
       inactive_colors=${qtPalette m.fg-main}
       disabled_colors=${qtPalette m.fg-dim}
     '';
+    qss = pkgs.writeText "modus-vivendi.qss" (import ./_qss.nix);
     mkQtConf = ''
       [Appearance]
       color_scheme_path=${qtColors}
@@ -38,6 +39,9 @@
       icon_theme=${config.gtk.iconTheme.name}
       standard_dialogs=xdgdesktopportal
       style=Adwaita-Dark
+
+      [Interface]
+      stylesheets=${qss}
 
       [Fonts]
       fixed="Roboto Mono,10,-1,5,50,0,0,0,0,0"
@@ -51,7 +55,7 @@
       BackgroundNormal = rgb background;
       BackgroundAlternate = rgb alternate;
       DecorationFocus = rgb m.accent;
-      DecorationHover = rgb m.accent;
+      DecorationHover = rgb m.bg-active;
       ForegroundNormal = rgb m.fg-main;
       ForegroundInactive = rgb m.fg-dim;
       ForegroundActive = rgb m.accent;

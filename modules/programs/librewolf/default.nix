@@ -271,7 +271,7 @@ in {
     # percentage from the shared style.
     m = import ../../appearance/_modus.nix;
     fillCss = file:
-      builtins.replaceStrings ["@GLASS_PERCENT@" "@RADIUS@" "@BG@" "@FG@" "@CARD@" "@BORDER@" "@ACCENT@" "@ACTIVE@" "@INACTIVE@"] [
+      builtins.replaceStrings ["@GLASS_PERCENT@" "@RADIUS@" "@BG@" "@FG@" "@CARD@" "@BORDER@" "@ACCENT@" "@ACTIVE@" "@INACTIVE@" "@ON_ACCENT@"] [
         (toString (builtins.floor ((import ../../appearance/_style.nix).opacity * 100)))
         (toString (import ../../appearance/_style.nix).radius)
         m.bg-main
@@ -281,6 +281,7 @@ in {
         m.accent
         m.bg-active
         m.bg-inactive
+        m.on-accent
       ] (builtins.readFile file);
 
     # Dark Reader's whole theme with Modus's black and white for sites. An

@@ -51,7 +51,10 @@ in {
       pager_color_completion = m.bare m.fg-main;
       pager_color_description = "${m.bare m.fg-dim} --italics";
       pager_color_progress = "${m.bare m.fg-main} --background=${m.bare m.bg-active}";
-      pager_color_selected_background = "--background=${m.bare m.bg-active}";
+      pager_color_selected_background = "--background=${m.bare m.accent}";
+      pager_color_selected_completion = m.bare m.on-accent;
+      pager_color_selected_description = m.bare m.on-accent;
+      pager_color_selected_prefix = "${m.bare m.on-accent} --bold";
     });
 
   in {

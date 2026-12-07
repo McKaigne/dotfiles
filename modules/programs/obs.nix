@@ -70,6 +70,7 @@ in {
         border-radius: 4px;
         color: ${m.fg-main};
       }
+      ${import ../appearance/_qss.nix}
       QScrollBar:vertical {
         background: ${m.bg-dim};
         width: 8px;

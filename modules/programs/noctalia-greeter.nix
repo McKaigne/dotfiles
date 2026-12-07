@@ -48,8 +48,8 @@
           on_surface_variant = m.fg-dim;
           outline = m.bg-inactive;
           shadow = m.bg-main;
-          hover = m.accent;
-          on_hover = m.on-accent;
+          hover = m.bg-active;
+          on_hover = m.fg-main;
         };
       };
       cursor = {
