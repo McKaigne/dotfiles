@@ -13,7 +13,7 @@ in {
     imports = with m.homeManager; [
       emacs
       foot
-      microfetch
+      nitch
       icons
       bitwarden
       btop

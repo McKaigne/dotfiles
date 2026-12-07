@@ -109,7 +109,7 @@ ls
 lsp
 magit
 md
-microfetch
+nitch
 minibuffer
 monospace
 mozilla
