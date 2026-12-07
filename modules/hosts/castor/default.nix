@@ -25,9 +25,13 @@ in {
     imports = with m.nixos; [
       castor-hardware
       development
+      containers
       onlyoffice
       krita
       kdenlive
+      blender
+      obs
+      godot
     ];
 
     boot.kernelParams = [
