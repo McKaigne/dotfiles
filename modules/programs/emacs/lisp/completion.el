@@ -157,11 +157,12 @@
   (yas-global-mode 1))
 
 (defun nixmacs-posframe-top-center (info)
-  "Place the prompt 64 pixels from the top, centered, as INFO describes."
+  "Place the prompt near the top, centered, as INFO describes.
+That is 64 pixels down in a graphical frame and 2 rows down in a terminal."
   (cons (/ (- (plist-get info :parent-frame-width)
               (plist-get info :posframe-width))
            2)
-        64))
+        (if (display-graphic-p) 64 2)))
 
 (defun nixmacs-posframe-size (_buffer)
   "Size the prompt 60% of the frame wide, up to `vertico-count' rows tall."

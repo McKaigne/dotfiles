@@ -90,30 +90,35 @@
     '';
     launcher = pkgs.writeShellScriptBin "emacs" ''
       args=()
+      tty=
       for arg in "$@"; do
         case "$arg" in
           --batch|-Q|-q|--no-init-file|--daemon*|--fg-daemon*|--version|--help)
             exec ${emacs}/bin/emacs "$@"
             ;;
-          -nw|--no-window-system) ;;
+          -nw|--no-window-system) tty=1 ;;
           *) args+=("$arg") ;;
         esac
       done
       ${guard}
+      [ -n "''${tty-}" ] && exec ${emacs}/bin/emacsclient --tty "''${args[@]}"
       exec ${emacs}/bin/emacsclient --create-frame "''${args[@]}"
     '';
     client = pkgs.writeShellScriptBin "emacsclient" ''
       args=()
+      tty=
       for arg in "$@"; do
         case "$arg" in
           -e|--eval|--eval=*|-V|--version|-H|--help)
             exec ${emacs}/bin/emacsclient "$@"
             ;;
-          -t|-nw|--tty|-c|--create-frame) ;;
+          -t|-nw|--tty) tty=1 ;;
+          -c|--create-frame) ;;
           *) args+=("$arg") ;;
         esac
       done
       ${guard}
+      [ -n "''${tty-}" ] && exec ${emacs}/bin/emacsclient --tty "''${args[@]}"
       exec ${emacs}/bin/emacsclient --create-frame "''${args[@]}"
     '';
     spellDictionaries = pkgs.runCommand "nixmacs-hunspell" {} ''
@@ -172,6 +177,7 @@
           dape
           diff-hl
           ghostel
+          kkp
           dirvish
           nano-modeline
           svg-lib

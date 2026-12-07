@@ -345,8 +345,15 @@ a cropped edge."
 
 (add-hook 'enable-theme-functions #'nixmacs-quiet-faces 90)
 (defun nixmacs-theme-faces ()
-  "Derive faces again once a graphical frame can resolve the theme's colors."
-  (run-hook-with-args 'enable-theme-functions (car custom-enabled-themes)))
+  "Derive faces again in a frame that can resolve the theme's colors.
+That is a graphical frame when there is one.  A terminal frame shows the
+terminal's own background, so it gets the theme's for the derivation."
+  (if-let* ((frame (seq-find #'display-graphic-p (frame-list))))
+      (with-selected-frame frame
+        (run-hook-with-args 'enable-theme-functions (car custom-enabled-themes)))
+    (set-face-background 'default (modus-themes-get-color-value 'bg-main) (selected-frame))
+    (run-hook-with-args 'enable-theme-functions (car custom-enabled-themes))
+    (nixmacs-transparent-background)))
 
 (add-hook 'server-after-make-frame-hook #'nixmacs-theme-faces)
 (add-hook 'after-init-hook #'nixmacs-quiet-faces 90)
@@ -363,6 +370,30 @@ a cropped edge."
 
 (add-hook 'enable-theme-functions #'nixmacs-transparent-background 90)
 (add-hook 'after-make-frame-functions #'nixmacs-transparent-background 90)
+
+(xterm-mouse-mode 1)
+
+(require 'disp-table)
+(unless standard-display-table
+  (setq standard-display-table (make-display-table)))
+(standard-display-unicode-special-glyphs)
+
+(defface nixmacs-tty-border
+  `((t :foreground ,(modus-themes-get-color-value 'border)))
+  "Face of window dividers and child frame borders in a terminal.")
+
+(dolist (slot '(vertical-border box-vertical box-horizontal box-down-right
+                box-down-left box-up-right box-up-left))
+  (set-display-table-slot standard-display-table slot
+                          (make-glyph-code (glyph-char (display-table-slot standard-display-table slot))
+                                           'nixmacs-tty-border)))
+(set-display-table-slot standard-display-table 'truncation (make-glyph-code ?…))
+(set-display-table-slot standard-display-table 'wrap (make-glyph-code ?↩))
+
+(use-package kkp
+  :demand t
+  :config
+  (global-kkp-mode 1))
 
 (defun nixmacs-delete-focused-child-frame (hide &optional frame &rest args)
   "Call HIDE on FRAME with ARGS, or delete FRAME when it is a focused child."
