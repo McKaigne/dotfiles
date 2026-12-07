@@ -18,7 +18,7 @@ in {
       bitwarden
       btop
       mpv
-      pear-desktop
+      spicetify
       imv
     ];
     home = {

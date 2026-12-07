@@ -1,11 +1,11 @@
 ;;; _nixmacs-splash.el --- Build the Nixmacs splash animation -*- lexical-binding: t -*-
 
 ;; Run at build time:
-;;   emacs --batch -l _nixmacs-splash.el ART.lua ACCENT-HEX OUT.eld
+;;   emacs --batch -l _nixmacs-splash.el ART.lua DARK-HEX LIGHT-HEX OUT.eld
 ;; ART.lua is a splash from the milli-splashes gallery, published as plain
-;; Lua frame data. Its frames are grey: each grey level becomes the accent
-;; colour dimmed by that much toward black. OUT.eld holds one list per
-;; frame, (DELAY-MS ROW...), each ROW a list of (TEXT . COLOUR) runs.
+;; Lua frame data. Its frames are grey: each grey level is mapped onto the
+;; range from DARK to LIGHT. OUT.eld holds one list per frame,
+;; (DELAY-MS ROW...), each ROW a list of (TEXT . COLOUR) runs.
 
 (require 'subr-x)
 
@@ -15,7 +15,8 @@
           '(1 3 5)))
 
 (let* ((source (pop command-line-args-left))
-       (accent (nixmacs-art-rgb (pop command-line-args-left)))
+       (dark (nixmacs-art-rgb (pop command-line-args-left)))
+       (light (nixmacs-art-rgb (pop command-line-args-left)))
        (target (pop command-line-args-left))
        (lua (with-temp-buffer
               (set-buffer-multibyte t)
@@ -35,11 +36,12 @@
                       (push (match-string 0 text) found)
                       (setq start (match-end 0)))
                     (nreverse found))))
-       (tint (lambda (hex)
-               (let* ((grey (/ (apply #'+ (nixmacs-art-rgb hex)) 3.0))
-                      (level (/ (round (* grey 16)) 16.0)))
-                 (apply #'format "#%02x%02x%02x"
-                        (mapcar (lambda (c) (round (* c level 255))) accent)))))
+       (shade (lambda (hex)
+                (let* ((grey (/ (apply #'+ (nixmacs-art-rgb hex)) 3.0))
+                       (level (/ (round (* grey 8)) 8.0)))
+                  (apply #'format "#%02x%02x%02x"
+                         (seq-mapn (lambda (from to) (round (* 255 (+ from (* level (- to from))))))
+                                   dark light)))))
        (delays (progn
                  (string-match "delays = {\\([^}]*\\)}" lua)
                  (mapcar #'string-to-number
@@ -65,12 +67,11 @@
              (cons delay
                    (seq-mapn
                     (lambda (row row-spans)
-                      ;; Span offsets count bytes of the UTF-8 row.
                       (let ((bytes (encode-coding-string row 'utf-8)) runs)
                         (dolist (span row-spans)
                           (let ((text (decode-coding-string
                                        (substring bytes (nth 0 span) (nth 1 span)) 'utf-8))
-                                (colour (funcall tint (nth 2 span))))
+                                (colour (funcall shade (nth 2 span))))
                             (if (equal (cdar runs) colour)
                                 (setcar (car runs) (concat (caar runs) text))
                               (push (cons text colour) runs))))

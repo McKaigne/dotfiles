@@ -6,7 +6,7 @@
 (set-face-attribute 'default nil :family nixmacs-font :weight 'regular)
 (dolist (face '(fixed-pitch fixed-pitch-serif variable-pitch))
   (set-face-attribute face nil :family nixmacs-font))
-(setq face-font-rescale-alist `((,nixmacs-unicode-font . 1.14) (,nixmacs-icon-font . 0.86)))
+(setq face-font-rescale-alist `((,nixmacs-unicode-font . 1.14) (,(concat nixmacs-icon-font "-") . 0.86)))
 
 (defun nixmacs-fontsets (&optional frame)
   "Fill glyphs Roboto Mono lacks from the unicode, icon and emoji fonts on FRAME."
@@ -272,7 +272,7 @@ a cropped edge."
         (strong (nixmacs-shade 0.16))
         (salient (face-foreground 'link nil t))
         (background (face-background 'default nil t))
-        (selection (modus-themes-get-color-value 'bg-completion))
+        (selection (modus-themes-get-color-value 'bg-active))
         (border (modus-themes-get-color-value 'border)))
     (when (and (stringp text) (stringp faded) (stringp subtle) (stringp salient))
       (clrhash nixmacs-label-cache)
@@ -359,6 +359,7 @@ terminal's own background, so it gets the theme's for the derivation."
 (add-hook 'after-init-hook #'nixmacs-quiet-faces 90)
 
 (setq modus-themes-headings '((0 . (semibold 1.4)) (1 . (semibold 1.3)) (2 . (semibold 1.15)) (t . (semibold 1.0))))
+(setq modus-themes-common-palette-overrides '((bg-completion bg-active)))
 (load-theme 'modus-vivendi t)
 
 

@@ -127,17 +127,22 @@
       printf 'SET UTF-8\nWORDCHARS \x27\n\nSFX M Y 1\nSFX M 0 \x27s .\n' > $out/nixmacs.aff
       { wc -l < ${./words.txt}; sed 's|$|/M|' ${./words.txt}; } > $out/nixmacs.dic
     '';
-    # The nixmacs-splash, the dashboard's animated spinner: from the
-    # milli-splashes gallery (MIT), tinted Modus blue.
-    nixmacsSplash = pkgs.runCommand "nixmacs-splash.eld" {
-      src = pkgs.fetchurl {
-        url = "https://raw.githubusercontent.com/amansingh-afk/milli-splashes/fdc14c7908378262fc8ef1eef08e4d9d4b1367f9/splashes/spinner.lua";
-        hash = "sha256-i88+zik6bQNs70oCMap0A+vNiMz0AFt39/pUXMfI/NI=";
-      };
-    } ''
-      ${pkgs.emacs-pgtk}/bin/emacs -Q --batch -l ${./_nixmacs-splash.el} \
-        $src '${(import ../../appearance/_modus.nix).accent}' $out
-    '';
+    # The nixmacs-splashes, the dashboard's animations: from the
+    # milli-splashes gallery (MIT), shaded in Modus greys.
+    modus = import ../../appearance/_modus.nix;
+    nixmacsSplashes = pkgs.runCommand "nixmacs-splashes" {} (''
+      mkdir $out
+    '' + lib.concatMapAttrsStringSep "\n" (name: hash: ''
+      ${pkgs.emacs-pgtk}/bin/emacs -Q --batch -l ${./_nixmacs-splash.el} ${pkgs.fetchurl {
+        url = "https://raw.githubusercontent.com/amansingh-afk/milli-splashes/fdc14c7908378262fc8ef1eef08e4d9d4b1367f9/splashes/${name}.lua";
+        inherit hash;
+      }} '${modus.bg-active}' '${modus.fg-dim}' $out/${name}.eld
+    '') {
+      shader = "sha256-dmCjb6AuFV4Y76qpB6i1NaeFhmiYBZ1NFvpvCUz6JtU=";
+      shadertwo = "sha256-3Zm5P7Lt1sxXUpmKDjD2JksLBnsAJvRqp25AWiK/3sA=";
+      lights = "sha256-F7VB4CwLVGBwTu/g23V1qpMkNsHQZthn1hPGckrYLrM=";
+      spinner = "sha256-i88+zik6bQNs70oCMap0A+vNiMz0AFt39/pUXMfI/NI=";
+    });
   in {
     programs.emacs = {
       enable = true;
@@ -176,6 +181,7 @@
           magit-todos
           dape
           diff-hl
+          dashboard
           ghostel
           kkp
           dirvish
@@ -311,7 +317,7 @@
         (defvar nixmacs-unicode-font "${style.unicodeFont}")
         (defvar nixmacs-icon-font "${style.iconFont}")
         (defvar nixmacs-glass ${toString (builtins.floor (style.opacity * 100))})
-        (defvar nixmacs-splash-file "${nixmacsSplash}")
+        (defvar nixmacs-splash-directory "${nixmacsSplashes}")
       '';
     };
 

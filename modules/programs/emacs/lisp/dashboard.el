@@ -65,6 +65,8 @@
 
 (defvar nixmacs-splash-width 44)
 (defvar nixmacs-splash-art nil)
+(defvar nixmacs-splash-quote nil)
+(defvar nixmacs-splash-arts (make-hash-table :test #'equal))
 (defvar nixmacs-splash-frame 0)
 (defvar nixmacs-splash-timer nil)
 (defvar-local nixmacs-splash-art-start nil)
@@ -72,22 +74,31 @@
 (defvar-local nixmacs-splash-row-line nil)
 
 (defun nixmacs-splash-art ()
-  "Return the nixmacs-splash as a vector of (DELAY . ROWS) frames."
+  "Return the nixmacs-splash as a vector of (DELAY . ROWS) frames.
+Pick one of the splashes at random when none is chosen."
   (or nixmacs-splash-art
-      (setq nixmacs-splash-art
-            (with-temp-buffer
-              (let ((coding-system-for-read 'utf-8))
-                (insert-file-contents nixmacs-splash-file))
-              (vconcat
-               (mapcar (lambda (frame)
-                         (cons (car frame)
-                               (mapcar (lambda (runs)
-                                         (mapconcat (lambda (run)
-                                                      (propertize (car run) 'face
-                                                                  `(:foreground ,(cdr run))))
-                                                    runs))
-                                       (cdr frame))))
-                       (read (current-buffer))))))))
+      (let ((file (seq-random-elt (directory-files nixmacs-splash-directory t "\\.eld\\'"))))
+        (setq nixmacs-splash-frame 0
+              nixmacs-splash-art
+              (with-memoization (gethash file nixmacs-splash-arts)
+                (with-temp-buffer
+                  (let ((coding-system-for-read 'utf-8))
+                    (insert-file-contents file))
+                  (vconcat
+                   (mapcar (lambda (frame)
+                             (cons (car frame)
+                                   (mapcar (lambda (runs)
+                                             (mapconcat (lambda (run)
+                                                          (propertize (car run) 'face
+                                                                      `(:foreground ,(cdr run))))
+                                                        runs))
+                                           (cdr frame))))
+                           (read (current-buffer))))))))))
+
+(defun nixmacs-splash-shuffle ()
+  "Choose a new splash and quote for the next draw."
+  (setq nixmacs-splash-art nil
+        nixmacs-splash-quote nil))
 
 (defun nixmacs-splash-show-frame ()
   "Paint the current art frame into the splash."
@@ -127,7 +138,7 @@
     (nreverse rows)))
 
 (defun nixmacs-splash-follow ()
-  "Keep point on a menu row and highlight that row."
+  "Keep point on a menu row and brighten its icon and label."
   (when-let* ((rows (mapcar (lambda (start) (cons (line-number-at-pos start) start))
                              (nixmacs-splash-rows))))
     (let* ((line (line-number-at-pos))
@@ -141,7 +152,8 @@
       (setq cursor-type nil
             nixmacs-splash-row-line (line-number-at-pos row))
       (move-overlay nixmacs-splash-row-overlay row
-                    (or (next-single-property-change row 'nixmacs-action) (line-end-position))))))
+                    (or (text-property-any row (line-end-position) 'nixmacs-key t)
+                        (line-end-position))))))
 
 (defun nixmacs-splash-run ()
   "Run the menu row at point."
@@ -163,10 +175,11 @@
               (half (/ nixmacs-splash-width 2)))
     (insert (propertize " " 'display `(space :align-to (- center ,half)))
             (propertize
-             (concat " " (nerd-icons-mdicon icon :face 'nixmacs-salient) "  " label
-                     (propertize " " 'display
-                                 `(space :align-to (+ center ,(- half (length key) 1))))
-                     (propertize key 'face 'nixmacs-faded) " ")
+             (concat " " (nerd-icons-mdicon icon :face 'nixmacs-faded) "  " label
+                     (propertize (concat (propertize " " 'display
+                                                     `(space :align-to (+ center ,(- half (length key) 1))))
+                                         (propertize key 'face 'nixmacs-faded) " ")
+                                 'nixmacs-key t))
              'nixmacs-action command)
             "\n")))
 
@@ -176,6 +189,12 @@
           (length package-alist)
           (round (* 1000 (float-time (time-subtract (or after-init-time (current-time))
                                                     before-init-time))))))
+
+(defun nixmacs-splash-quote ()
+  "Return a random line from dashboard's footer messages, as Centaur shows."
+  (or nixmacs-splash-quote
+      (progn (require 'dashboard-widgets)
+             (setq nixmacs-splash-quote (seq-random-elt dashboard-footer-messages)))))
 
 (defun nixmacs-splash-draw ()
   "Draw the dashboard centered in the window showing it."
@@ -189,12 +208,10 @@
            (art (nixmacs-splash-art))
            (art-rows (length (cdr (aref art 0))))
            (rows (length nixmacs-splash-menu))
-           (spaced-lines (+ 3 (* 2 rows) 3))
+           (spaced-lines (+ 2 (* 2 rows) 1))
            (show-art (>= height (+ art-rows 1 (- spaced-lines (1- rows)))))
            (spaced (or (not show-art) (>= height (+ art-rows 1 spaced-lines))))
-           (lines (+ spaced-lines (if spaced 0 (- 1 rows)) (if show-art (1+ art-rows) 0)))
-           (rule (propertize (make-string nixmacs-splash-width ?─)
-                             'face `(:foreground ,(modus-themes-get-color-value 'red)))))
+           (lines (+ spaced-lines (if spaced 0 (- 1 rows)) (if show-art (1+ art-rows) 0))))
       (buffer-disable-undo)
       (erase-buffer)
       (setq nixmacs-splash-art-start nil
@@ -207,22 +224,17 @@
             (insert (propertize " " 'display `(space :align-to (- center ,half)))
                     " \n")))
         (insert "\n"))
-      (nixmacs-splash-insert-centered (propertize "Nixmacs" 'face 'nixmacs-strong))
-      (nixmacs-splash-insert-centered
-       (propertize "Enjoy Programming & Writing" 'face 'nixmacs-faded))
+      (nixmacs-splash-insert-centered (propertize (nixmacs-splash-quote) 'face 'nixmacs-faded))
       (insert "\n")
       (dolist (entry nixmacs-splash-menu)
         (unless (or spaced (eq entry (car nixmacs-splash-menu)))
           (delete-char -1))
         (nixmacs-splash-insert-row entry)
         (insert "\n"))
-      (nixmacs-splash-insert-centered rule)
       (nixmacs-splash-insert-centered (propertize (nixmacs-splash-footer) 'face 'nixmacs-faded))
-      (nixmacs-splash-insert-centered rule)
       (unless (overlayp nixmacs-splash-row-overlay)
         (setq nixmacs-splash-row-overlay (make-overlay 1 1))
-        (overlay-put nixmacs-splash-row-overlay 'face
-                     `(:background ,(modus-themes-get-color-value 'bg-completion))))
+        (overlay-put nixmacs-splash-row-overlay 'face 'nixmacs-strong))
       (goto-char (point-min))
       (nixmacs-splash-follow)
       (when window (set-window-point window (point)))
@@ -238,6 +250,7 @@
     (setq nixmacs-dashboard-recover-layout t)
     (delete-other-windows))
   (switch-to-buffer (get-buffer-create nixmacs-splash-buffer-name))
+  (nixmacs-splash-shuffle)
   (nixmacs-splash-draw))
 
 (defun nixmacs-real-buffer-p (buffer)
