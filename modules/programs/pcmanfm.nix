@@ -157,9 +157,10 @@ in {
         types);
     pcmanfm = "pcmanfm.desktop";
     m = import ../appearance/_modus.nix;
-    style = import ../appearance/_style.nix;
-    glass = m.rgba m.bg-main style.opacity;
-    # PCManFM in one layer of glass, like foot: adw-gtk3-dark with every pane,
+    # A little clearer than foot's style.opacity (0.6): its big empty panes
+    # read as more solid than a terminal's text at the same tint.
+    glass = m.rgba m.bg-main 0.45;
+    # PCManFM in one layer of glass: adw-gtk3-dark with every pane,
     # view and bar inside the window transparent, a 1px divider (in a wider
     # grab area) beside the tree, and the path field as a dim pill. Only PCManFM loads it, through
     # GTK_THEME, so other GTK apps keep the shared theme.
