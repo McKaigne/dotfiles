@@ -96,6 +96,7 @@
   (corfu-max-width 80)
   :config
   (keymap-set corfu-map "<escape>" #'nixmacs-escape-insert)
+  (add-to-list 'corfu--frame-parameters '(alpha-background . 100))
   (global-corfu-mode 1))
 
 (use-package corfu-popupinfo

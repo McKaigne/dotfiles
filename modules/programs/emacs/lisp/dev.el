@@ -89,7 +89,9 @@
     (add-to-list 'eglot-server-programs entry)))
 
 (use-package eldoc-box
-  :commands eldoc-box-help-at-point)
+  :commands eldoc-box-help-at-point
+  :config
+  (add-to-list 'eldoc-box-frame-parameters '(alpha-background . 100)))
 
 (use-package flymake
   :hook (emacs-lisp-mode . flymake-mode)
