@@ -185,7 +185,7 @@ Pick one of the splashes at random when none is chosen."
             "\n")))
 
 (defun nixmacs-splash-footer ()
-  "Return the startup summary: package count and init time, numbers in accent2."
+  "Return the startup summary: package count and init time, numbers in violet."
   (let ((number (lambda (n)
                   (propertize (number-to-string n) 'face
                               `(:foreground ,(modus-themes-get-color-value 'magenta-cooler))))))
@@ -232,10 +232,10 @@ Pick one of the splashes at random when none is chosen."
             (insert (propertize " " 'display `(space :align-to (- center ,half)))
                     " \n")))
         (insert "\n"))
-      (let ((face `(:foreground ,(modus-themes-get-color-value 'docstring))))
-        (nixmacs-splash-insert-centered
-         (concat (nerd-icons-mdicon "nf-md-format_quote_open" :face face)
-                 (propertize (concat " " (nixmacs-splash-quote)) 'face face))))
+      (nixmacs-splash-insert-centered
+       (concat (nerd-icons-mdicon "nf-md-format_quote_open" :face 'nixmacs-faded)
+               (propertize (concat " " (nixmacs-splash-quote) " ") 'face 'nixmacs-faded)
+               (nerd-icons-mdicon "nf-md-format_quote_close" :face 'nixmacs-faded)))
       (insert "\n")
       (dolist (entry nixmacs-splash-menu)
         (unless (or spaced (eq entry (car nixmacs-splash-menu)))

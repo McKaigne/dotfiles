@@ -96,7 +96,7 @@
   (corfu-max-width 80)
   :config
   (keymap-set corfu-map "<escape>" #'nixmacs-escape-insert)
-  (add-to-list 'corfu--frame-parameters '(alpha-background . 100))
+  (add-to-list 'corfu--frame-parameters '(alpha-background . 92))
   (global-corfu-mode 1))
 
 (use-package corfu-popupinfo
@@ -186,7 +186,7 @@ That is 64 pixels down in a graphical frame and 2 rows down in a terminal."
   (vertico-posframe-size-function #'nixmacs-posframe-size)
   (vertico-posframe-border-width 1)
   (vertico-posframe-parameters '((left-fringe . 12) (right-fringe . 12)
-                                 (alpha-background . 100)))
+                                 (alpha-background . 92)))
   :config
   (face-spec-set 'vertico-posframe
                  `((t :background ,(modus-themes-get-color-value 'bg-main)))

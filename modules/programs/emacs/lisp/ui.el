@@ -1,6 +1,7 @@
 ;;; ui.el -*- lexical-binding: t -*-
 
 (add-to-list 'default-frame-alist `(alpha-background . ,nixmacs-glass))
+(add-to-list 'default-frame-alist '(borders-respect-alpha-background . t))
 (set-fringe-mode '(6 . 0))
 
 (set-face-attribute 'default nil :family nixmacs-font :weight 'regular)
@@ -81,7 +82,7 @@
   :custom
   (spacious-padding-widths '(:internal-border-width 24 :header-line-width 0
                              :mode-line-width 0 :tab-width 0
-                             :right-divider-width 0 :scroll-bar-width 0
+                             :right-divider-width 1 :scroll-bar-width 0
                              :fringe-width 6))
   :config
   (spacious-padding-mode 1))
@@ -150,6 +151,8 @@
            '((nixmacs-modeline-words)
              (nano-modeline-cursor-position)
              (nano-modeline-window-dedicated))))
+
+(setq-default mode-line-format "")
 
 (use-package nano-modeline
   :demand t
@@ -395,7 +398,7 @@ terminal's own background, so it gets the theme's for the derivation."
 (setq modus-themes-headings '((0 . (semibold 1.4)) (1 . (semibold 1.3)) (2 . (semibold 1.15)) (t . (semibold 1.0))))
 (setq modus-themes-common-palette-overrides
       '((bg-completion bg-active)
-        (keybind red-cooler) (fg-link red-cooler) (underline-link red-cooler)))
+        (keybind magenta-cooler) (fg-link magenta-cooler) (underline-link magenta-cooler)))
 (load-theme 'modus-vivendi t)
 
 
