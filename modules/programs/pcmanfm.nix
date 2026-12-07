@@ -21,6 +21,12 @@ in {
       gnutar
       xz
       zstd
+      gzip
+      bzip2
+      lz4
+      lzip
+      lzop
+      cpio
       cliphist
       satty
       wl-mirror
@@ -28,9 +34,17 @@ in {
       lxmenu-data
       shared-mime-info
     ];
+
+    # WebP images as thumbnails and in GTK image views.
+    programs.gdk-pixbuf.modulePackages = [pkgs.webp-pixbuf-loader];
   };
 
-  flake.modules.homeManager.pcmanfm = {pkgs, ...}: let
+  flake.modules.homeManager.pcmanfm = {
+    config,
+    lib,
+    pkgs,
+    ...
+  }: let
     archives = [
       "application/zip"
       "application/x-7z-compressed"
@@ -45,10 +59,151 @@ in {
       "application/x-bzip"
       "application/x-xz"
       "application/zstd"
+      "application/x-lz4"
+      "application/x-lzip"
+      "application/x-lzop"
+      "application/x-cpio"
+      "application/x-lz4-compressed-tar"
+      "application/x-lzip-compressed-tar"
     ];
+    images = map (t: "image/${t}") [
+      "png"
+      "jpeg"
+      "webp"
+      "gif"
+      "svg+xml"
+      "bmp"
+      "tiff"
+      "x-icon"
+      "vnd.microsoft.icon"
+      "avif"
+      "heif"
+      "heic"
+      "jxl"
+      "x-portable-pixmap"
+      "x-portable-graymap"
+      "x-portable-bitmap"
+      "x-tga"
+    ];
+    videos = map (t: "video/${t}") [
+      "mp4"
+      "x-matroska"
+      "matroska"
+      "webm"
+      "quicktime"
+      "x-msvideo"
+      "vnd.avi"
+      "x-flv"
+      "mpeg"
+      "ogg"
+      "3gpp"
+      "x-ms-wmv"
+      "mp2t"
+      "x-ogm+ogg"
+      "x-theora+ogg"
+    ];
+    audio = map (t: "audio/${t}") [
+      "mpeg"
+      "mp3"
+      "flac"
+      "x-flac"
+      "ogg"
+      "x-vorbis+ogg"
+      "opus"
+      "x-opus+ogg"
+      "wav"
+      "x-wav"
+      "aac"
+      "x-aac"
+      "mp4"
+      "x-m4a"
+      "m4a"
+      "webm"
+      "x-ape"
+      "x-wavpack"
+      "x-matroska"
+    ];
+    # zathura's plugins: PDF, EPUB and XPS (MuPDF), DjVu, PostScript, comics.
+    documents = [
+      "application/pdf"
+      "application/epub+zip"
+      "application/oxps"
+      "application/vnd.ms-xpsdocument"
+      "image/vnd.djvu"
+      "image/vnd.djvu+multipage"
+      "application/postscript"
+      "application/vnd.comicbook+zip"
+      "application/vnd.comicbook-rar"
+      "application/x-cbz"
+      "application/x-cbr"
+    ];
+    office = [
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      "application/msword"
+      "application/vnd.oasis.opendocument.text"
+      "application/rtf"
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      "application/vnd.ms-excel"
+      "application/vnd.oasis.opendocument.spreadsheet"
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+      "application/vnd.ms-powerpoint"
+      "application/vnd.oasis.opendocument.presentation"
+    ];
+    openWith = app: types:
+      builtins.listToAttrs (map (t: {
+          name = t;
+          value = app;
+        })
+        types);
     pcmanfm = "pcmanfm.desktop";
+    # libfm's thumbnailer for PDFs: the first page, through pdftoppm (which
+    # adds .png to the name it's given).
+    pdfThumbnail = pkgs.writeShellScript "pdf-thumbnail" ''
+      ${pkgs.poppler-utils}/bin/pdftoppm -png -singlefile -f 1 -l 1 -scale-to "$1" "$2" "$3.page"
+      mv "$3.page.png" "$3"
+    '';
   in {
     home.packages = [pkgs.pcmanfm];
+
+    # The terminal for Tools > Open Current Folder in Terminal (F4) and the
+    # archiver for Compress/Extract in the context menu. libfm.conf stays
+    # PCManFM's own, so only add these when it has none.
+    home.activation.libfmTools = lib.hm.dag.entryAfter ["writeBoundary"] ''
+      conf=${lib.escapeShellArg "${config.xdg.configHome}/libfm/libfm.conf"}
+      if [ -z "''${DRY_RUN_CMD:-}" ]; then
+        ${pkgs.coreutils}/bin/mkdir -p "$(${pkgs.coreutils}/bin/dirname "$conf")"
+        [ -e "$conf" ] || printf '[config]\n' > "$conf"
+        ${pkgs.gnugrep}/bin/grep -q '^\[config\]' "$conf" || printf '\n[config]\n' >> "$conf"
+        for setting in terminal=foot archiver=xarchiver; do
+          ${pkgs.gnugrep}/bin/grep -q "^''${setting%%=*}=" "$conf" \
+            || ${pkgs.gnused}/bin/sed -i "/^\[config\]/a $setting" "$conf"
+        done
+      fi
+    '';
+
+    # Thumbnails for videos (a frame), audio (its cover) and PDFs (page one).
+    xdg.dataFile = {
+      "thumbnailers/ffmpegthumbnailer.thumbnailer".source = "${pkgs.ffmpegthumbnailer}/share/thumbnailers/ffmpegthumbnailer.thumbnailer";
+      "thumbnailers/ffmpegthumbnailer-audio.thumbnailer".source = "${pkgs.ffmpegthumbnailer}/share/thumbnailers/ffmpegthumbnailer-audio.thumbnailer";
+      "thumbnailers/pdf.thumbnailer".text = ''
+        [Thumbnailer Entry]
+        TryExec=${pkgs.poppler-utils}/bin/pdftoppm
+        Exec=${pdfThumbnail} %s %i %o
+        MimeType=application/pdf;
+      '';
+      "file-manager/actions/open-terminal-here.desktop".text = ''
+        [Desktop Entry]
+        Type=Action
+        Name=Open Terminal Here
+        Icon=utilities-terminal
+        Profiles=folder;
+
+        [X-Action-Profile folder]
+        MimeTypes=inode/directory;
+        SelectionCount=1
+        Exec=foot --working-directory=%f
+      '';
+    };
 
     # As PCManFM was set up before Thunar: directory tree, icon view (1.4
     # has no "detailed" mode, so it falls back to icons), hidden files shown,
@@ -106,29 +261,12 @@ in {
           "text/html" = "librewolf.desktop";
           "x-scheme-handler/http" = "librewolf.desktop";
           "x-scheme-handler/https" = "librewolf.desktop";
-
-          "application/pdf" = "org.pwmt.zathura.desktop";
-
-          "image/png" = "imv.desktop";
-          "image/jpeg" = "imv.desktop";
-          "image/webp" = "imv.desktop";
-          "image/gif" = "imv.desktop";
-          "image/svg+xml" = "imv.desktop";
-
-          "video/mp4" = "mpv.desktop";
-          "video/x-matroska" = "mpv.desktop";
-          "video/webm" = "mpv.desktop";
-          "video/quicktime" = "mpv.desktop";
-
-          "audio/mpeg" = "mpv.desktop";
-          "audio/flac" = "mpv.desktop";
-          "audio/ogg" = "mpv.desktop";
         }
-        // builtins.listToAttrs (map (t: {
-            name = t;
-            value = "xarchiver.desktop";
-          })
-          archives);
+        // openWith "org.pwmt.zathura.desktop" documents
+        // openWith "imv.desktop" images
+        // openWith "mpv.desktop" (videos ++ audio)
+        // openWith "onlyoffice-desktopeditors.desktop" office
+        // openWith "xarchiver.desktop" archives;
     };
   };
 }
