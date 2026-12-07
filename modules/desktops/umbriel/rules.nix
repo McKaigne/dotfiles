@@ -23,27 +23,6 @@ in {
           return vec4(c.rgb / c.a * ${toString dim}, 1.0) * ${alpha};
         }
       '';
-    # Apps that draw an opaque window (Qt, Electron, CEF): their pure black
-    # background becomes the shared glass, easing back to solid within the darkest greys so text
-    # edges stay clean. Menus, covers and text are untouched.
-    glass = dim: alpha:
-      pkgs.writeText "glass.glsl" ''
-        vec4 window(vec2 uv) {
-          vec4 c = umbriel_sample(uv);
-          float v = max(max(c.r, c.g), c.b) / max(c.a, 0.001);
-          float a = mix(${toString style.opacity}, 1.0, smoothstep(0.0, 0.05, v));
-          return vec4(c.rgb * ${toString dim}, c.a) * a * ${alpha};
-        }
-      '';
-    glassApps = [
-      "^[Ss]potify$"
-      "^(com\\.github\\.wwmm\\.easyeffects|easyeffects)$"
-      "^qt[56]ct$"
-      "^(org\\.openrgb\\.OpenRGB|[Oo]pen[Rr][Gg][Bb])$"
-      "^[Bb]itwarden$"
-      "^(ONLYOFFICE|DesktopEditors|onlyoffice.*)$"
-      "^(com\\.obsproject\\.Studio|obs)$"
-    ];
   in {
     programs.umbriel.settings.effects.preset = {
       unfocused-darken = {
@@ -57,14 +36,6 @@ in {
       solid-darken = {
         kind = "window";
         shader = "${solid (toString (1.0 - style.unfocusedDim)) fade}";
-      };
-      glass = {
-        kind = "window";
-        shader = "${glass "1.0" "1.0"}";
-      };
-      glass-darken = {
-        kind = "window";
-        shader = "${glass (toString (1.0 - style.unfocusedDim)) fade}";
       };
     };
 
@@ -112,17 +83,6 @@ in {
             is_focused = false;
           };
           window_effect = "solid-darken";
-        }
-        {
-          match.app_id = glassApps;
-          window_effect = "glass";
-        }
-        {
-          match = {
-            app_id = glassApps;
-            is_focused = false;
-          };
-          window_effect = "glass-darken";
         }
         # {
         #   match.app_id = "^(steam_app_[0-9]+|gamescope)$";
