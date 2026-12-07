@@ -46,14 +46,28 @@
   "?" #'nixmacs-open-keybindings
   "g" #'nixmacs-splash-draw
   "q" #'nixmacs-quit-dashboard
-  "<escape>" #'nixmacs-quit-dashboard)
+  "<escape>" #'nixmacs-quit-dashboard
+  "<wheel-up>" #'ignore
+  "<wheel-down>" #'ignore
+  "<mouse-4>" #'ignore
+  "<mouse-5>" #'ignore
+  "<remap> <scroll-up-command>" #'ignore
+  "<remap> <scroll-down-command>" #'ignore)
+
+(defun nixmacs-splash-pin (window _start)
+  "Keep the splash in WINDOW at its top: it is sized to fit, so it never scrolls."
+  (unless (and (= (window-start window) (point-min)) (zerop (window-vscroll window t)))
+    (set-window-vscroll window 0 t)
+    (set-window-start window (point-min) t)))
 
 (define-derived-mode nixmacs-splash-mode special-mode "Splash"
   "The start page: animated art, the title, a menu and the startup time."
   (setq-local mode-line-format nil
               header-line-format nil
               cursor-type nil
-              global-hl-line-mode nil)
+              global-hl-line-mode nil
+              scroll-margin 0)
+  (add-hook 'window-scroll-functions #'nixmacs-splash-pin nil t)
   (add-hook 'post-command-hook #'nixmacs-splash-follow nil t))
 
 (defvar nixmacs-splash-menu
