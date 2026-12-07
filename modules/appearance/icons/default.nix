@@ -1,10 +1,10 @@
 {
-  # Papirus-Dark with blue folders, the closest of its folder colors to Modus
-  # Vivendi's blue accent. GTK and Qt (qt.nix) both use it.
+  # Papirus-Dark with grey folders, so they don't compete with the violet
+  # accent. GTK and Qt (qt.nix) both use it.
   flake.modules.homeManager."icons" = {pkgs, ...}: let
     iconTheme = {
       name = "Papirus-Dark";
-      package = pkgs.papirus-icon-theme.override {color = "blue";};
+      package = pkgs.papirus-icon-theme.override {color = "grey";};
     };
   in {
     gtk = {

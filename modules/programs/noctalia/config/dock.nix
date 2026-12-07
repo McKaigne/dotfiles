@@ -9,7 +9,7 @@
         "launcher_position" = "start";
         "pinned" = [
           "foot"
-          "dev.noctalia.luciole"
+          "pcmanfm"
         ];
         "radius" = 12;
         "reserve_space" = false;

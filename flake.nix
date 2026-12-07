@@ -40,10 +40,6 @@
       inputs.xdg-desktop-portal-umbriel.follows = "xdg-desktop-portal-umbriel";
     };
 
-    # The cachix branch with its own nixpkgs is what noctalia.cachix.org
-    # builds; Luciole wraps its own GIO modules, so the glibc can differ.
-    luciole.url = "github:noctalia-dev/luciole/cachix";
-
     noctalia-greeter = {
       url = "github:noctalia-dev/noctalia-greeter";
       inputs.nixpkgs.follows = "nixpkgs";

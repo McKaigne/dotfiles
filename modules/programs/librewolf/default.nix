@@ -116,8 +116,8 @@ in {
             Value = true;
             Status = "locked";
           };
-          # Open files through the desktop portal's picker (Luciole), which
-          # is in Modus Vivendi too, instead of LibreWolf's GTK dialog.
+          # Open files through the desktop portal's picker (GTK's, in the
+          # system's Modus Vivendi gtk.css) instead of LibreWolf's own dialog.
           "widget.use-xdg-desktop-portal.file-picker" = {
             Value = 1;
             Status = "locked";
