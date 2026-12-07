@@ -18,6 +18,7 @@ in {
       bitwarden
       btop
       mpv
+      pear-desktop
       imv
     ];
     home = {
