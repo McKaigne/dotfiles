@@ -2,15 +2,35 @@
   flake.modules.homeManager.spicetify = {pkgs, ...}: let
     m = import ../appearance/_modus.nix;
     spicePkgs = inputs.spicetify-nix.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+    # Hazy, served from the store rather than its CDN: the playing song's
+    # cover, blurred, behind translucent panels.
+    hazy = pkgs.runCommand "spicetify-hazy" {} ''
+      cp -r ${spicePkgs.themes.hazy.src} $out
+      chmod -R u+w $out
+      cp $out/app.css $out/user.css
+    '';
   in {
     imports = [inputs.spicetify-nix.homeManagerModules.spicetify];
 
-    # Spotify with the Comfy theme in Modus Vivendi: black panels, grey
-    # menus and highlights, white text, the desktop's main accent for
-    # playback and active links, red only for hearts and errors.
+    # Spotify in Hazy with Modus Vivendi colours: white text, grey menus and
+    # highlights, the desktop's main accent for playback and active links,
+    # red only for hearts and errors.
     programs.spicetify = {
       enable = true;
-      theme = spicePkgs.themes.comfy;
+      theme =
+        spicePkgs.themes.hazy
+        // {
+          src = hazy;
+          injectThemeJs = false;
+          # Hazy tints the accent from each cover; keep the desktop's.
+          additionalCss = ''
+            :root {
+              --spice-button: ${m.accent} !important;
+              --spice-button-active: ${m.accent} !important;
+              --spice-accent: ${m.accent} !important;
+            }
+          '';
+        };
       customColorScheme = builtins.mapAttrs (_: m.bare) {
         text = m.fg-main;
         subtext = m.fg-dim;
