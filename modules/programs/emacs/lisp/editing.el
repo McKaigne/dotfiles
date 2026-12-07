@@ -333,6 +333,41 @@ wrap in a tag, a function call or bold markup."
                '((nil . "\\`meow-digit-argument\\'") . t))
   (which-key-mode 1))
 
+(defun nixmacs-posframe-bottom-center (info)
+  "Place the popup near the bottom, centered, as INFO describes.
+That is 64 pixels up in a graphical frame and 2 rows up in a terminal."
+  (cons (/ (- (plist-get info :parent-frame-width)
+              (plist-get info :posframe-width))
+           2)
+        (- (plist-get info :parent-frame-height)
+           (plist-get info :posframe-height)
+           (if (display-graphic-p) 64 2))))
+
+(defun nixmacs-which-key-posframe-size (_)
+  "Let the key popup grow to 60% of the frame tall and 80% wide."
+  (cons (round (* (frame-height) 0.6))
+        (round (* (frame-width) 0.8))))
+
+(use-package which-key-posframe
+  :after which-key
+  :demand t
+  :custom
+  (which-key-posframe-poshandler #'nixmacs-posframe-bottom-center)
+  (which-key-posframe-border-width 1)
+  (which-key-posframe-parameters '((left-fringe . 12) (right-fringe . 12)
+                                   (alpha-background . 92)))
+  :config
+  (face-spec-set 'which-key-posframe
+                 `((t :background ,(modus-themes-get-color-value 'bg-main)))
+                 'face-override-spec)
+  (face-spec-set 'which-key-posframe-border
+                 `((t :background ,(modus-themes-get-color-value 'border)))
+                 'face-override-spec)
+  (which-key-posframe-mode 1)
+  (setq which-key-custom-popup-max-dimensions-function
+        #'nixmacs-which-key-posframe-size)
+  (advice-add 'which-key-posframe--show-buffer :filter-return #'nixmacs-posframe-fringe))
+
 (defun nixmacs-escape-quits-read (char)
   "Quit when CHAR, a key just read, is Esc; otherwise return CHAR."
   (if (memq char '(?\e escape)) (signal 'quit nil) char))
