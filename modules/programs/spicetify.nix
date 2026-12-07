@@ -5,8 +5,9 @@
   in {
     imports = [inputs.spicetify-nix.homeManagerModules.spicetify];
 
-    # Spotify with the Comfy theme in Modus Vivendi: greys and white for
-    # everything that stands out, red only for hearts and errors.
+    # Spotify with the Comfy theme in Modus Vivendi: greys and white, the
+    # desktop's main accent for playback and active links, red only for
+    # hearts and errors.
     programs.spicetify = {
       enable = true;
       theme = spicePkgs.themes.comfy;
@@ -30,13 +31,13 @@
         notification = m.bg-active;
         notification-error = m.red;
         misc = m.border;
-        play-button = m.fg-main;
-        play-button-active = m.fg-dim;
-        progress-fg = m.fg-main;
+        play-button = m.accent;
+        play-button-active = m.accent;
+        progress-fg = m.accent;
         progress-bg = m.bg-active;
         heart = m.red;
-        pagelink-active = m.fg-main;
-        radio-btn-active = m.fg-main;
+        pagelink-active = m.accent;
+        radio-btn-active = m.accent;
       };
       enabledExtensions = with spicePkgs.extensions; [
         adblockify
