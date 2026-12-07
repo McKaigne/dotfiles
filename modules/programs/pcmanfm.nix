@@ -156,6 +156,53 @@ in {
         })
         types);
     pcmanfm = "pcmanfm.desktop";
+    m = import ../appearance/_modus.nix;
+    style = import ../appearance/_style.nix;
+    glass = m.rgba m.bg-main style.opacity;
+    # PCManFM in one layer of glass, like foot: adw-gtk3-dark with every pane,
+    # view and bar inside the window transparent, a 1px divider (in a wider
+    # grab area) beside the tree, and the path field as a dim pill. Only PCManFM loads it, through
+    # GTK_THEME, so other GTK apps keep the shared theme.
+    themeName = "Modus-PCManFM";
+    theme = ''
+      @import url("file://${pkgs.adw-gtk3}/share/themes/adw-gtk3-dark/gtk-3.0/gtk.css");
+
+      window.background {
+        background-color: ${glass};
+      }
+      menubar, toolbar, .toolbar, .primary-toolbar, statusbar,
+      scrolledwindow, viewport, notebook, notebook > header, notebook > stack,
+      .sidebar, .view:not(:selected), iconview:not(:selected),
+      treeview.view:not(:selected), treeview.view header button {
+        background-color: transparent;
+        background-image: none;
+        box-shadow: none;
+        border-color: transparent;
+      }
+      scrolledwindow, notebook, notebook > header, frame > border {
+        border: none;
+      }
+      paned > separator, paned > separator.wide,
+      paned > separator:backdrop, paned > separator.wide:backdrop {
+        background-color: transparent;
+        background-image: image(${m.bg-inactive});
+        background-size: 1px 1px;
+        background-repeat: repeat-y;
+        background-position: center;
+      }
+      toolbar entry, .toolbar entry {
+        background-color: ${m.bg-dim};
+        border: none;
+        box-shadow: none;
+        border-radius: 6px;
+      }
+    '';
+    wrapped = pkgs.symlinkJoin {
+      name = "pcmanfm-modus";
+      paths = [pkgs.pcmanfm];
+      nativeBuildInputs = [pkgs.makeWrapper];
+      postBuild = "wrapProgram $out/bin/pcmanfm --set GTK_THEME ${themeName}";
+    };
     # libfm's thumbnailer for PDFs: the first page, through pdftoppm (which
     # adds .png to the name it's given).
     pdfThumbnail = pkgs.writeShellScript "pdf-thumbnail" ''
@@ -163,7 +210,8 @@ in {
       mv "$3.page.png" "$3"
     '';
   in {
-    home.packages = [pkgs.pcmanfm];
+    home.packages = [wrapped];
+    xdg.dataFile."themes/${themeName}/gtk-3.0/gtk.css".text = theme;
 
     # The terminal for Tools > Open Current Folder in Terminal (F4) and the
     # archiver for Compress/Extract in the context menu. libfm.conf stays
