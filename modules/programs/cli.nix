@@ -30,7 +30,6 @@ in {
   };
 
   flake.modules.homeManager.cli = {
-    config,
     lib,
     pkgs,
     ...

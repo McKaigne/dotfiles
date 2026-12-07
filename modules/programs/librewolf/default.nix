@@ -261,7 +261,6 @@ in {
   };
 
   flake.modules.homeManager.librewolf = {
-    config,
     lib,
     pkgs,
     ...

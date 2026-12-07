@@ -23,7 +23,6 @@
   };
 
   homeManager.base = {
-    config,
     pkgs,
     lib,
     ...

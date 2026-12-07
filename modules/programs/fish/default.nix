@@ -15,7 +15,6 @@ in {
     users.users.${config.workstation.username}.shell = pkgs.fish;
   };
   flake.modules.homeManager."fish" = {
-    pkgs,
     lib,
     config,
     ...
