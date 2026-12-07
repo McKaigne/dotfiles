@@ -498,7 +498,8 @@ a cropped edge."
   '("\\`\\*compilation" "\\`\\*Help\\*" "\\`\\*helpful" "\\`\\*grep\\*" "\\`\\*xref\\*"
     "\\`\\*Occur\\*" "\\`\\*Flymake diagnostics" "\\`\\*eldoc" "\\`\\*Messages\\*"
     "\\`\\*Warnings\\*" "\\`\\*Backtrace\\*" "\\`\\*Compile-Log\\*" "\\`\\*Apropos\\*"
-    "\\`\\*Async Shell Command\\*" "\\`\\*Shell Command Output\\*")
+    "\\`\\*Async Shell Command\\*" "\\`\\*Shell Command Output\\*"
+    "\\`\\*Embark \\(?:Export\\|Collect\\)" "\\`\\*vc-diff\\*" "\\`\\*Man ")
   "Buffers shown in the bottom popup instead of a normal window.")
 
 (defun nixmacs-popup-buffer-p (buffer &optional _action)

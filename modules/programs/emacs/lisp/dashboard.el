@@ -31,7 +31,7 @@
   (interactive)
   (unless (file-readable-p nixmacs-keybindings-file)
     (user-error "Key reference is missing: %s" nixmacs-keybindings-file))
-  (pop-to-buffer (find-file-noselect nixmacs-keybindings-file))
+  (pop-to-buffer (find-file-noselect nixmacs-keybindings-file) t)
   (setq buffer-read-only t)
   (goto-char (point-min)))
 

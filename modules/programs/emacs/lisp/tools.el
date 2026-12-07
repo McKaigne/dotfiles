@@ -17,7 +17,8 @@
 (defvar-local nixmacs-terminal-popup-origin nil)
 
 (defvar nixmacs-terminal-popup-action
-  '((display-buffer-reuse-window display-buffer-at-bottom) (window-height . 0.3)))
+  '((display-buffer-reuse-window display-buffer-in-side-window)
+    (side . bottom) (slot . 0) (window-height . 0.3)))
 
 (defun nixmacs-terminal-root ()
   "Return the project root, or `default-directory' outside a project."
@@ -186,7 +187,7 @@ With HERE, open it in `default-directory' instead."
               (let ((map (copy-keymap eww-mode-map)))
                 (keymap-set map "g" #'nixmacs-markdown-preview)
                 (use-local-map map)))
-            (pop-to-buffer preview)
+            (pop-to-buffer preview t)
             (with-current-buffer html
               (goto-char (point-min))
               (eww-display-html 'utf-8 url nil nil preview))
