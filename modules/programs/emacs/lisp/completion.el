@@ -168,6 +168,14 @@
     (list :width width :min-width width
           :min-height 1 :max-height (1+ vertico-count))))
 
+(defun nixmacs-posframe-fringe (frame)
+  "Paint the side fringes of the prompt FRAME in its own background."
+  (when (frame-live-p frame)
+    (let ((background (face-background 'vertico-posframe nil t)))
+      (unless (equal (face-background 'fringe frame) background)
+        (set-face-background 'fringe background frame))))
+  frame)
+
 (use-package vertico-posframe
   :after vertico
   :demand t
@@ -184,4 +192,5 @@
   (face-spec-set 'vertico-posframe-border
                  `((t :background ,(modus-themes-get-color-value 'border)))
                  'face-override-spec)
+  (advice-add 'vertico-posframe--show :filter-return #'nixmacs-posframe-fringe)
   (vertico-posframe-mode 1))
