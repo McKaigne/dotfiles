@@ -63,6 +63,10 @@ in {
       tide_git_color_untracked = m.accent2;
       tide_nix_shell_color = m.accent2;
     };
+    # The path icons in the main accent; Tide draws them in the folder colour.
+    rgb = c: let h = m.bare c; in lib.concatMapStringsSep ";" (i: toString (lib.fromHexString (builtins.substring i 2 h))) [0 2 4];
+    tideIcons = ["tide_pwd_icon" "tide_pwd_icon_home" "tide_pwd_icon_unwritable"];
+    accentIcon = icon: "\\e[38;2;${rgb m.accent}m${icon}\\e[38;2;${rgb m.fg-dim}m";
     # Tide's bright colours as Modus's normal hues, not the terminal's intense ones.
     tideBright = {
       brred = m.red;
@@ -77,7 +81,9 @@ in {
 
     # Segment backgrounds a step darker than terminal black, to sit on the glass.
     modusItem = item:
-      if tideAccents ? ${item.name}
+      if builtins.elem item.name tideIcons
+      then item // {value = accentIcon item.value;}
+      else if tideAccents ? ${item.name}
       then item // {value = m.bare tideAccents.${item.name};}
       else if lib.hasInfix "_bg_color" item.name && item.value == "black"
       then item // {value = m.bare m.bg-dim;}
