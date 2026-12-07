@@ -178,17 +178,25 @@ Pick one of the splashes at random when none is chosen."
              (concat " " (nerd-icons-mdicon icon :face 'nixmacs-faded) "  " label
                      (propertize (concat (propertize " " 'display
                                                      `(space :align-to (+ center ,(- half (length key) 1))))
-                                         (propertize key 'face 'nixmacs-faded) " ")
+                                         (propertize key 'face `(:foreground ,(modus-themes-get-color-value 'keybind)))
+                                         " ")
                                  'nixmacs-key t))
              'nixmacs-action command)
             "\n")))
 
 (defun nixmacs-splash-footer ()
-  "Return the startup summary: package count and init time."
-  (format "Loaded %d packages in %d ms"
-          (length package-alist)
-          (round (* 1000 (float-time (time-subtract (or after-init-time (current-time))
-                                                    before-init-time))))))
+  "Return the startup summary: package count and init time, numbers in accent2."
+  (let ((number (lambda (n)
+                  (propertize (number-to-string n) 'face
+                              `(:foreground ,(modus-themes-get-color-value 'magenta-cooler))))))
+    (concat (nerd-icons-mdicon "nf-md-lightning_bolt" :face 'nixmacs-faded)
+            (propertize " Loaded " 'face 'nixmacs-faded)
+            (funcall number (length package-alist))
+            (propertize " packages in " 'face 'nixmacs-faded)
+            (funcall number
+                     (round (* 1000 (float-time (time-subtract (or after-init-time (current-time))
+                                                               before-init-time)))))
+            (propertize " ms" 'face 'nixmacs-faded))))
 
 (defun nixmacs-splash-quote ()
   "Return a random line from dashboard's footer messages, as Centaur shows."
@@ -224,14 +232,17 @@ Pick one of the splashes at random when none is chosen."
             (insert (propertize " " 'display `(space :align-to (- center ,half)))
                     " \n")))
         (insert "\n"))
-      (nixmacs-splash-insert-centered (propertize (nixmacs-splash-quote) 'face 'nixmacs-faded))
+      (let ((face `(:foreground ,(modus-themes-get-color-value 'docstring))))
+        (nixmacs-splash-insert-centered
+         (concat (nerd-icons-mdicon "nf-md-format_quote_open" :face face)
+                 (propertize (concat " " (nixmacs-splash-quote)) 'face face))))
       (insert "\n")
       (dolist (entry nixmacs-splash-menu)
         (unless (or spaced (eq entry (car nixmacs-splash-menu)))
           (delete-char -1))
         (nixmacs-splash-insert-row entry)
         (insert "\n"))
-      (nixmacs-splash-insert-centered (propertize (nixmacs-splash-footer) 'face 'nixmacs-faded))
+      (nixmacs-splash-insert-centered (nixmacs-splash-footer))
       (unless (overlayp nixmacs-splash-row-overlay)
         (setq nixmacs-splash-row-overlay (make-overlay 1 1))
         (overlay-put nixmacs-splash-row-overlay 'face 'nixmacs-strong))

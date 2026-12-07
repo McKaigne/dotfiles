@@ -26,6 +26,30 @@
   :custom
   (nerd-icons-font-family nixmacs-icon-font))
 
+(defvar nixmacs-nerd-icons-colors
+  '((red . red) (lred . red-faint) (dred . red-warmer) (red-alt . red-cooler)
+    (green . green) (lgreen . green-faint) (dgreen . green-cooler)
+    (yellow . yellow) (lyellow . yellow-faint) (dyellow . yellow-warmer)
+    (blue . blue) (lblue . blue-faint) (dblue . blue-cooler) (blue-alt . blue-warmer)
+    (maroon . magenta-warmer) (lmaroon . magenta-faint) (dmaroon . red-cooler)
+    (purple . magenta-cooler) (lpurple . magenta-faint) (dpurple . magenta-intense)
+    (purple-alt . magenta-warmer)
+    (orange . yellow-warmer) (lorange . yellow-faint) (dorange . red-warmer)
+    (cyan . cyan) (lcyan . cyan-faint) (dcyan . cyan-cooler) (cyan-alt . cyan-warmer)
+    (pink . magenta) (lpink . magenta-faint) (dpink . magenta-warmer)
+    (silver . fg-dim) (lsilver . fg-main) (dsilver . border))
+  "Each nerd-icons colour face, without its prefix, and its Modus colour.")
+
+(defun nixmacs-nerd-icons-faces (&rest _)
+  "Paint nerd-icons' colour faces with the matching Modus colours."
+  (when (fboundp 'modus-themes-get-color-value)
+    (pcase-dolist (`(,name . ,color) nixmacs-nerd-icons-colors)
+      (when-let* ((face (intern-soft (format "nerd-icons-%s" name)))
+                  ((facep face)))
+        (set-face-attribute face nil :foreground (modus-themes-get-color-value color))))))
+
+(add-hook 'enable-theme-functions #'nixmacs-nerd-icons-faces 90)
+
 (defvar nixmacs-flat-faces
   '(header-line header-line-inactive tab-bar tab-bar-tab tab-bar-tab-inactive tab-line tab-line-tab
     tab-line-tab-active tab-line-tab-inactive tab-line-tab-current))
@@ -82,6 +106,10 @@
           (t (let ((label (if state (concat state "│" status) status)))
                (propertize label 'display (nixmacs-svg-tag label color filled)))))))
 
+(defun nixmacs-modeline-icon ()
+  "Return the buffer's file-type icon and a space."
+  (concat (nerd-icons-icon-for-buffer) " "))
+
 (defun nixmacs-modeline-crumbs ()
   "Return the breadcrumb to the definition at point, faded."
   (let ((crumbs (and (fboundp 'breadcrumb-imenu-crumbs) (breadcrumb-imenu-crumbs))))
@@ -94,6 +122,7 @@
   "Install the status line for text buffers, or for every buffer with DEFAULT."
   (funcall nano-modeline-position
            '((nixmacs-modeline-status) " "
+             (nixmacs-modeline-icon)
              (nano-modeline-buffer-name) " "
              (nano-modeline-git-info))
            '((nano-modeline-cursor-position)
@@ -104,6 +133,7 @@
   "Install the status line for code buffers."
   (funcall nano-modeline-position
            '((nixmacs-modeline-status) " "
+             (nixmacs-modeline-icon)
              (nano-modeline-buffer-name) " "
              (nano-modeline-git-info))
            '((nixmacs-modeline-crumbs)
@@ -114,6 +144,7 @@
   "Install the status line for Org buffers."
   (funcall nano-modeline-position
            '((nixmacs-modeline-status) " "
+             (nixmacs-modeline-icon)
              (nano-modeline-org-buffer-name) " "
              (nano-modeline-git-info))
            '((nixmacs-modeline-words)
@@ -197,6 +228,9 @@
   (let ((key (list key (window-font-width) (window-font-height) line-spacing)))
     (or (gethash key nixmacs-label-cache)
         (puthash key (funcall draw) nixmacs-label-cache))))
+
+(use-package svg-lib
+  :demand t)
 
 (defun nixmacs-svg-style (color filled)
   "Return `svg-lib' style elements for a tag in COLOR, FILLED or outlined."
