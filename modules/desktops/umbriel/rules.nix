@@ -23,8 +23,8 @@ in {
           return vec4(c.rgb / c.a * ${toString dim}, 1.0) * ${alpha};
         }
       '';
-    # Spotify draws an opaque window: its pure black background becomes the
-    # shared glass, easing back to solid within the darkest greys so text
+    # Apps that draw an opaque window (Qt, Electron, CEF): their pure black
+    # background becomes the shared glass, easing back to solid within the darkest greys so text
     # edges stay clean. Menus, covers and text are untouched.
     glass = dim: alpha:
       pkgs.writeText "glass.glsl" ''
@@ -35,6 +35,15 @@ in {
           return vec4(c.rgb * ${toString dim}, c.a) * a * ${alpha};
         }
       '';
+    glassApps = [
+      "^[Ss]potify$"
+      "^(com\\.github\\.wwmm\\.easyeffects|easyeffects)$"
+      "^qt[56]ct$"
+      "^(org\\.openrgb\\.OpenRGB|[Oo]pen[Rr][Gg][Bb])$"
+      "^[Bb]itwarden$"
+      "^(ONLYOFFICE|DesktopEditors|onlyoffice.*)$"
+      "^(com\\.obsproject\\.Studio|obs)$"
+    ];
   in {
     programs.umbriel.settings.effects.preset = {
       unfocused-darken = {
@@ -105,12 +114,12 @@ in {
           window_effect = "solid-darken";
         }
         {
-          match.app_id = "^[Ss]potify$";
+          match.app_id = glassApps;
           window_effect = "glass";
         }
         {
           match = {
-            app_id = "^[Ss]potify$";
+            app_id = glassApps;
             is_focused = false;
           };
           window_effect = "glass-darken";
