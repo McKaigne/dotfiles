@@ -72,12 +72,12 @@
 (defvar-local nixmacs-splash-row-line nil)
 
 (defun nixmacs-splash-art ()
-  "Return the dashboard art as a vector of (DELAY . ROWS) frames."
+  "Return the nixmacs-splash as a vector of (DELAY . ROWS) frames."
   (or nixmacs-splash-art
       (setq nixmacs-splash-art
             (with-temp-buffer
               (let ((coding-system-for-read 'utf-8))
-                (insert-file-contents nixmacs-dashboard-art-file))
+                (insert-file-contents nixmacs-splash-file))
               (vconcat
                (mapcar (lambda (frame)
                          (cons (car frame)

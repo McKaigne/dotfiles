@@ -1,7 +1,7 @@
-;;; _dashboard-art.el --- Build the dashboard's animated art -*- lexical-binding: t -*-
+;;; _nixmacs-splash.el --- Build the Nixmacs splash animation -*- lexical-binding: t -*-
 
 ;; Run at build time:
-;;   emacs --batch -l _dashboard-art.el ART.lua ACCENT-HEX OUT.eld
+;;   emacs --batch -l _nixmacs-splash.el ART.lua ACCENT-HEX OUT.eld
 ;; ART.lua is a splash from the milli-splashes gallery, published as plain
 ;; Lua frame data. Its frames are grey: each grey level becomes the accent
 ;; colour dimmed by that much toward black. OUT.eld holds one list per
@@ -82,7 +82,7 @@
          delays)))
   (with-temp-file target
     (set-buffer-file-coding-system 'utf-8)
-    (insert ";;; Nixmacs dashboard art, generated -*- lexical-binding: t -*-\n")
+    (insert ";;; Nixmacs splash, generated -*- lexical-binding: t -*-\n")
     (let ((print-escape-multibyte nil) (print-length nil) (print-level nil))
       (prin1 frames (current-buffer)))
     (insert "\n")))
