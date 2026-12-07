@@ -97,15 +97,9 @@ in {
           default_maximize = true;
         }
         # Visible locally, absent from screenshots and screen shares: the
-        # password vault and the keyring unlock prompt.
+        # personal browser, the password vault and the keyring unlock prompt.
         {
-          match.app_id = ["^[Bb]itwarden$" "^gcr-prompter$"];
-          block_capture = true;
-        }
-        # The personal browser too; the screenshot keys lift this one rule
-        # for the length of a shot (see _capture.sh).
-        {
-          match.app_id = "^librewolf$";
+          match.app_id = ["^librewolf$" "^[Bb]itwarden$" "^gcr-prompter$"];
           block_capture = true;
         }
         # Scratchpad windows too: a share shows what's behind them.
