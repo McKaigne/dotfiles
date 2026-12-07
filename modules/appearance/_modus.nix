@@ -82,7 +82,7 @@ in rec {
 
   # The three accents picked for the desktop: links and focus, a second
   # accent, and a third.
-  accent = blue-warmer;
+  accent = red-cooler;
   accent2 = magenta-cooler;
   accent3 = cyan-cooler;
   on-accent = bg-main;

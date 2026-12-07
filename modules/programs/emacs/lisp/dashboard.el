@@ -178,7 +178,7 @@ Pick one of the splashes at random when none is chosen."
              (concat " " (nerd-icons-mdicon icon :face 'nixmacs-faded) "  " label
                      (propertize (concat (propertize " " 'display
                                                      `(space :align-to (+ center ,(- half (length key) 1))))
-                                         (propertize key 'face `(:foreground ,(modus-themes-get-color-value 'keybind)))
+                                         (propertize key 'face `(:foreground ,(modus-themes-get-color-value 'keybind t)))
                                          " ")
                                  'nixmacs-key t))
              'nixmacs-action command)

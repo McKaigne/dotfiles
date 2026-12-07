@@ -393,7 +393,9 @@ terminal's own background, so it gets the theme's for the derivation."
 (add-hook 'after-init-hook #'nixmacs-quiet-faces 90)
 
 (setq modus-themes-headings '((0 . (semibold 1.4)) (1 . (semibold 1.3)) (2 . (semibold 1.15)) (t . (semibold 1.0))))
-(setq modus-themes-common-palette-overrides '((bg-completion bg-active)))
+(setq modus-themes-common-palette-overrides
+      '((bg-completion bg-active)
+        (keybind red-cooler) (fg-link red-cooler) (underline-link red-cooler)))
 (load-theme 'modus-vivendi t)
 
 
