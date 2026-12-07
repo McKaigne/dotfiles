@@ -24,6 +24,9 @@ in {
       cliphist
       satty
       wl-mirror
+      libfm
+      lxmenu-data
+      shared-mime-info
     ];
   };
 
@@ -47,60 +50,34 @@ in {
   in {
     home.packages = [pkgs.pcmanfm];
 
-    # Carried over from Luciole: details view at 24px icons, icon view at
-    # 48px, hidden files shown, thumbnails everywhere, the Places side pane,
-    # no status bar and no tab bar for a single tab. PCManFM replaces these
-    # files when its preferences change; a rebuild puts these values back.
+    # As PCManFM was set up before Thunar: directory tree, icon view (1.4
+    # has no "detailed" mode, so it falls back to icons), hidden files shown,
+    # no status bar and no tab bar for a single tab.
+    # libfm.conf is left to PCManFM's own preferences.
     xdg.configFile."pcmanfm/default/pcmanfm.conf" = {
       force = true;
       text = ''
         [config]
         bm_open_method=0
+        terminal=foot
 
         [volume]
-        mount_on_startup=1
+        mount_on_removable=1
         mount_removable=1
-        autorun=0
+        autorun=1
 
         [ui]
         always_show_tabs=0
         max_tab_chars=32
+        win_width=900
+        win_height=600
+        splitter_pos=180
+        side_pane_mode=dirtree
+        view_mode=detailed
         show_hidden=1
-        side_pane_mode=places
-        view_mode=list
         show_statusbar=0
-        sort=name;ascending;
-      '';
-    };
-    xdg.configFile."libfm/libfm.conf" = {
-      force = true;
-      text = ''
-        [config]
-        single_click=0
-        use_trash=1
-        confirm_del=1
-        terminal=foot
-        thumbnail_local=1
-        thumbnail_max=65536
-        quick_exec=0
-
-        [ui]
-        big_icon_size=48
-        small_icon_size=24
-        pane_icon_size=16
-        thumbnail_size=128
-        show_thumbnail=1
-        shadow_hidden=1
-
-        [places]
-        places_home=1
-        places_desktop=1
-        places_root=1
-        places_computer=0
-        places_trash=1
-        places_applications=0
-        places_network=1
-        places_unmounted=1
+        sort_type=0
+        sort_by=0
       '';
     };
 
