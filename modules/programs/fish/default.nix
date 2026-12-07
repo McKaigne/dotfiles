@@ -82,11 +82,31 @@ in {
       functions.fish_user_key_bindings.body = builtins.readFile ./data/fish_user_key_bindings.fish;
     };
 
-    # Starship's Jetpack preset, unchanged.
+    # Starship's Gruvbox Rainbow preset in Modus colours: the three accents
+    # (black text), then greys (white text) for runtimes, envs and the clock.
+    # The preset's own palette is dropped, its grey segments read color_fg1
+    # instead of color_fg0, and NixOS gets its own logo.
     programs.starship = {
       enable = true;
       enableTransience = true;
-      settings = builtins.fromTOML (builtins.readFile ./data/jetpack.toml);
+      settings =
+        builtins.fromTOML (builtins.readFile ./data/gruvbox-rainbow.toml)
+        // {
+          palette = "modus_vivendi";
+          palettes.modus_vivendi = {
+            color_fg0 = m.on-accent;
+            color_fg1 = m.fg-main;
+            color_orange = m.accent;
+            color_yellow = m.accent2;
+            color_aqua = m.accent3;
+            color_blue = m.bg-active;
+            color_bg3 = m.bg-inactive;
+            color_bg1 = m.bg-dim;
+            color_green = m.green;
+            color_red = m.red;
+            color_purple = m.magenta-cooler;
+          };
+        };
     };
 
     # fish_variables must be writable; a nix-store symlink breaks universal var updates
