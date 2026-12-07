@@ -135,6 +135,19 @@ With HERE, open it in `default-directory' instead."
   :custom
   (eww-search-prefix "https://search.brave.com/search?q="))
 
+(use-package dictionary
+  :custom
+  (dictionary-use-single-buffer t)
+  :config
+  (face-spec-set 'dictionary-word-definition-face `((t :family ,nixmacs-font))
+                 'face-override-spec)
+  (face-spec-set 'dictionary-word-entry-face '((t :inherit nixmacs-strong))
+                 'face-override-spec)
+  (face-spec-set 'dictionary-reference-face '((t :inherit link))
+                 'face-override-spec)
+  (face-spec-set 'dictionary-button-face '((t :inherit link :weight semibold))
+                 'face-override-spec))
+
 (defvar-local nixmacs-markdown-preview-source nil)
 
 (defun nixmacs-markdown-render-code (dom)

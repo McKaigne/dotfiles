@@ -270,11 +270,14 @@ a cropped edge."
         (faded (nixmacs-faded-color))
         (subtle (nixmacs-shade 0.07))
         (strong (nixmacs-shade 0.16))
-        (salient (face-foreground 'link nil t)))
+        (salient (face-foreground 'link nil t))
+        (background (face-background 'default nil t))
+        (selection (modus-themes-get-color-value 'bg-completion))
+        (border (modus-themes-get-color-value 'border)))
     (when (and (stringp text) (stringp faded) (stringp subtle) (stringp salient))
       (clrhash nixmacs-label-cache)
       (set-face-attribute 'nixmacs-faded nil :inherit nil :foreground faded)
-      (nixmacs-set-face 'vertico-current :inherit nil :background subtle :extend t)
+      (nixmacs-set-face 'vertico-current :inherit nil :background selection :extend t)
       (nixmacs-set-face 'vertico-group-title :inherit 'nixmacs-faded :slant 'normal)
       (nixmacs-set-face 'vertico-group-separator :inherit 'nixmacs-faded :strike-through t)
       (dolist (face '(orderless-match-face-0 orderless-match-face-1 orderless-match-face-2
@@ -287,10 +290,10 @@ a cropped edge."
           (set-face-attribute face nil :inherit 'nixmacs-faded :foreground 'unspecified
                               :background 'unspecified :weight 'normal :slant 'normal)))
       (nixmacs-set-face 'marginalia-key :inherit nil :foreground text :weight 'semibold)
-      (nixmacs-set-face 'corfu-default :background subtle :foreground text)
-      (nixmacs-set-face 'corfu-current :inherit nil :background (nixmacs-shade 0.16)
+      (nixmacs-set-face 'corfu-default :background background :foreground text)
+      (nixmacs-set-face 'corfu-current :inherit nil :background selection
                          :foreground text :weight 'semibold)
-      (nixmacs-set-face 'corfu-border :background faded)
+      (nixmacs-set-face 'corfu-border :background border)
       (nixmacs-set-face 'corfu-bar :background salient)
       (nixmacs-set-face 'completion-preview :inherit 'nixmacs-faded :foreground 'unspecified)
       (nixmacs-set-face 'completion-preview-common :inherit 'nixmacs-faded

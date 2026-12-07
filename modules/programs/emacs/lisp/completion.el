@@ -188,7 +188,7 @@
                                  (alpha-background . 100)))
   :config
   (face-spec-set 'vertico-posframe
-                 `((t :background ,(modus-themes-get-color-value 'bg-dim)))
+                 `((t :background ,(modus-themes-get-color-value 'bg-main)))
                  'face-override-spec)
   (face-spec-set 'vertico-posframe-border
                  `((t :background ,(modus-themes-get-color-value 'border)))

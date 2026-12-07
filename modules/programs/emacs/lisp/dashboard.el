@@ -49,14 +49,136 @@
   "<escape>" #'nixmacs-quit-dashboard)
 
 (define-derived-mode nixmacs-splash-mode special-mode "Splash"
-  "The NANO-style start page: a centered title and subtitle."
+  "The start page: animated art, the title, a menu and the startup time."
   (setq-local mode-line-format nil
               header-line-format nil
               cursor-type nil
-              global-hl-line-mode nil))
+              global-hl-line-mode nil)
+  (add-hook 'post-command-hook #'nixmacs-splash-follow nil t))
+
+(defvar nixmacs-splash-menu
+  '(("nf-md-file_search_outline" "Find file" "SPC f f" find-file)
+    ("nf-md-history" "Recent files" "SPC f r" consult-recent-file)
+    ("nf-md-text_search" "Search project" "SPC s p" consult-ripgrep)
+    ("nf-md-folder_multiple_outline" "Projects" "SPC p p" project-switch-project)
+    ("nf-md-restore" "Restore session" "SPC q l" nixmacs-restore-session)))
+
+(defvar nixmacs-splash-width 44)
+(defvar nixmacs-splash-art nil)
+(defvar nixmacs-splash-frame 0)
+(defvar nixmacs-splash-timer nil)
+(defvar-local nixmacs-splash-art-start nil)
+(defvar-local nixmacs-splash-row-overlay nil)
+(defvar-local nixmacs-splash-row-line nil)
+
+(defun nixmacs-splash-art ()
+  "Return the dashboard art as a vector of (DELAY . ROWS) frames."
+  (or nixmacs-splash-art
+      (setq nixmacs-splash-art
+            (with-temp-buffer
+              (let ((coding-system-for-read 'utf-8))
+                (insert-file-contents nixmacs-dashboard-art-file))
+              (vconcat
+               (mapcar (lambda (frame)
+                         (cons (car frame)
+                               (mapcar (lambda (runs)
+                                         (mapconcat (lambda (run)
+                                                      (propertize (car run) 'face
+                                                                  `(:foreground ,(cdr run))))
+                                                    runs))
+                                       (cdr frame))))
+                       (read (current-buffer))))))))
+
+(defun nixmacs-splash-show-frame ()
+  "Paint the current art frame into the splash."
+  (when-let* ((buffer (get-buffer nixmacs-splash-buffer-name)))
+    (with-current-buffer buffer
+      (when nixmacs-splash-art-start
+        (with-silent-modifications
+          (let ((position nixmacs-splash-art-start))
+            (dolist (row (cdr (aref (nixmacs-splash-art) nixmacs-splash-frame)))
+              (put-text-property position (1+ position) 'display row)
+              (setq position (+ position 3)))))))))
+
+(defun nixmacs-splash-tick ()
+  "Show the next art frame while the splash is on screen."
+  (setq nixmacs-splash-timer nil)
+  (when (and (buffer-local-value 'nixmacs-splash-art-start
+                                 (get-buffer-create nixmacs-splash-buffer-name))
+             (get-buffer-window nixmacs-splash-buffer-name 'visible))
+    (setq nixmacs-splash-frame (% (1+ nixmacs-splash-frame) (length (nixmacs-splash-art))))
+    (nixmacs-splash-show-frame)
+    (nixmacs-splash-animate)))
+
+(defun nixmacs-splash-animate ()
+  "Schedule the next art frame unless one is already due."
+  (unless nixmacs-splash-timer
+    (setq nixmacs-splash-timer
+          (run-at-time (/ (car (aref (nixmacs-splash-art) nixmacs-splash-frame)) 1000.0)
+                       nil #'nixmacs-splash-tick))))
+
+(defun nixmacs-splash-rows ()
+  "Return the start of every menu row in the splash."
+  (let (rows (position (point-min)))
+    (while (setq position (text-property-not-all position (point-max) 'nixmacs-action nil))
+      (push position rows)
+      (setq position (or (text-property-any position (point-max) 'nixmacs-action nil)
+                         (point-max))))
+    (nreverse rows)))
+
+(defun nixmacs-splash-follow ()
+  "Keep point on a menu row and highlight that row."
+  (when-let* ((rows (mapcar (lambda (start) (cons (line-number-at-pos start) start))
+                             (nixmacs-splash-rows))))
+    (let* ((line (line-number-at-pos))
+           (last nixmacs-splash-row-line)
+           (row (or (and last (> line last)
+                         (cdr (seq-find (lambda (row) (>= (car row) line)) rows)))
+                    (and last (< line last)
+                         (cdr (seq-find (lambda (row) (<= (car row) line)) (reverse rows))))
+                    (cdar (sort rows :key (lambda (row) (abs (- (car row) line))))))))
+      (goto-char row)
+      (setq cursor-type nil
+            nixmacs-splash-row-line (line-number-at-pos row))
+      (move-overlay nixmacs-splash-row-overlay row
+                    (or (next-single-property-change row 'nixmacs-action) (line-end-position))))))
+
+(defun nixmacs-splash-run ()
+  "Run the menu row at point."
+  (interactive)
+  (when-let* ((action (get-text-property (point) 'nixmacs-action)))
+    (call-interactively action)))
+
+(keymap-set nixmacs-splash-mode-map "RET" #'nixmacs-splash-run)
+
+(defun nixmacs-splash-insert-centered (text)
+  "Insert TEXT as one line centered in the window."
+  (insert (propertize " " 'display `(space :align-to (- center ,(/ (string-width text) 2.0))))
+          text
+          "\n"))
+
+(defun nixmacs-splash-insert-row (entry)
+  "Insert the menu row for ENTRY: (ICON LABEL KEY COMMAND)."
+  (pcase-let ((`(,icon ,label ,key ,command) entry)
+              (half (/ nixmacs-splash-width 2)))
+    (insert (propertize " " 'display `(space :align-to (- center ,half)))
+            (propertize
+             (concat " " (nerd-icons-mdicon icon :face 'nixmacs-salient) "  " label
+                     (propertize " " 'display
+                                 `(space :align-to (+ center ,(- half (length key) 1))))
+                     (propertize key 'face 'nixmacs-faded) " ")
+             'nixmacs-action command)
+            "\n")))
+
+(defun nixmacs-splash-footer ()
+  "Return the startup summary: package count and init time."
+  (format "Loaded %d packages in %d ms"
+          (length package-alist)
+          (round (* 1000 (float-time (time-subtract (or after-init-time (current-time))
+                                                    before-init-time))))))
 
 (defun nixmacs-splash-draw ()
-  "Draw the splash centered in the window showing it."
+  "Draw the dashboard centered in the window showing it."
   (interactive)
   (with-current-buffer (get-buffer-create nixmacs-splash-buffer-name)
     (unless (derived-mode-p 'nixmacs-splash-mode)
@@ -64,16 +186,49 @@
     (let* ((inhibit-read-only t)
            (window (get-buffer-window (current-buffer) t))
            (height (if window (window-body-height window) 24))
-           (center (lambda (text face)
-                     (insert (propertize " " 'display
-                                         `(space :align-to (- center ,(/ (length text) 2.0))))
-                             (propertize text 'face face)
-                             "\n"))))
+           (art (nixmacs-splash-art))
+           (art-rows (length (cdr (aref art 0))))
+           (rows (length nixmacs-splash-menu))
+           (spaced-lines (+ 3 (* 2 rows) 3))
+           (show-art (>= height (+ art-rows 1 (- spaced-lines (1- rows)))))
+           (spaced (or (not show-art) (>= height (+ art-rows 1 spaced-lines))))
+           (lines (+ spaced-lines (if spaced 0 (- 1 rows)) (if show-art (1+ art-rows) 0)))
+           (rule (propertize (make-string nixmacs-splash-width ?─)
+                             'face `(:foreground ,(modus-themes-get-color-value 'red)))))
+      (buffer-disable-undo)
       (erase-buffer)
-      (insert (make-string (max 0 (1- (/ height 2))) ?\n))
-      (funcall center "Nixmacs" 'nixmacs-strong)
-      (funcall center "Enjoy Programming & Writing" 'nixmacs-faded)
-      (goto-char (point-min)))
+      (setq nixmacs-splash-art-start nil
+            nixmacs-splash-row-line nil)
+      (insert (make-string (max 0 (/ (- height lines) 2)) ?\n))
+      (when show-art
+        (let ((half (/ (string-width (cadr (aref art 0))) 2)))
+          (setq nixmacs-splash-art-start (1+ (point)))
+          (dotimes (_ art-rows)
+            (insert (propertize " " 'display `(space :align-to (- center ,half)))
+                    " \n")))
+        (insert "\n"))
+      (nixmacs-splash-insert-centered (propertize "Nixmacs" 'face 'nixmacs-strong))
+      (nixmacs-splash-insert-centered
+       (propertize "Enjoy Programming & Writing" 'face 'nixmacs-faded))
+      (insert "\n")
+      (dolist (entry nixmacs-splash-menu)
+        (unless (or spaced (eq entry (car nixmacs-splash-menu)))
+          (delete-char -1))
+        (nixmacs-splash-insert-row entry)
+        (insert "\n"))
+      (nixmacs-splash-insert-centered rule)
+      (nixmacs-splash-insert-centered (propertize (nixmacs-splash-footer) 'face 'nixmacs-faded))
+      (nixmacs-splash-insert-centered rule)
+      (unless (overlayp nixmacs-splash-row-overlay)
+        (setq nixmacs-splash-row-overlay (make-overlay 1 1))
+        (overlay-put nixmacs-splash-row-overlay 'face
+                     `(:background ,(modus-themes-get-color-value 'bg-completion))))
+      (goto-char (point-min))
+      (nixmacs-splash-follow)
+      (when window (set-window-point window (point)))
+      (when show-art
+        (nixmacs-splash-show-frame)
+        (nixmacs-splash-animate)))
     (current-buffer)))
 
 (defun nixmacs-open-dashboard ()
@@ -120,4 +275,5 @@ Stay on the splash when there is no real buffer to go back to."
 
 (setq initial-buffer-choice #'nixmacs-splash-draw)
 (add-hook 'window-size-change-functions #'nixmacs-splash-redraw)
+(add-hook 'window-buffer-change-functions #'nixmacs-splash-redraw)
 (add-hook 'server-after-make-frame-hook #'nixmacs-splash-redraw)

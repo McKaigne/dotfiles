@@ -122,6 +122,17 @@
       printf 'SET UTF-8\nWORDCHARS \x27\n\nSFX M Y 1\nSFX M 0 \x27s .\n' > $out/nixmacs.aff
       { wc -l < ${./words.txt}; sed 's|$|/M|' ${./words.txt}; } > $out/nixmacs.dic
     '';
+    # The dashboard's animated spinner, from the milli-splashes gallery
+    # (MIT), tinted Modus blue.
+    dashboardArt = pkgs.runCommand "nixmacs-dashboard-art.eld" {
+      src = pkgs.fetchurl {
+        url = "https://raw.githubusercontent.com/amansingh-afk/milli-splashes/fdc14c7908378262fc8ef1eef08e4d9d4b1367f9/splashes/spinner.lua";
+        hash = "sha256-i88+zik6bQNs70oCMap0A+vNiMz0AFt39/pUXMfI/NI=";
+      };
+    } ''
+      ${pkgs.emacs-pgtk}/bin/emacs -Q --batch -l ${./_dashboard-art.el} \
+        $src '${(import ../../appearance/_modus.nix).accent}' $out
+    '';
   in {
     programs.emacs = {
       enable = true;
@@ -294,6 +305,7 @@
         (defvar nixmacs-unicode-font "${style.unicodeFont}")
         (defvar nixmacs-icon-font "${style.iconFont}")
         (defvar nixmacs-glass ${toString (builtins.floor (style.opacity * 100))})
+        (defvar nixmacs-dashboard-art-file "${dashboardArt}")
       '';
     };
 

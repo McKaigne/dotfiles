@@ -91,7 +91,13 @@
 (use-package eldoc-box
   :commands eldoc-box-help-at-point
   :config
-  (add-to-list 'eldoc-box-frame-parameters '(alpha-background . 100)))
+  (add-to-list 'eldoc-box-frame-parameters '(alpha-background . 100))
+  (face-spec-set 'eldoc-box-body
+                 `((t :background ,(modus-themes-get-color-value 'bg-main)))
+                 'face-override-spec)
+  (face-spec-set 'eldoc-box-border
+                 `((t :background ,(modus-themes-get-color-value 'border)))
+                 'face-override-spec))
 
 (use-package flymake
   :hook (emacs-lisp-mode . flymake-mode)
