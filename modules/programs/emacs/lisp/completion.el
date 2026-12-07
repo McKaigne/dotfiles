@@ -176,3 +176,15 @@
                  `((t :background ,(modus-themes-get-color-value 'border)))
                  'face-override-spec)
   (mini-frame-mode 1))
+
+(defun nixmacs-mini-frame-refocus (read &rest args)
+  "Call READ with ARGS, then hand the keyboard back to the frame under the prompt.
+On pgtk, focusing a top-level frame only presents its window, so the
+hidden mini-frame kept GTK's focus and every key press was lost."
+  (unwind-protect (apply read args)
+    (when (and (frame-live-p mini-frame-selected-frame)
+               (display-graphic-p mini-frame-selected-frame)
+               (not (and (frame-live-p mini-frame-frame)
+                         (frame-visible-p mini-frame-frame))))
+      (x-focus-frame mini-frame-selected-frame t))))
+(advice-add 'mini-frame-read-from-minibuffer :around #'nixmacs-mini-frame-refocus)
