@@ -20,7 +20,6 @@ in {
     config,
     ...
   }: let
-    m = import ../../appearance/_modus.nix;
     tideVarsRaw = builtins.readFile ./data/fish_variables;
 
     setuvarLines = lib.filter (l: lib.hasPrefix "SETUVAR " l) (lib.splitString "\n" tideVarsRaw);
@@ -46,45 +45,6 @@ in {
       "tide_pwd_markers"
     ];
 
-    # Modus Vivendi: segments sit on the glass with no blocks or caps, and each
-    # named color becomes Modus's own terminal hue (bright = warmer/cooler).
-    hex = c: m.bare c;
-    named = {
-      black = m.fg-dim; brblack = m.fg-dim;
-      red = m.red; brred = m.red-warmer;
-      green = m.green; brgreen = m.green-cooler;
-      yellow = m.yellow; bryellow = m.yellow-warmer;
-      blue = m.blue; brblue = m.blue-warmer;
-      magenta = m.magenta; brmagenta = m.magenta-cooler;
-      cyan = m.cyan; brcyan = m.cyan-cooler;
-      white = m.fg-main; brwhite = m.fg-main;
-    };
-    modusOverrides = {
-      tide_left_prompt_prefix = "";
-      tide_left_prompt_suffix = "";
-      tide_right_prompt_prefix = "";
-      tide_right_prompt_suffix = "";
-      tide_character_color = hex m.accent;
-      tide_character_color_failure = hex m.red;
-      tide_prompt_color_frame_and_connection = hex m.border;
-      tide_git_color_branch = hex m.green;
-      tide_git_color_staged = hex m.yellow;
-      tide_git_color_conflicted = hex m.red;
-      tide_git_color_operation = hex m.red;
-      tide_git_color_stash = hex m.green;
-      tide_git_color_upstream = hex m.green;
-    };
-    isGlyph = name: lib.hasInfix "_separator_" name && !(lib.hasPrefix "tide_prompt_color" name);
-    modusValue = item:
-      if modusOverrides ? ${item.name}
-      then modusOverrides.${item.name}
-      else if lib.hasInfix "_bg_color" item.name
-      then "normal"
-      else if lib.hasInfix "_color" item.name && !(isGlyph item.name) && named ? ${item.value}
-      then hex named.${item.value}
-      else item.value;
-    modusItem = item: item // {value = modusValue item;};
-
     fishSingleQuote = s: "'${lib.replaceStrings ["'"] ["'\\''"] s}'";
 
     setUniversalVar = item:
@@ -97,7 +57,7 @@ in {
       else "set -U ${item.name} ${fishSingleQuote item.value}";
 
     tideVarInit = lib.concatStringsSep "\n" (
-      lib.filter (s: s != "") (map (l: setUniversalVar (modusItem (splitSetuvar l))) setuvarLines)
+      lib.filter (s: s != "") (map (l: setUniversalVar (splitSetuvar l)) setuvarLines)
     );
     tideVarsHash = builtins.hashString "sha256" tideVarInit;
   in {

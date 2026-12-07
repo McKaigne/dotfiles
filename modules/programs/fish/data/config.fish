@@ -1,7 +1,7 @@
 function fish_greeting
     if test -t 1
-        # nitch uses ANSI palette slots; foot's Noctalia theme maps them.
-        env -u NO_COLOR nitch
+        # pfetch uses ANSI palette slots; foot's Noctalia theme maps them.
+        env -u NO_COLOR pfetch
     end
 end
 
