@@ -126,16 +126,17 @@ browser {
   background-color: var(--theme-card) !important;
 }
 
-/* The selected suggestion in the accent, like selections elsewhere; hover,
-   the search-mode chip and field buttons in grey. */
+/* The selected suggestion in Modus's dark-blue selection and hover in its
+   teal-grey, like everywhere else; the search-mode chip and field buttons in
+   grey. */
 #urlbar {
   --urlbar-container-border-radius: 4px !important;
   --toolbarbutton-border-radius: 4px !important;
   --toolbar-field-background-color: transparent !important;
   --toolbar-field-focus-background-color: transparent !important;
-  --urlbarView-highlight-background: @ACCENT@ !important;
-  --urlbarView-highlight-color: @ON_ACCENT@ !important;
-  --urlbarView-hover-background: color-mix(in srgb, @ACTIVE@ 50%, transparent) !important;
+  --urlbarView-highlight-background: @SELECTED@ !important;
+  --urlbarView-highlight-color: var(--theme-fg) !important;
+  --urlbarView-hover-background: @HOVER@ !important;
   --urlbar-box-bgcolor: transparent !important;
   --urlbar-box-hover-bgcolor: @ACTIVE@ !important;
   --urlbar-box-focus-bgcolor: @ACTIVE@ !important;
@@ -157,11 +158,11 @@ browser {
 
 .urlbarView-row[selected] > .urlbarView-row-inner,
 .searchbar-engine-one-off-item[selected] {
-  background-color: @ACCENT@ !important;
-  color: @ON_ACCENT@ !important;
+  background-color: @SELECTED@ !important;
+  color: var(--theme-fg) !important;
 }
 
-/* Menus: solid dim shade, grey hover, 6px corners. */
+/* Menus: solid dim shade, teal-grey hover, 6px corners. */
 menupopup, panel {
   --panel-border-radius: 6px !important;
 }
@@ -170,7 +171,7 @@ menupopup > menuitem, menupopup > menu {
 }
 menupopup > menuitem[_moz-menuactive],
 menupopup > menu[_moz-menuactive] {
-  background-color: @ACTIVE@ !important;
+  background-color: @HOVER@ !important;
   color: var(--theme-fg) !important;
 }
 

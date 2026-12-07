@@ -55,14 +55,14 @@
       @define-color theme_fg_color ${m.fg-main};
       @define-color theme_base_color ${glass m.bg-main};
       @define-color theme_text_color ${m.fg-main};
-      @define-color theme_selected_bg_color @accent_bg_color;
-      @define-color theme_selected_fg_color @accent_fg_color;
+      @define-color theme_selected_bg_color ${m.selected};
+      @define-color theme_selected_fg_color ${m.on-selected};
       @define-color theme_unfocused_fg_color @window_fg_color;
       @define-color theme_unfocused_text_color @view_fg_color;
       @define-color theme_unfocused_bg_color @window_bg_color;
       @define-color theme_unfocused_base_color @window_bg_color;
-      @define-color theme_unfocused_selected_bg_color @accent_bg_color;
-      @define-color theme_unfocused_selected_fg_color @accent_fg_color;
+      @define-color theme_unfocused_selected_bg_color ${m.selected};
+      @define-color theme_unfocused_selected_fg_color ${m.on-selected};
     '';
     # libadwaita 1.6+ reads CSS variables rather than the named colors.
     variables = ''
@@ -105,9 +105,15 @@
         --overview-fg-color: ${m.fg-main};
       }
     '';
-    # Selected text in Modus's grey region (selected items keep the accent),
-    # and menus in the dim shade with grey hover and 6px corners.
+    # As Modus draws them: selected items in dark blue, selected text in the
+    # grey region, both behind normal text; menus in the dim shade with the
+    # teal-grey hover and 6px corners.
     gtk3Rules = ''
+      treeview.view:selected, .view:selected, iconview:selected,
+      flowbox flowboxchild:selected, list row:selected, placessidebar row:selected {
+        background-color: ${m.selected};
+        color: ${m.on-selected};
+      }
       selection, entry selection, label selection, textview text selection,
       .view text selection, iconview text selection {
         background-color: ${m.bg-region};
@@ -122,11 +128,16 @@
         border-radius: 4px;
       }
       menu menuitem:hover, .menu menuitem:hover, .context-menu menuitem:hover {
-        background-color: ${m.bg-active};
+        background-color: ${m.hover};
         color: ${m.fg-main};
       }
     '';
     gtk4Rules = ''
+      row:selected, gridview > child:selected, listview > row:selected,
+      columnview > listview > row:selected {
+        background-color: ${m.selected};
+        color: ${m.on-selected};
+      }
       text selection, label > selection, textview > text > selection {
         background-color: ${m.bg-region};
         color: ${m.fg-main};
@@ -138,7 +149,7 @@
         border-radius: 4px;
       }
       popover.menu modelbutton:hover, popover.menu modelbutton:selected {
-        background-color: ${m.bg-active};
+        background-color: ${m.hover};
         color: ${m.fg-main};
       }
     '';

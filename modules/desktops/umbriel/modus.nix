@@ -30,8 +30,8 @@
         tab_bar = {
           background = solid m.bg-dim;
           text = solid m.fg-dim;
-          active = solid m.accent;
-          active_text = solid m.on-accent;
+          active = solid m.selected;
+          active_text = solid m.on-selected;
           active_unfocused = solid m.bg-inactive;
           active_unfocused_text = solid m.fg-main;
           urgent = solid m.red;

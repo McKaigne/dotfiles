@@ -80,17 +80,22 @@ in rec {
     identifier = yellow-faint;
   };
 
-  # The three accents picked for the desktop: links and focus, a second
-  # accent, and a third.
-  accent = magenta-cooler;
-  accent2 = blue-warmer;
+  # Modus's own accents (accent-0, -1, -2): focus, links and indicators.
+  accent = blue-cooler;
+  accent2 = magenta-warmer;
   accent3 = cyan-cooler;
   on-accent = bg-main;
+  # Selected items and hover, as Modus draws them: dark blue and teal-grey
+  # behind the normal text, never a bright accent fill.
+  selected = bg-completion;
+  on-selected = fg-main;
+  hover = bg-hover;
 
-  # The 16 terminal colors: Modus's base hues, then its intense ones.
+  # Modus's 16 terminal colors (bg-term-*): base hues, then the warmer and
+  # cooler variants as the bright ones.
   ansi = [
-    bg-inactive red green yellow blue magenta cyan fg-dim
-    border red-intense green-intense yellow-intense blue-intense magenta-intense cyan-intense fg-main
+    "#000000" red green yellow blue magenta cyan "#a6a6a6"
+    "#595959" red-warmer green-cooler yellow-warmer blue-warmer magenta-cooler cyan-cooler "#ffffff"
   ];
 
   # "#79a8ff" -> "79a8ff"
@@ -119,19 +124,28 @@ in rec {
     blue-warmer = "#3548cf";
     magenta-cooler = "#531ab6";
     cyan-cooler = "#005f5f";
+    magenta-warmer = "#8f0075";
+    red-warmer = "#972500";
+    green-cooler = "#00663f";
+    yellow-warmer = "#884900";
+    bg-completion = "#c0deff";
+    bg-hover = "#b2e4dc";
     red-intense = "#d00000";
     green-intense = "#008900";
     yellow-intense = "#808000";
     blue-intense = "#0000ff";
     magenta-intense = "#dd22dd";
     cyan-intense = "#008899";
-    accent = blue-warmer;
-    accent2 = magenta-cooler;
-    accent3 = cyan-cooler;
+    accent = blue;
+    accent2 = magenta-warmer;
+    accent3 = cyan;
     on-accent = bg-main;
+    selected = bg-completion;
+    on-selected = fg-main;
+    hover = bg-hover;
     ansi = [
-      bg-inactive red green yellow blue magenta cyan fg-dim
-      border red-intense green-intense yellow-intense blue-intense magenta-intense cyan-intense fg-main
+      "#000000" red green yellow blue magenta cyan "#a6a6a6"
+      "#595959" red-warmer green-cooler yellow-warmer blue-warmer magenta-cooler cyan-cooler "#ffffff"
     ];
   };
 }

@@ -40,12 +40,12 @@ in {
         highlight-active-color = m.accent2;
         completion-bg = glass m.bg-dim;
         completion-fg = m.fg-main;
-        completion-highlight-bg = m.accent;
-        completion-highlight-fg = m.on-accent;
+        completion-highlight-bg = m.selected;
+        completion-highlight-fg = m.on-selected;
         index-bg = glass m.bg-main;
         index-fg = m.fg-main;
-        index-active-bg = m.accent;
-        index-active-fg = m.on-accent;
+        index-active-bg = m.selected;
+        index-active-fg = m.on-selected;
         render-loading-bg = glass m.bg-main;
         render-loading-fg = m.fg-main;
         recolor-lightcolor = clear m.bg-main;

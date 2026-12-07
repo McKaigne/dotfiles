@@ -30,14 +30,14 @@ in {
         button: ${m.bg-inactive};
         buttonText: ${m.fg-main};
         brightText: ${m.accent3};
-        highlight: ${m.accent};
-        highlightedText: ${m.on-accent};
+        highlight: ${m.selected};
+        highlightedText: ${m.on-selected};
       }
       QWidget {
         background-color: ${m.bg-main};
         color: ${m.fg-main};
-        selection-background-color: ${m.accent};
-        selection-color: ${m.on-accent};
+        selection-background-color: ${m.selected};
+        selection-color: ${m.on-selected};
       }
       QDockWidget::title {
         background-color: ${m.bg-dim};
@@ -58,7 +58,7 @@ in {
         padding: 4px 12px;
       }
       QPushButton:hover {
-        background-color: ${m.bg-active};
+        background-color: ${m.hover};
       }
       QPushButton:pressed {
         background-color: ${m.accent};

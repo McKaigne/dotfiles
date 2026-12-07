@@ -309,7 +309,7 @@ a cropped edge."
         (strong (nixmacs-shade 0.16))
         (salient (face-foreground 'link nil t))
         (background (face-background 'default nil t))
-        (selection (modus-themes-get-color-value 'bg-active))
+        (selection (modus-themes-get-color-value 'bg-completion))
         (border (modus-themes-get-color-value 'border)))
     (when (and (stringp text) (stringp faded) (stringp subtle) (stringp salient))
       (clrhash nixmacs-label-cache)
@@ -396,9 +396,6 @@ terminal's own background, so it gets the theme's for the derivation."
 (add-hook 'after-init-hook #'nixmacs-quiet-faces 90)
 
 (setq modus-themes-headings '((0 . (semibold 1.4)) (1 . (semibold 1.3)) (2 . (semibold 1.15)) (t . (semibold 1.0))))
-(setq modus-themes-common-palette-overrides
-      '((bg-completion bg-active)
-        (keybind magenta-cooler) (fg-link magenta-cooler) (underline-link magenta-cooler)))
 (load-theme 'modus-vivendi t)
 
 

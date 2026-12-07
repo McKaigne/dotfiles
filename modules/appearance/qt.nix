@@ -22,7 +22,7 @@
     qtPalette = text:
       builtins.concatStringsSep ", " [
         text m.bg-dim m.border m.bg-active m.bg-main m.bg-inactive text m.fg-main text m.bg-main m.bg-main
-        m.bg-main m.accent m.on-accent m.accent m.accent2 m.bg-dim
+        m.bg-main m.selected m.on-selected m.accent m.accent2 m.bg-dim
         m.bg-main m.bg-dim m.fg-main m.fg-dim m.accent
       ];
     qtColors = pkgs.writeText "modus-vivendi.conf" ''
@@ -55,7 +55,7 @@
       BackgroundNormal = rgb background;
       BackgroundAlternate = rgb alternate;
       DecorationFocus = rgb m.accent;
-      DecorationHover = rgb m.bg-active;
+      DecorationHover = rgb m.hover;
       ForegroundNormal = rgb m.fg-main;
       ForegroundInactive = rgb m.fg-dim;
       ForegroundActive = rgb m.accent;
@@ -79,11 +79,11 @@
       "Colors:Tooltip" = kdeGroup m.bg-dim m.bg-main;
       "Colors:Complementary" = kdeGroup m.bg-main m.bg-dim;
       "Colors:Selection" =
-        kdeGroup m.accent m.bg-completion
+        kdeGroup m.selected m.selected
         // {
-          ForegroundNormal = rgb m.on-accent;
-          ForegroundActive = rgb m.on-accent;
-          ForegroundInactive = rgb m.on-accent;
+          ForegroundNormal = rgb m.on-selected;
+          ForegroundActive = rgb m.on-selected;
+          ForegroundInactive = rgb m.on-selected;
         };
       WM = {
         activeBackground = rgb m.bg-dim;

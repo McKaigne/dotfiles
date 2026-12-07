@@ -117,10 +117,10 @@ in {
           fg = m.fg-main;
           bg = "-1";
           preview-bg = "-1";
-          "fg+" = m.on-accent;
-          "bg+" = m.accent;
+          "fg+" = m.on-selected;
+          "bg+" = m.selected;
           hl = m.accent;
-          "hl+" = m.on-accent;
+          "hl+" = m.accent;
           info = m.fg-dim;
           header = m.accent3;
           prompt = m.accent;

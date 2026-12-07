@@ -1,6 +1,6 @@
 # Qt widget rules the palette can't express: selected text in Modus's grey
-# region (selected items keep the accent), and menus in the dim shade with grey
-# hover. Qt menus stay square; only their items round. Used by qt.nix (through
+# region (selected items use the palette's dark blue), and menus in the dim
+# shade with Modus's teal-grey hover. Qt menus stay square; only their items round. Used by qt.nix (through
 # qt5ct/qt6ct) and OBS, which replaces the app style sheet with its own theme.
 # Ignored by import-tree (leading _).
 let
@@ -22,7 +22,7 @@ in ''
     border-radius: 4px;
   }
   QMenu::item:selected {
-    background-color: ${m.bg-active};
+    background-color: ${m.hover};
     color: ${m.fg-main};
   }
   QMenu::item:disabled {

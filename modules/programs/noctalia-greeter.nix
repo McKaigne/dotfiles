@@ -48,7 +48,7 @@
           on_surface_variant = m.fg-dim;
           outline = m.bg-inactive;
           shadow = m.bg-main;
-          hover = m.bg-active;
+          hover = m.hover;
           on_hover = m.fg-main;
         };
       };

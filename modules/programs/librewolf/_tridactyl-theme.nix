@@ -23,8 +23,8 @@ m: ''
     --tridactyl-header-second-bg: ${m.bg-dim};
     --tridactyl-header-third-bg: ${m.bg-main};
     --tridactyl-header-border-bottom: 1px solid ${m.border};
-    --tridactyl-of-bg: ${m.accent};
-    --tridactyl-of-fg: ${m.on-accent};
+    --tridactyl-of-bg: ${m.selected};
+    --tridactyl-of-fg: ${m.on-selected};
     --tridactyl-url-bg: transparent;
     --tridactyl-url-fg: ${m.accent};
 

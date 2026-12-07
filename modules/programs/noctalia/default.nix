@@ -36,7 +36,7 @@
       on_surface_variant = m.fg-dim;
       outline_variant = m.bg-inactive;
       shadow = m.bg-main;
-      hover = m.bg-active;
+      hover = m.hover;
       on_hover = m.fg-main;
       terminal = let
         names = ["black" "red" "green" "yellow" "blue" "magenta" "cyan" "white"];
