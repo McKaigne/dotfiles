@@ -13,6 +13,9 @@
   (when (display-graphic-p frame)
     (set-fontset-font t 'unicode (font-spec :family nixmacs-unicode-font) frame 'prepend)
     (set-fontset-font t '(#xe000 . #xffdd) (font-spec :family nixmacs-icon-font) frame 'prepend)
+    (set-fontset-font t '(#xf0000 . #xfffff) (font-spec :family nixmacs-icon-font) frame 'prepend)
+    (set-fontset-font t '(#x2800 . #x28ff) (font-spec :family (concat nixmacs-icon-font " Mono"))
+                      frame 'prepend)
     (set-fontset-font t 'emoji (font-spec :family "Noto Color Emoji") frame 'prepend)))
 
 (add-hook 'after-make-frame-functions #'nixmacs-fontsets)
