@@ -45,6 +45,19 @@ in {
       "tide_pwd_markers"
     ];
 
+    # Ly-sec's named colours, set as the exact Modus terminal hues.
+    m = import ../../appearance/_modus.nix;
+    names = ["black" "red" "green" "yellow" "blue" "magenta" "cyan" "white"];
+    modus = lib.listToAttrs (lib.imap0 (i: c: {
+        name = (lib.optionalString (i >= 8) "br") + builtins.elemAt names (lib.mod i 8);
+        value = m.bare c;
+      })
+      m.ansi);
+    modusItem = item:
+      if lib.hasInfix "_color" item.name && modus ? ${item.value}
+      then item // {value = modus.${item.value};}
+      else item;
+
     fishSingleQuote = s: "'${lib.replaceStrings ["'"] ["'\\''"] s}'";
 
     setUniversalVar = item:
@@ -57,7 +70,7 @@ in {
       else "set -U ${item.name} ${fishSingleQuote item.value}";
 
     tideVarInit = lib.concatStringsSep "\n" (
-      lib.filter (s: s != "") (map (l: setUniversalVar (splitSetuvar l)) setuvarLines)
+      lib.filter (s: s != "") (map (l: setUniversalVar (modusItem (splitSetuvar l))) setuvarLines)
     );
     tideVarsHash = builtins.hashString "sha256" tideVarInit;
   in {
