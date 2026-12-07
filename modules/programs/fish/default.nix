@@ -53,10 +53,36 @@ in {
         value = m.bare c;
       })
       m.ansi);
+    # The path and prompt character in the desktop accents.
+    tideAccents = {
+      tide_pwd_color_anchors = m.accent;
+      tide_pwd_color_dirs = m.fg-dim;
+      tide_pwd_color_truncated_dirs = m.border;
+      tide_character_color = m.accent;
+      tide_character_color_failure = m.red;
+      tide_git_color_untracked = m.accent2;
+      tide_nix_shell_color = m.accent2;
+    };
+    # Tide's bright colours as Modus's normal hues, not the terminal's intense ones.
+    tideBright = {
+      brred = m.red;
+      brgreen = m.green;
+      bryellow = m.yellow-warmer;
+      brblue = m.blue-warmer;
+      brmagenta = m.magenta-cooler;
+      brcyan = m.cyan;
+      brwhite = m.fg-main;
+      brblack = m.border;
+    };
+
     # Segment backgrounds a step darker than terminal black, to sit on the glass.
     modusItem = item:
-      if lib.hasInfix "_bg_color" item.name && item.value == "black"
+      if tideAccents ? ${item.name}
+      then item // {value = m.bare tideAccents.${item.name};}
+      else if lib.hasInfix "_bg_color" item.name && item.value == "black"
       then item // {value = m.bare m.bg-dim;}
+      else if lib.hasInfix "_color" item.name && tideBright ? ${item.value}
+      then item // {value = m.bare tideBright.${item.value};}
       else if lib.hasInfix "_color" item.name && modus ? ${item.value}
       then item // {value = modus.${item.value};}
       else item;
