@@ -306,7 +306,14 @@
                "cmake --build build -j11"
              "cmake -S . -B build && cmake --build build -j11"))
           ((funcall has "Cargo.toml") "cargo build")
-          ((funcall has "go.mod") "go build ./...")
+          ;; `go build ./...' only checks the packages compile and keeps no binary;
+          ;; build the main package at the root, after templ when the module uses it.
+          ((funcall has "go.mod")
+           (concat (and (with-temp-buffer
+                          (insert-file-contents (expand-file-name "go.mod" root))
+                          (search-forward "github.com/a-h/templ" nil t))
+                        "templ generate && ")
+                   (if (funcall has "main.go") "go build ." "go build ./...")))
           ((or (funcall has "Makefile") (funcall has "makefile") (funcall has "GNUmakefile"))
            "make -k -j11")
           ((funcall has "meson.build") "meson compile -C build")
