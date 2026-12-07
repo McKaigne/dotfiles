@@ -80,12 +80,13 @@ in {
     };
 
     # No segment backgrounds: plain coloured text on the terminal's glass,
-    # spaces between segments instead of powerline arrows and end caps.
+    # Tide's long grey slash between segments instead of powerline arrows,
+    # and no end caps.
     tidePlain = {
-      tide_left_prompt_separator_diff_color = " ";
-      tide_left_prompt_separator_same_color = " ";
-      tide_right_prompt_separator_diff_color = " ";
-      tide_right_prompt_separator_same_color = " ";
+      tide_left_prompt_separator_diff_color = "╱";
+      tide_left_prompt_separator_same_color = "╱";
+      tide_right_prompt_separator_diff_color = "╱";
+      tide_right_prompt_separator_same_color = "╱";
       tide_left_prompt_prefix = "";
       tide_left_prompt_suffix = " ";
       tide_right_prompt_prefix = " ";
