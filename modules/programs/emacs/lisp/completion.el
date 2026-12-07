@@ -175,7 +175,8 @@
   (vertico-posframe-poshandler #'nixmacs-posframe-top-center)
   (vertico-posframe-size-function #'nixmacs-posframe-size)
   (vertico-posframe-border-width 1)
-  (vertico-posframe-parameters '((left-fringe . 12) (right-fringe . 12)))
+  (vertico-posframe-parameters '((left-fringe . 12) (right-fringe . 12)
+                                 (alpha-background . 100)))
   :config
   (face-spec-set 'vertico-posframe
                  `((t :background ,(modus-themes-get-color-value 'bg-dim)))
