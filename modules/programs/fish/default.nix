@@ -53,8 +53,11 @@ in {
         value = m.bare c;
       })
       m.ansi);
+    # Segment backgrounds a step darker than terminal black, to sit on the glass.
     modusItem = item:
-      if lib.hasInfix "_color" item.name && modus ? ${item.value}
+      if lib.hasInfix "_bg_color" item.name && item.value == "black"
+      then item // {value = m.bare m.bg-dim;}
+      else if lib.hasInfix "_color" item.name && modus ? ${item.value}
       then item // {value = modus.${item.value};}
       else item;
 
