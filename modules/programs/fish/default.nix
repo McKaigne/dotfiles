@@ -79,72 +79,11 @@ in {
       functions.fish_user_key_bindings.body = builtins.readFile ./data/fish_user_key_bindings.fish;
     };
 
-    # Starship's Jetpack preset: a short left side ending in ◎, the path, git
-    # and versions on the right in italics, drawn in Modus colours with the
-    # path and prompt character in the main accent.
+    # Starship's Jetpack preset, unchanged.
     programs.starship = {
       enable = true;
       enableTransience = true;
-      settings = lib.recursiveUpdate (builtins.fromTOML (builtins.readFile ./data/jetpack.toml)) {
-        add_newline = false;
-        continuation_prompt = "[▸▹ ](${m.border})";
-        character = {
-          success_symbol = "[◎](bold italic ${m.accent})";
-          error_symbol = "[○](italic ${m.red})";
-          vimcmd_symbol = "[■](italic ${m.fg-dim})";
-        };
-        username = {
-          show_always = true;
-          style_user = "italic ${m.fg-main}";
-          style_root = "bold italic ${m.red}";
-        };
-        directory = {
-          style = "italic ${m.fg-dim}";
-          read_only_style = m.red;
-          before_repo_root_style = "italic ${m.fg-dim}";
-          repo_root_style = "bold italic ${m.accent}";
-          repo_root_format = "[$before_root_path]($before_repo_root_style)[$repo_root]($repo_root_style)[$path]($style)[$read_only]($read_only_style) [△](bold ${m.accent2})";
-        };
-        git_branch = {
-          ignore_branches = [];
-          style = "italic ${m.accent2}";
-        };
-        git_status = {
-          style = "italic ${m.border}";
-          conflicted = "[◪◦](italic ${m.magenta-warmer})";
-          ahead = "[▴│[\${count}](bold ${m.fg-main})│](italic ${m.green})";
-          behind = "[▿│[\${count}](bold ${m.fg-main})│](italic ${m.red})";
-          diverged = "[◇ ▴┤[\${ahead_count}](${m.fg-main})│▿┤[\${behind_count}](${m.fg-main})│](italic ${m.magenta-warmer})";
-          untracked = "[◌◦](italic ${m.accent})";
-          stashed = "[◃◈](italic ${m.fg-dim})";
-          modified = "[●◦](italic ${m.yellow-warmer})";
-          staged = "[▪┤[$count](bold ${m.fg-main})│](italic ${m.cyan})";
-          renamed = "[◎◦](italic ${m.blue-warmer})";
-          deleted = "[✕](italic ${m.red})";
-        };
-        git_metrics = {
-          added_style = "italic ${m.green}";
-          deleted_style = "italic ${m.red}";
-        };
-        cmd_duration.format = "[◄ $duration ](italic ${m.fg-dim})";
-        jobs = {
-          style = m.fg-dim;
-          symbol = "[▶](italic ${m.accent})";
-        };
-        sudo.style = "bold italic ${m.red}";
-        localip.format = " ◯[$localipv4](bold ${m.accent2})";
-        time = {
-          format = "[ $time]($style)";
-          style = "italic ${m.border}";
-        };
-        nix_shell = {
-          style = "bold italic ${m.accent2}";
-          impure_msg = "[⌽](bold ${m.red})";
-          pure_msg = "[⌾](bold ${m.green})";
-          unknown_msg = "[◌](bold ${m.yellow-warmer})";
-          format = "[$symbol nix⎪$state⎪]($style) [$name](italic ${m.fg-dim})";
-        };
-      };
+      settings = builtins.fromTOML (builtins.readFile ./data/jetpack.toml);
     };
 
     # fish_variables must be writable; a nix-store symlink breaks universal var updates
