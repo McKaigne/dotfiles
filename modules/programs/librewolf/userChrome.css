@@ -9,6 +9,9 @@
   --lwt-accent-color: var(--theme-bg) !important;
   --lwt-text-color: var(--theme-fg) !important;
   --focus-outline-color: @ACCENT@ !important;
+  /* The line between the toolbars, the sidebar and the page: solid grey
+     (Firefox draws it half see-through, which shows the wallpaper). */
+  --chrome-content-separator-color: @BORDER@ !important;
   --toolbar-field-focus-border-color: @BORDER@ !important;
   --toolbarbutton-icon-fill-attention: @ACCENT@ !important;
   --tab-loading-fill: @ACCENT@ !important;
@@ -102,7 +105,7 @@ browser {
 /* The address field: solid in the palette's dim shade with a thin grey
    border and barely rounded corners, like Emacs's floating prompt; no glass,
    so the wallpaper doesn't tint it, and no blue ring when focused. */
-#urlbar-background,
+.urlbar-background,
 #searchbar {
   background-color: var(--theme-card) !important;
   border: 1px solid @BORDER@ !important;
@@ -111,8 +114,8 @@ browser {
   box-shadow: none !important;
 }
 
-#urlbar[focused] > #urlbar-background,
-#urlbar[open] > #urlbar-background,
+#urlbar[focused] .urlbar-background,
+#urlbar[open] .urlbar-background,
 #searchbar:focus-within {
   outline: none !important;
   box-shadow: none !important;

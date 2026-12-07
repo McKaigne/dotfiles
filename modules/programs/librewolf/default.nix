@@ -84,18 +84,17 @@ in {
             installation_mode = "force_installed";
             install_url = "https://addons.mozilla.org/firefox/downloads/latest/socialfocus/latest.xpi";
           };
-          # Bonjourr, the new tab page.
-          "{4f391a9e-8717-4ba6-a5b1-488a34931fcb}" = {
-            installation_mode = "force_installed";
-            install_url = xpiPath ff.bonjourr-startpage;
-          };
+          # Bonjourr, the old new tab page: uninstalled.
+          "{4f391a9e-8717-4ba6-a5b1-488a34931fcb}".installation_mode = "blocked";
+          # Catppuccin Mocha, left over from an old setup; its colours showed
+          # through userChrome.css. Firefox's dark theme underneath instead.
+          "{7aa7c68a-141f-45c9-a1c6-6e7382debbe1}".installation_mode = "blocked";
         };
 
-        # uBlock's dashboard and popup in its dark theme, accented Modus blue.
+        # uBlock keeps settings it was once given; put back its own look.
         "3rdparty".Extensions."uBlock0@raymondhill.net".userSettings = [
-          ["uiTheme" "dark"]
-          ["uiAccentCustom" "true"]
-          ["uiAccentCustom0" (import ../../appearance/_modus.nix).accent]
+          ["uiTheme" "auto"]
+          ["uiAccentCustom" "false"]
         ];
 
         Preferences = {
@@ -208,6 +207,19 @@ in {
             Value = true;
             Status = "locked";
           };
+          "extensions.activeThemeID" = {
+            Value = "firefox-compact-dark@mozilla.org";
+            Status = "locked";
+          };
+          # New tabs and new windows open on a blank page.
+          "browser.newtabpage.enabled" = {
+            Value = false;
+            Status = "locked";
+          };
+          "browser.startup.homepage" = {
+            Value = "about:blank";
+            Status = "locked";
+          };
           "browser.startup.page" = {
             Value = 3;
             Status = "locked";
@@ -269,30 +281,6 @@ in {
         m.accent
         m.bg-active
       ] (builtins.readFile file);
-
-    # Dark Reader hard-codes its teal UI colours, so recolour its own
-    # stylesheets at build time: each of its colours maps to a Modus one as
-    # a background ("bg") or as text, borders and icons ("fg").
-    darkreaderUi = pkgs.runCommand "darkreader-modus.css" {
-      nativeBuildInputs = [pkgs.unzip pkgs.python3];
-      colours = builtins.toJSON {
-        "20,30,36" = { bg = m.bg-main; fg = m.bg-main; };
-        "25,57,69" = { bg = m.bg-dim; fg = m.border; };
-        "49,110,125" = { bg = m.bg-completion; fg = m.accent; };
-        "83,161,179" = { bg = m.bg-completion; fg = m.accent; };
-        "117,180,194" = { bg = m.bg-completion; fg = m.accent; };
-        "37,84,97" = { bg = m.bg-inactive; fg = m.border; };
-        "233,108,76" = { bg = m.bg-red-intense; fg = m.red; };
-        "219,66,69" = { bg = m.bg-red-intense; fg = m.red; };
-        "59,192,119" = { bg = m.bg-added; fg = m.green; };
-        "138,143,146" = { bg = m.bg-inactive; fg = m.fg-dim; };
-      };
-      passAsFile = ["colours"];
-    } ''
-      unzip -q "${ff.darkreader}/share/mozilla/extensions/{ec8030f7-c20a-464f-9b0e-13a3a9e97384}/${ff.darkreader.addonId}.xpi" 'ui/*' -d xpi
-      python3 -I ${./_recolor.py} "$coloursPath" 'moz-extension://[^/]+/ui/(popup|options)/index\\.html.*' \
-        xpi/ui/popup/style.css xpi/ui/options/style.css > $out
-    '';
 
     # Dark Reader's whole theme with Modus's black and white for sites. An
     # import replaces the whole theme, so the rest are its defaults.
@@ -416,7 +404,6 @@ in {
             ff.sidebery
             ff.darkreader
             ff.stylus
-            ff.bonjourr-startpage
           ];
         };
         # Brave Search by default, with its own index; @b picks it too.
@@ -437,7 +424,6 @@ in {
         userContent = lib.concatStringsSep "\n" [
           (fillCss ./userContent.css)
           (import ./_extensions-css.nix m)
-          (builtins.readFile darkreaderUi)
         ];
       };
     };

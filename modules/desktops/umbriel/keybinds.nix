@@ -63,6 +63,14 @@
       value = once action // {submap = "reset";};
     };
 
+    # Screenshots lift LibreWolf's capture block for one shot (_capture.sh).
+    capture = lib.getExe (pkgs.writeShellApplication {
+      name = "umbriel-capture";
+      runtimeInputs = [pkgs.jq (pkgs.tesseract.override {enableLanguages = ["eng"];}) pkgs.wl-clipboard pkgs.libnotify pkgs.noctalia];
+      text = builtins.readFile ./_capture.sh;
+    });
+    shot = args: spawn "${capture} ${args}";
+
     copy = "--copy-to-clipboard --no-save-to-file";
     copyAndSave = "--copy-to-clipboard --save-to-file";
   in {
@@ -168,13 +176,14 @@
         # "Mod+Ctrl+Shift+Down" = "column-move-to-output-down";
 
         # --- Capture: clipboard by default, Shift+Print also saves a file
-        "Mod+S" = msg "screenshot-region ${copy}";
-        "Mod+Shift+S" = msg "screenshot-region --annotate ${copy}";
+        "Mod+S" = shot "screenshot-region ${copy}";
+        "Mod+Shift+S" = shot "screenshot-region --annotate ${copy}";
         "Mod+Ctrl+S" = msg "annotate ${copy}"; # draw on the live screen
-        "Print" = msg "screenshot-fullscreen ${copy}";
-        "Mod+Print" = msg "screenshot-window ${copy}";
-        "Shift+Print" = msg "screenshot-fullscreen ${copyAndSave}";
-        "Mod+Shift+Print" = msg "screenshot-window ${copyAndSave}";
+        "Mod+Alt+S" = shot "--ocr screenshot-region --no-copy-to-clipboard --no-save-to-file --no-annotate"; # copy the text in a region
+        "Print" = shot "screenshot-fullscreen ${copy}";
+        "Mod+Print" = shot "screenshot-window ${copy}";
+        "Shift+Print" = shot "screenshot-fullscreen ${copyAndSave}";
+        "Mod+Shift+Print" = shot "screenshot-window ${copyAndSave}";
 
         # --- A: quick settings and the radios in them
         "Mod+A" = msg "panel-toggle control-center"; # (Win+A)

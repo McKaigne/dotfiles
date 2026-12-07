@@ -26,3 +26,10 @@
     background: transparent !important;
   }
 }
+
+/* The blank new tab in the theme background rather than see-through. */
+@-moz-document url("about:blank") {
+  html {
+    background: @BG@ !important;
+  }
+}
