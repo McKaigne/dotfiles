@@ -131,6 +131,10 @@ With HERE, open it in `default-directory' instead."
   :commands (helpful-callable helpful-variable helpful-key helpful-command
              helpful-at-point))
 
+(use-package eww
+  :custom
+  (eww-search-prefix "https://search.brave.com/search?q="))
+
 (defvar-local nixmacs-markdown-preview-source nil)
 
 (defun nixmacs-markdown-render-code (dom)

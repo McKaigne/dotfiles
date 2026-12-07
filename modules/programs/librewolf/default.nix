@@ -419,6 +419,18 @@ in {
             ff.bonjourr-startpage
           ];
         };
+        # Brave Search by default, with its own index; @b picks it too.
+        search = {
+          force = true;
+          default = "brave";
+          privateDefault = "brave";
+          engines.brave = {
+            name = "Brave";
+            urls = [{template = "https://search.brave.com/search?q={searchTerms}";}];
+            icon = "https://search.brave.com/favicon.ico";
+            definedAliases = ["@b"];
+          };
+        };
         # Written to user.js, so the toolbar resets to this on every start.
         settings."browser.uiCustomization.state" = toolbar;
         userChrome = fillCss ./userChrome.css;

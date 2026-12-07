@@ -13,7 +13,7 @@
       enable = true;
 
       defaultSearchProviderEnabled = true;
-      defaultSearchProviderSearchURL = "https://www.google.com/search?q={searchTerms}";
+      defaultSearchProviderSearchURL = "https://search.brave.com/search?q={searchTerms}";
 
       # Kept barebones: Helium is here for the Akko web driver and VIA, so
       # Dark Reader is its only extension. It ships uBlock Origin built in.
@@ -29,8 +29,8 @@
         RestoreOnStartup = 1;
         # Nothing typed in the address bar leaves the machine before Enter.
         SearchSuggestEnabled = false;
-        DefaultSearchProviderName = "Google";
-        DefaultSearchProviderKeyword = "google.com";
+        DefaultSearchProviderName = "Brave";
+        DefaultSearchProviderKeyword = "brave";
 
         SiteSearchSettings = [
           {
