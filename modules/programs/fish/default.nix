@@ -79,29 +79,11 @@ in {
       brblack = m.border;
     };
 
-    # No segment backgrounds: plain coloured text on the terminal's glass,
-    # Tide's long grey slash between segments instead of powerline arrows,
-    # and no end caps.
-    tidePlain = {
-      tide_left_prompt_separator_diff_color = "╱";
-      tide_left_prompt_separator_same_color = "╱";
-      tide_right_prompt_separator_diff_color = "╱";
-      tide_right_prompt_separator_same_color = "╱";
-      tide_left_prompt_prefix = "";
-      tide_left_prompt_suffix = " ";
-      tide_right_prompt_prefix = " ";
-      tide_right_prompt_suffix = "";
-    };
-
     modusItem = item:
       if builtins.elem item.name tideIcons
       then item // {value = accentIcon item.value;}
       else if tideAccents ? ${item.name}
       then item // {value = m.bare tideAccents.${item.name};}
-      else if tidePlain ? ${item.name}
-      then item // {value = tidePlain.${item.name};}
-      else if lib.hasInfix "_bg_color" item.name
-      then item // {value = "normal";}
       else if lib.hasInfix "_color" item.name && tideBright ? ${item.value}
       then item // {value = m.bare tideBright.${item.value};}
       else if lib.hasInfix "_color" item.name && modus ? ${item.value}
