@@ -74,7 +74,7 @@
         (t (narrow-to-defun))))
 
 (defun nixmacs-kill-all-buffers ()
-  "Kill every buffer and show the dashboard."
+  "Kill every buffer and show the splash."
   (interactive)
   (when (yes-or-no-p "Kill all buffers? ")
     (save-some-buffers)

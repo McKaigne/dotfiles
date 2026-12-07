@@ -285,7 +285,7 @@ wrap in a tag, a function call or bold markup."
         meow--kbd-join-sexp #'ignore)
   (dolist (entry '((ghostel-mode . insert)
                    (eshell-mode . insert)
-                   (dashboard-mode . motion)
+                   (nixmacs-splash-mode . motion)
                    (dired-mode . motion)
                    (help-mode . motion)
                    (helpful-mode . motion)
@@ -370,7 +370,7 @@ wrap in a tag, a function call or bold markup."
 (defun nixmacs-escape-motion ()
   "Leave the tool buffer shown in this window."
   (interactive)
-  (cond ((derived-mode-p 'dashboard-mode) (nixmacs-quit-dashboard))
+  (cond ((derived-mode-p 'nixmacs-splash-mode) (nixmacs-quit-dashboard))
         ((and (derived-mode-p 'dired-mode) (fboundp 'dirvish-curr) (dirvish-curr))
          (dirvish-quit))
         ((derived-mode-p 'org-agenda-mode) (org-agenda-quit))

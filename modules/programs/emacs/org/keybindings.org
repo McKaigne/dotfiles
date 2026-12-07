@@ -7,7 +7,7 @@
 * Reading the keys
 
 Meow edits: normal state for commands, insert state for typing (~i~ before,
-~a~ after), motion state in tool buffers (dashboard, dirvish, help, magit,
+~a~ after), motion state in tool buffers (splash, dirvish, help, magit,
 agenda). ~SPC ?~ shows Meow's cheatsheet (QWERTY layout).
 
 ~SPC~ starts Meow's keypad. The menus below are the leader; these keys are
@@ -35,7 +35,7 @@ letter to force it plain: ~SPC h SPC f~ is ~C-h f~ (plain ~SPC h f~ is
 |-------------------------+---------------------------------------------|
 | ~Esc~                   | leave a menu, prompt or popup; insert → normal |
 | ~C-.~                   | embark: act on the thing at point (GUI)     |
-| ~F2~                    | dashboard                                   |
+| ~F2~                    | splash                                      |
 | ~C-h f~ ~v~ ~k~ ~x~     | helpful: function, variable, key, command   |
 | ~C-x C-d~               | in a prompt: jump to a recent directory     |
 | ~C-x C-j~               | in a prompt: jump to a file from there      |

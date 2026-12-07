@@ -35,35 +35,73 @@
   (setq buffer-read-only t)
   (goto-char (point-min)))
 
-(defun nixmacs-dashboard-init-info ()
-  "Return the dashboard's startup line, naming Nixmacs."
-  (string-replace "Emacs" "Nixmacs" (dashboard-init--info)))
+(defvar nixmacs-splash-buffer-name "*splash*")
+
+(defvar-keymap nixmacs-splash-mode-map
+  :parent special-mode-map
+  "H" #'nixmacs-browse-homepage
+  "O" #'nixmacs-restore-session
+  "S" #'nixmacs-open-settings
+  "U" #'nixmacs-update-system
+  "?" #'nixmacs-open-keybindings
+  "g" #'nixmacs-splash-draw
+  "q" #'nixmacs-quit-dashboard
+  "<escape>" #'nixmacs-quit-dashboard)
+
+(define-derived-mode nixmacs-splash-mode special-mode "Splash"
+  "The NANO-style start page: a centered title and subtitle."
+  (setq-local mode-line-format nil
+              header-line-format nil
+              cursor-type nil
+              global-hl-line-mode nil))
+
+(defun nixmacs-splash-draw ()
+  "Draw the splash centered in the window showing it."
+  (interactive)
+  (with-current-buffer (get-buffer-create nixmacs-splash-buffer-name)
+    (unless (derived-mode-p 'nixmacs-splash-mode)
+      (nixmacs-splash-mode))
+    (let* ((inhibit-read-only t)
+           (window (get-buffer-window (current-buffer) t))
+           (height (if window (window-body-height window) 24))
+           (center (lambda (text face)
+                     (insert (propertize " " 'display
+                                         `(space :align-to (- center ,(/ (length text) 2.0))))
+                             (propertize text 'face face)
+                             "\n"))))
+      (erase-buffer)
+      (insert (make-string (max 0 (1- (/ height 2))) ?\n))
+      (funcall center "Nixmacs" 'nixmacs-strong)
+      (funcall center "Enjoy Programming & Writing" 'nixmacs-faded)
+      (goto-char (point-min)))
+    (current-buffer)))
 
 (defun nixmacs-open-dashboard ()
-  "Show the dashboard in a single window."
+  "Show the splash in a single window."
   (interactive)
   (when (length> (window-list-1) 1)
     (setq nixmacs-dashboard-recover-layout t)
     (delete-other-windows))
-  (dashboard-open))
+  (switch-to-buffer (get-buffer-create nixmacs-splash-buffer-name))
+  (nixmacs-splash-draw))
 
 (defun nixmacs-real-buffer-p (buffer)
-  "Return non-nil when BUFFER is one worth going back to from the dashboard."
-  (and (not (equal (buffer-name buffer) dashboard-buffer-name))
+  "Return non-nil when BUFFER is one worth going back to from the splash."
+  (and (not (equal (buffer-name buffer) nixmacs-splash-buffer-name))
        (or (buffer-file-name buffer)
            (not (string-match-p "\\`[ *]" (buffer-name buffer)))
            (with-current-buffer buffer (derived-mode-p 'ghostel-mode)))))
 
 (defun nixmacs-kill-buffer ()
-  "Kill this buffer; show the dashboard when no real buffer is left."
+  "Kill this buffer; show the splash when no real buffer is left."
   (interactive)
   (kill-current-buffer)
   (unless (seq-some #'nixmacs-real-buffer-p (buffer-list))
     (nixmacs-open-dashboard)))
 
 (defun nixmacs-quit-dashboard ()
-  "Close the dashboard and bring back the previous layout.
-Stay on the dashboard when there is no real buffer to go back to."
+  "Close the splash and bring back the previous layout.
+Stay on the splash when there is no real buffer to go back to."
   (interactive)
   (when (seq-some #'nixmacs-real-buffer-p (buffer-list))
     (quit-window t)
@@ -73,72 +111,13 @@ Stay on the dashboard when there is no real buffer to go back to."
       (unless (nixmacs-real-buffer-p (window-buffer))
         (switch-to-buffer (seq-find #'nixmacs-real-buffer-p (buffer-list)))))))
 
-(use-package dashboard
-  :demand t
-  :bind (("<f2>" . nixmacs-open-dashboard)
-         :map dashboard-mode-map
-         ("H" . nixmacs-browse-homepage)
-         ("O" . nixmacs-restore-session)
-         ("S" . nixmacs-open-settings)
-         ("U" . nixmacs-update-system)
-         ("?" . nixmacs-open-keybindings)
-         ("g" . dashboard-refresh-buffer)
-         ("q" . nixmacs-quit-dashboard)
-         ("<escape>" . nixmacs-quit-dashboard))
-  :hook (dashboard-mode . (lambda () (setq-local global-hl-line-mode nil)))
-  :custom
-  (dashboard-banner-logo-title "Enjoy Programming & Writing")
-  (dashboard-startup-banner (expand-file-name "splash.txt" nixmacs-config-directory))
-  (dashboard-page-separator "\n\n")
-  (dashboard-init-info #'nixmacs-dashboard-init-info)
-  (dashboard-projects-backend 'project-el)
-  (dashboard-path-style 'truncate-middle)
-  (dashboard-path-max-length 60)
-  (dashboard-center-content t)
-  (dashboard-vertically-center-content t)
-  (dashboard-show-shortcuts nil)
-  (dashboard-items '((recents . 10) (bookmarks . 5) (projects . 5)))
-  (dashboard-startupify-list '(dashboard-insert-banner
-                               dashboard-insert-newline
-                               dashboard-insert-banner-title
-                               dashboard-insert-newline
-                               dashboard-insert-navigator
-                               dashboard-insert-newline
-                               dashboard-insert-init-info
-                               dashboard-insert-items))
-  (dashboard-set-file-icons nil)
-  (dashboard-set-heading-icons nil)
-  :config
-  (setq dashboard-navigator-buttons
-        '((("" "Homepage" "Visit homepage (H)"
-             (lambda (&rest _) (nixmacs-browse-homepage)))
-            ("" "Restore" "Restore previous session (O)"
-             (lambda (&rest _) (nixmacs-restore-session)))
-            ("" "Settings" "Open this Nixmacs config (S)"
-             (lambda (&rest _) (nixmacs-open-settings)))
-            ("" "Update" "Rebuild the system: nh os switch (U)"
-             (lambda (&rest _) (nixmacs-update-system)))
-            ("" "Keys" "Key reference (?)"
-             (lambda (&rest _) (nixmacs-open-keybindings)))))))
+(keymap-global-set "<f2>" #'nixmacs-open-dashboard)
 
-(defun nixmacs-dashboard-redraw (&rest _)
-  "Draw the dashboard again, sized to a graphical window showing it."
-  (when-let* ((buffer (get-buffer dashboard-buffer-name))
-              (window (seq-find (lambda (window)
-                                  (display-graphic-p (window-frame window)))
-                                (get-buffer-window-list buffer nil t))))
-    (with-selected-window window
-      (dashboard-insert-startupify-lists t))))
+(defun nixmacs-splash-redraw (&rest _)
+  "Draw the splash again when a window shows it."
+  (when (get-buffer-window nixmacs-splash-buffer-name t)
+    (nixmacs-splash-draw)))
 
-(defun nixmacs-dashboard-buffer ()
-  "Return the freshly drawn dashboard buffer."
-  (dashboard-insert-startupify-lists t)
-  (get-buffer dashboard-buffer-name))
-
-(setq initial-buffer-choice #'nixmacs-dashboard-buffer)
-(add-hook 'window-size-change-functions
-          (lambda (frame)
-            (when (get-buffer-window dashboard-buffer-name frame)
-              (nixmacs-dashboard-redraw))))
-(add-hook 'enable-theme-functions #'nixmacs-dashboard-redraw 95)
-(add-hook 'server-after-make-frame-hook #'nixmacs-dashboard-redraw)
+(setq initial-buffer-choice #'nixmacs-splash-draw)
+(add-hook 'window-size-change-functions #'nixmacs-splash-redraw)
+(add-hook 'server-after-make-frame-hook #'nixmacs-splash-redraw)

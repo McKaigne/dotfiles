@@ -162,7 +162,6 @@
           diff-hl
           ghostel
           dirvish
-          dashboard
           nano-modeline
           svg-lib
           svg-tag-mode
@@ -283,7 +282,6 @@
         recursive = true;
         force = true;
       };
-      "emacs/splash.txt".source = ./splash.txt;
       "emacs/paths.el".text = ''
         ;;; paths.el -*- lexical-binding: t -*-
         (defvar nixmacs-tools-directory "${tools}/bin")

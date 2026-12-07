@@ -338,14 +338,6 @@ a cropped edge."
       (nixmacs-set-face 'nano-modeline-status :inherit 'bold :foreground
                          (face-background 'default nil t) :background faded)
       (nixmacs-set-face 'minibuffer-prompt :inherit 'nixmacs-faded :foreground 'unspecified
-                         :weight 'normal)
-      (nixmacs-set-face 'dashboard-text-banner :inherit 'nixmacs-salient :foreground 'unspecified)
-      (dolist (face '(dashboard-banner-logo-title dashboard-footer-face
-                      dashboard-footer-icon-face dashboard-navigator))
-        (nixmacs-set-face face :inherit 'nixmacs-faded :foreground 'unspecified
-                           :slant 'normal))
-      (nixmacs-set-face 'dashboard-heading :inherit 'nixmacs-strong :foreground 'unspecified)
-      (nixmacs-set-face 'dashboard-items-face :inherit nil :foreground text
                          :weight 'normal))))
 
 (add-hook 'enable-theme-functions #'nixmacs-quiet-faces 90)
@@ -565,7 +557,7 @@ a cropped edge."
   "Let point reach every line of this buffer's window."
   (setq-local scroll-margin 0))
 
-(dolist (hook '(ghostel-mode-hook dashboard-mode-hook minibuffer-setup-hook))
+(dolist (hook '(ghostel-mode-hook minibuffer-setup-hook))
   (add-hook hook #'nixmacs-free-scroll))
 
 (use-package ultra-scroll
