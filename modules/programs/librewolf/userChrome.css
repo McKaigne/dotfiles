@@ -9,9 +9,6 @@
   --lwt-accent-color: var(--theme-bg) !important;
   --lwt-text-color: var(--theme-fg) !important;
   --focus-outline-color: @ACCENT@ !important;
-  /* The line between the toolbars, the sidebar and the page: solid grey
-     (Firefox draws it half see-through, which shows the wallpaper). */
-  --chrome-content-separator-color: @BORDER@ !important;
   --toolbar-field-focus-border-color: @BORDER@ !important;
   --toolbarbutton-icon-fill-attention: @ACCENT@ !important;
   --tab-loading-fill: @ACCENT@ !important;
@@ -37,8 +34,9 @@
   font-family: "Roboto Mono", monospace !important;
 }
 
-/* Square the page frame and the sidebar (Sidebery): no rounded corner (or
-   inset shadow) where the web page meets the toolbar and sidebar. */
+/* Square the page frame and the sidebar (Sidebery): no rounded corner,
+   inset shadow or separator line where the web page meets the toolbar and
+   sidebar, so the three run into each other seamlessly. */
 #sidebar-box,
 #sidebar,
 #sidebar-main,
@@ -47,7 +45,9 @@
 #tabbrowser-tabpanels,
 .browserContainer,
 .browserStack,
-browser {
+browser,
+#navigator-toolbox {
+  border: none !important;
   border-radius: 0px !important;
   box-shadow: none !important;
   outline: none !important;
@@ -102,12 +102,13 @@ browser {
   box-shadow: none !important;
 }
 
-/* The address field: solid in the palette's dim shade with a thin grey
-   border and barely rounded corners, like Emacs's floating prompt; no glass,
-   so the wallpaper doesn't tint it, and no blue ring when focused. */
+/* The address field: clear over the toolbar's glass, with a thin grey
+   border and barely rounded corners, like Emacs's floating prompt, and no
+   blue ring when focused. Solid in the palette's dim shade while its
+   suggestions are open, so they stay readable over the page. */
 .urlbar-background,
 #searchbar {
-  background-color: var(--theme-card) !important;
+  background-color: transparent !important;
   border: 1px solid @BORDER@ !important;
   border-radius: 4px !important;
   outline: none !important;
@@ -121,13 +122,17 @@ browser {
   box-shadow: none !important;
 }
 
+#urlbar[open] .urlbar-background {
+  background-color: var(--theme-card) !important;
+}
+
 /* The selected suggestion, search-mode chip and field buttons in grey
    instead of the accent. */
 #urlbar {
   --urlbar-container-border-radius: 4px !important;
   --toolbarbutton-border-radius: 4px !important;
-  --toolbar-field-background-color: var(--theme-card) !important;
-  --toolbar-field-focus-background-color: var(--theme-card) !important;
+  --toolbar-field-background-color: transparent !important;
+  --toolbar-field-focus-background-color: transparent !important;
   --urlbarView-highlight-background: @ACTIVE@ !important;
   --urlbarView-highlight-color: var(--theme-fg) !important;
   --urlbarView-hover-background: color-mix(in srgb, @ACTIVE@ 50%, transparent) !important;
