@@ -34,6 +34,11 @@ in {
       godot
     ];
 
+    # Castor's firmware keeps putting its own disk entry first, and that
+    # entry starts \EFI\BOOT\BOOTX64.EFI; GRUB installs itself there.
+    boot.loader.grub.efiInstallAsRemovable = true;
+    boot.loader.efi.canTouchEfiVariables = false;
+
     boot.kernelParams = [
       "nowatchdog"
       "i915.enable_fbc=1"

@@ -21,7 +21,7 @@
         cp $out/icons/arch.png $out/icons/nixos.png
       '';
     };
-    boot.loader.efi.canTouchEfiVariables = true;
+    boot.loader.efi.canTouchEfiVariables = lib.mkDefault true;
 
     boot.tmp = {
       useTmpfs = true;
