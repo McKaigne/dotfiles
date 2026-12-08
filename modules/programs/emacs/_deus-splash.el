@@ -1,7 +1,7 @@
-;;; _nixmacs-splash.el --- Build the Nixmacs splash animation -*- lexical-binding: t -*-
+;;; _deus-splash.el --- Build the DeusEmachina splash animation -*- lexical-binding: t -*-
 
 ;; Run at build time:
-;;   emacs --batch -l _nixmacs-splash.el ART.lua DARK-HEX LIGHT-HEX OUT.eld
+;;   emacs --batch -l _deus-splash.el ART.lua DARK-HEX LIGHT-HEX OUT.eld
 ;; ART.lua is a splash from the milli-splashes gallery, published as plain
 ;; Lua frame data. Its frames are grey: each grey level is mapped onto the
 ;; range from DARK to LIGHT. OUT.eld holds one list per frame,
@@ -9,14 +9,14 @@
 
 (require 'subr-x)
 
-(defun nixmacs-art-rgb (hex)
+(defun deus-art-rgb (hex)
   "Return HEX (#rrggbb) as a list of three numbers from 0 to 1."
   (mapcar (lambda (start) (/ (string-to-number (substring hex start (+ start 2)) 16) 255.0))
           '(1 3 5)))
 
 (let* ((source (pop command-line-args-left))
-       (dark (nixmacs-art-rgb (pop command-line-args-left)))
-       (light (nixmacs-art-rgb (pop command-line-args-left)))
+       (dark (deus-art-rgb (pop command-line-args-left)))
+       (light (deus-art-rgb (pop command-line-args-left)))
        (target (pop command-line-args-left))
        (lua (with-temp-buffer
               (set-buffer-multibyte t)
@@ -37,7 +37,7 @@
                       (setq start (match-end 0)))
                     (nreverse found))))
        (shade (lambda (hex)
-                (let* ((grey (/ (apply #'+ (nixmacs-art-rgb hex)) 3.0))
+                (let* ((grey (/ (apply #'+ (deus-art-rgb hex)) 3.0))
                        (level (/ (round (* grey 8)) 8.0)))
                   (apply #'format "#%02x%02x%02x"
                          (seq-mapn (lambda (from to) (round (* 255 (+ from (* level (- to from))))))
@@ -83,7 +83,7 @@
          delays)))
   (with-temp-file target
     (set-buffer-file-coding-system 'utf-8)
-    (insert ";;; Nixmacs splash, generated -*- lexical-binding: t -*-\n")
+    (insert ";;; DeusEmachina splash, generated -*- lexical-binding: t -*-\n")
     (let ((print-escape-multibyte nil) (print-length nil) (print-level nil))
       (prin1 frames (current-buffer)))
     (insert "\n")))

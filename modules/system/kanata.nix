@@ -8,13 +8,13 @@
           tab  q    w    e    r    t    [    y    u    i    o    p    '    \
           esc  a    s    d    f    g    ]    h    j    k    l    scln ret
           lsft z    x    c    v    b    /    n    m    ,    .    rsft
-          lctl lmet @nav           spc                 rsft rmet @sym
+          lctl lmet @nav           spc                 @osr rmet @sym
         ''
         else ''
           esc  grv  1    2    3    4    5    6    7    8    9    0    -    =    bspc
           tab  q    w    e    r    t    y    u    i    o    p    [    ]    \
           esc  a    s    d    f    g    h    j    k    l    scln '    ret
-          lsft z    x    c    v    b    n    m    ,    .    /    rsft
+          lsft z    x    c    v    b    n    m    ,    .    /    @osr
           lctl lmet @nav           spc                 @sym rmet rctl
         '';
 
@@ -122,6 +122,7 @@
         oc   (one-shot 2000 lctl)
         om   (one-shot 2000 lmet)
         os   (one-shot 2000 lsft)
+        osr  (one-shot 2000 rsft)
 
         tbl  C-S-tab
         swp  (multi (on-press press-vkey swalt) tab)
