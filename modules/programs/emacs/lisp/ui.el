@@ -552,7 +552,7 @@ terminal's own background, so it gets the theme's for the derivation."
   :custom
   (indent-bars-treesit-support t)
   (indent-bars-no-descend-string t)
-  (indent-bars-display-on-blank-lines nil)
+  (indent-bars-display-on-blank-lines t)
   (indent-bars-width-frac 0.15)
   (indent-bars-color '(shadow :face-bg nil :blend 0.4))
   (indent-bars-highlight-current-depth '(:face font-lock-function-name-face :blend 0.45)))
