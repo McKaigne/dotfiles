@@ -29,14 +29,13 @@ than once.
   layout). If a fix would change those, ask first.
 - If a fix brings back a bug that was fixed before (e.g. Emacs stuck keys
   after closing a popup), keep the version that worked and report that.
-- `gui.toml` (Noctalia): one edit per change, and re-read it before
-  committing (Syncthing can write back an older copy).
 
 ## 4. Test
 Run the code you changed, not just a build:
 - `/etc/nixos`: `nix build .#nixosConfigurations.hyde.config.system.build.toplevel --no-link`,
-  plus `castor` if its modules changed. For Emacs Lisp, load the changed file
-  in a batch Emacs from that build and exercise the fixed commands.
+  plus `castor` if its modules changed, and `.#checks.x86_64-linux.noctalia-config`
+  if Noctalia modules changed. For Emacs Lisp, load the changed file in a batch
+  Emacs from that build and exercise the fixed commands.
 - Catalist: build and run its tests with `CATALIST_CSV` set to a temp file.
 - Barya: `go vet ./...` and `go build ./...`.
 
@@ -53,4 +52,4 @@ done without having run it.
 ## 6. Report
 Briefly: what was fixed (one line each), what was skipped and why, the
 commit hash, and exactly what applies the change (`nr`, `nrc`, `nrh`,
-`erestart`, a logout, or nothing).
+`er`, a logout, or nothing).
