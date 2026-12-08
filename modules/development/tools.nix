@@ -13,6 +13,7 @@
       # AI coding agents
       claude-code
       codex
+      antigravity-cli
       whois
       dnsutils
       devenv
