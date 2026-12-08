@@ -7,12 +7,12 @@
       inhibit-startup-echo-area-message user-login-name
       frame-inhibit-implied-resize t
       frame-resize-pixelwise t
-      frame-title-format '("%b — Nixmacs")
+      frame-title-format '("%b — DeusEmachina")
       icon-title-format frame-title-format)
 (add-hook 'emacs-startup-hook (lambda () (setq gc-cons-threshold (* 64 1024 1024))))
 (load (expand-file-name "paths.el" user-emacs-directory) nil t)
 (menu-bar-mode -1)
 (tool-bar-mode -1)
 (scroll-bar-mode -1)
-(add-to-list 'default-frame-alist `(font . ,(format "%s-11" nixmacs-font)))
+(add-to-list 'default-frame-alist `(font . ,(format "%s-11" deus-font)))
 (setq-default mode-line-format nil)

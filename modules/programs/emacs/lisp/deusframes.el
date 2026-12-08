@@ -4,14 +4,17 @@
 ;; which-key, corfu, corfu-popupinfo, eldoc-box).  A lightweight backing child
 ;; frame with alpha-background=0 holds a single SVG whose rectangular <mask>
 ;; punches out the inner child frame's exact rectangle so the inner popup's
-;; own 92% translucent background is never double-blended while its corners
+;; own `deus-glass' background is never double-blended while its corners
 ;; and 1px Modus border match the system's radius and gap.
 
 (defvar deus-radius 12)
 (defvar deus-gap 8)
 (defvar deus-glass 60)
-(defvar deusframes-corfu-padding 8
+(defvar deusframes-corfu-padding 6
   "Outer pixel padding around `corfu' and `corfu-popupinfo' popups.")
+
+(defconst deusframes--keys '(vertico which-key corfu corfu-popupinfo eldoc)
+  "Backing-frame slots pre-created on every graphical parent frame.")
 
 (defun deusframes--alpha ()
   "Return the popup background opacity in [0.0, 1.0] from `deus-glass'."
@@ -57,8 +60,8 @@
    (max 1 (1- ow)) (max 1 (1- oh)) r r bg alpha
    (max 1 (1- ow)) (max 1 (1- oh)) r r border))
 
-(defun deusframes--buffer (key bg)
-  "Return the hidden backing buffer for KEY styled with background BG."
+(defun deusframes--buffer (key _bg)
+  "Return the hidden backing buffer for KEY."
   (let ((buf (get-buffer-create (format " *deusframes:%s*" key))))
     (with-current-buffer buf
       (setq-local cursor-type nil
@@ -66,8 +69,7 @@
                   header-line-format nil
                   truncate-lines t
                   show-trailing-whitespace nil
-                  fringe-indicator-alist nil)
-      (face-remap-set-base 'default :background bg))
+                  fringe-indicator-alist nil))
     buf))
 
 (defun deusframes--get-or-create (key parent bg buf)
@@ -76,31 +78,55 @@
          (bg-frame (gethash slot deusframes--frames)))
     (unless (frame-live-p bg-frame)
       (setq bg-frame
-            (make-frame
-             `((parent-frame . ,parent)
-               (undecorated . t)
-               (no-accept-focus . t)
-               (no-focus-on-map . t)
-               (minibuffer . nil)
-               (menu-bar-lines . 0)
-               (tool-bar-lines . 0)
-               (tab-bar-lines . 0)
-               (vertical-scroll-bars . nil)
-               (horizontal-scroll-bars . nil)
-               (left-fringe . 0)
-               (right-fringe . 0)
-               (internal-border-width . 0)
-               (child-frame-border-width . 0)
-               (background-color . ,bg)
-               (alpha-background . 0)
-               (inhibit-double-buffering . nil)
-               (desktop-dont-save . t)
-               (skip-taskbar . t)
-               (unsplittable . t)
-               (deusframes-backing . t))))
+            (let ((after-make-frame-functions nil))
+              (make-frame
+               `((parent-frame . ,parent)
+                 (visibility . nil)
+                 (left . 0)
+                 (top . 0)
+                 (width . 1)
+                 (height . 1)
+                 (undecorated . t)
+                 (no-accept-focus . t)
+                 (no-focus-on-map . t)
+                 (minibuffer . nil)
+                 (menu-bar-lines . 0)
+                 (tool-bar-lines . 0)
+                 (tab-bar-lines . 0)
+                 (vertical-scroll-bars . nil)
+                 (horizontal-scroll-bars . nil)
+                 (left-fringe . 0)
+                 (right-fringe . 0)
+                 (internal-border-width . 0)
+                 (child-frame-border-width . 0)
+                 (background-color . ,bg)
+                 (alpha-background . 0)
+                 (inhibit-double-buffering . nil)
+                 (desktop-dont-save . t)
+                 (skip-taskbar . t)
+                 (unsplittable . t)
+                 (deusframes-backing . t)))))
       (set-window-buffer (frame-root-window bg-frame) buf)
       (puthash slot bg-frame deusframes--frames))
     bg-frame))
+
+(defun deusframes--prepare-parent (parent)
+  "Pre-create invisible backing frames on graphical top-level frame PARENT.
+On Emacs PGTK, sibling child frames paint in creation order, so backing
+frames must be created before popup frames such as Corfu or posframe."
+  (when (and (frame-live-p parent)
+             (display-graphic-p parent)
+             (not (frame-parent parent))
+             (not (frame-parameter parent 'deusframes-backing)))
+    (let ((bg (or (and (fboundp 'modus-themes-get-color-value)
+                       (modus-themes-get-color-value 'bg-dim))
+                  "#1e1e1e")))
+      (dolist (key deusframes--keys)
+        (deusframes--get-or-create key parent bg (deusframes--buffer key bg))))))
+
+(add-hook 'after-make-frame-functions #'deusframes--prepare-parent)
+(dolist (frame (frame-list))
+  (deusframes--prepare-parent frame))
 
 (defun deusframes--show (key inner &optional pad)
   "Display a rounded SVG backing frame behind child frame INNER under KEY."

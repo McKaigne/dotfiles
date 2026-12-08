@@ -13,6 +13,9 @@
 
     users.users.${config.workstation.username}.extraGroups = ["podman"];
 
-    environment.systemPackages = [pkgs.podman-compose];
+    environment.systemPackages = with pkgs; [
+      podman-compose
+      docker-compose
+    ];
   };
 }

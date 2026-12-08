@@ -1,6 +1,6 @@
 ;;; prose.el -*- lexical-binding: t -*-
 
-(defun nixmacs-prose-table (&rest groups)
+(defun deus-prose-table (&rest groups)
   "Return a word table from GROUPS, pairs of a tag and a string of words."
   (let ((table (make-hash-table :test #'equal :size 2000)))
     (while groups
@@ -9,8 +9,8 @@
           (puthash word tag table))))
     table))
 
-(defconst nixmacs-prose-lexicon
-  (nixmacs-prose-table
+(defconst deus-prose-lexicon
+  (deus-prose-table
    'det "the a an my your his its our their every each either neither another
          some any no such whose much several both all"
    'prep "about above across after against along amid among around as at before
@@ -73,7 +73,7 @@
           monopoly anomaly melancholy rally folly thing morning evening ceiling
           king ring wing string spring bed seed speed shed hundred sled moment"))
 
-(defconst nixmacs-prose-suffixes
+(defconst deus-prose-suffixes
   '(("tion" . noun) ("sion" . noun) ("ment" . noun) ("ness" . noun)
     ("ship" . noun) ("hood" . noun) ("ance" . noun) ("ence" . noun)
     ("ity" . noun) ("ism" . noun) ("dom" . noun)
@@ -81,30 +81,30 @@
     ("ful" . adj) ("ive" . adj) ("ish" . adj) ("ic" . adj)
     ("ing" . verb) ("ize" . verb) ("ify" . verb) ("ed" . verb) ("ly" . adv)))
 
-(defun nixmacs-prose-normalize (word)
+(defun deus-prose-normalize (word)
   "Return WORD lowercased, with curly apostrophes made straight."
   (string-replace "’" "'" (downcase word)))
 
-(defun nixmacs-prose-suffix-tag (word)
+(defun deus-prose-suffix-tag (word)
   "Return the tag WORD's suffix suggests, or nil."
   (seq-some (lambda (rule)
               (and (string-suffix-p (car rule) word)
                    (> (length word) (+ 2 (length (car rule))))
                    (cdr rule)))
-            nixmacs-prose-suffixes))
+            deus-prose-suffixes))
 
-(defun nixmacs-prose-base-tag (word)
+(defun deus-prose-base-tag (word)
   "Return (TAG . SOURCE) for WORD on its own; SOURCE is lexicon, suffix or guess."
-  (let ((word (nixmacs-prose-normalize word)))
+  (let ((word (deus-prose-normalize word)))
     (when (string-suffix-p "'s" word)
       (setq word (substring word 0 -2)))
-    (if-let* ((tag (gethash word nixmacs-prose-lexicon)))
+    (if-let* ((tag (gethash word deus-prose-lexicon)))
         (cons tag 'lexicon)
-      (if-let* ((tag (nixmacs-prose-suffix-tag word)))
+      (if-let* ((tag (deus-prose-suffix-tag word)))
           (cons tag 'suffix)
         (let ((stem (and (string-suffix-p "s" word)
                          (not (string-suffix-p "ss" word))
-                         (seq-some (lambda (stem) (gethash stem nixmacs-prose-lexicon))
+                         (seq-some (lambda (stem) (gethash stem deus-prose-lexicon))
                                    (list (substring word 0 -1)
                                          (and (string-suffix-p "es" word)
                                               (substring word 0 -2)))))))
@@ -112,37 +112,37 @@
               (cons 'verb 'suffix)
             (cons 'noun 'guess)))))))
 
-(defconst nixmacs-prose-word-regexp "[[:alpha:]]+\\(?:['’][[:alpha:]]+\\)*")
+(defconst deus-prose-word-regexp "[[:alpha:]]+\\(?:['’][[:alpha:]]+\\)*")
 
-(defun nixmacs-prose-previous-word (pos)
+(defun deus-prose-previous-word (pos)
   "Return the word just before POS, separated from it only by spaces."
   (save-excursion
     (goto-char pos)
     (skip-chars-backward " \t")
     (when (and (< (point) pos)
-               (looking-back nixmacs-prose-word-regexp (line-beginning-position) t))
+               (looking-back deus-prose-word-regexp (line-beginning-position) t))
       (match-string-no-properties 0))))
 
-(defun nixmacs-prose-next-word (pos)
+(defun deus-prose-next-word (pos)
   "Return the word just after POS, separated from it only by spaces."
   (save-excursion
     (goto-char pos)
-    (when (looking-at (concat "[ \t]+\\(" nixmacs-prose-word-regexp "\\)"))
+    (when (looking-at (concat "[ \t]+\\(" deus-prose-word-regexp "\\)"))
       (match-string-no-properties 1))))
 
-(defun nixmacs-prose-tag (word beg end)
+(defun deus-prose-tag (word beg end)
   "Return the class of WORD between BEG and END, read with its neighbors."
-  (let* ((base (nixmacs-prose-base-tag word))
+  (let* ((base (deus-prose-base-tag word))
          (tag (car base))
-         (previous (nixmacs-prose-previous-word beg))
-         (next (nixmacs-prose-next-word end))
+         (previous (deus-prose-previous-word beg))
+         (next (deus-prose-next-word end))
          (before (and previous
-                      (if (equal (nixmacs-prose-normalize previous) "her")
+                      (if (equal (deus-prose-normalize previous) "her")
                           'det
-                        (car (nixmacs-prose-base-tag previous)))))
-         (after (and next (car (nixmacs-prose-base-tag next)))))
+                        (car (deus-prose-base-tag previous)))))
+         (after (and next (car (deus-prose-base-tag next)))))
     (cond ((eq tag 'pointer)
-           (cond ((and (equal (nixmacs-prose-normalize word) "that")
+           (cond ((and (equal (deus-prose-normalize word) "that")
                        (eq after 'pron))
                   'conj)
                  ((memq after '(noun adj)) 'det)
@@ -153,90 +153,90 @@
           ((and (eq before 'det) (eq (cdr base) 'guess)
                 (eq after 'noun))
            'adj)
-          ((and previous (equal (nixmacs-prose-normalize previous) "to")
+          ((and previous (equal (deus-prose-normalize previous) "to")
                 (eq (cdr base) 'guess))
            'verb)
           (t tag))))
 
-(defconst nixmacs-word-colors
-  '((nixmacs-word-noun . font-lock-type-face)
-    (nixmacs-word-verb . font-lock-function-name-face)
-    (nixmacs-word-adj . font-lock-variable-name-face)
-    (nixmacs-word-adv . font-lock-keyword-face)
-    (nixmacs-word-conj . font-lock-constant-face)
-    (nixmacs-word-pron . font-lock-builtin-face)
-    (nixmacs-dialogue . font-lock-string-face)))
+(defconst deus-word-colors
+  '((deus-word-noun . font-lock-type-face)
+    (deus-word-verb . font-lock-function-name-face)
+    (deus-word-adj . font-lock-variable-name-face)
+    (deus-word-adv . font-lock-keyword-face)
+    (deus-word-conj . font-lock-constant-face)
+    (deus-word-pron . font-lock-builtin-face)
+    (deus-dialogue . font-lock-string-face)))
 
-(dolist (face nixmacs-word-colors)
+(dolist (face deus-word-colors)
   (custom-declare-face (car face) '((t))
                        (format "Prose face colored like `%s'." (cdr face))))
 
-(defconst nixmacs-word-classes
+(defconst deus-word-classes
   '(("nouns" . noun) ("verbs" . verb) ("adjectives" . adj) ("adverbs" . adv)
     ("conjunctions" . conj) ("pronouns" . pron)))
 
-(defvar nixmacs-word-pronouns nil
+(defvar deus-word-pronouns nil
   "Non-nil gives pronouns their own color; otherwise they count as nouns.")
-(defvar nixmacs-word-focus nil
+(defvar deus-word-focus nil
   "The one word class left colored, or nil for all of them.")
 
-(defconst nixmacs-prose-skip-faces
+(defconst deus-prose-skip-faces
   '(org-block org-block-begin-line org-block-end-line org-code org-verbatim
     org-meta-line org-table org-drawer org-special-keyword org-property-value
     org-document-info-keyword org-tag org-date org-link org-latex-and-related))
 
-(defun nixmacs-prose-skip-p (pos)
+(defun deus-prose-skip-p (pos)
   "Return non-nil when POS is in code, markup or metadata rather than prose."
-  (seq-some (lambda (face) (memq face nixmacs-prose-skip-faces))
+  (seq-some (lambda (face) (memq face deus-prose-skip-faces))
             (ensure-list (get-text-property pos 'face))))
 
-(defvar nixmacs-prose-face nil)
-(defvar nixmacs-prose-help nil)
-(defvar nixmacs-prose-mark-face nil)
+(defvar deus-prose-face nil)
+(defvar deus-prose-help nil)
+(defvar deus-prose-mark-face nil)
 
-(defun nixmacs-word-face (word beg end)
+(defun deus-word-face (word beg end)
   "Return the face for WORD between BEG and END, or nil to leave it plain."
-  (let ((class (nixmacs-prose-tag word beg end)))
-    (when (and (eq class 'pron) (not nixmacs-word-pronouns))
+  (let ((class (deus-prose-tag word beg end)))
+    (when (and (eq class 'pron) (not deus-word-pronouns))
       (setq class 'noun))
     (when (memq class '(noun verb adj adv conj pron))
-      (if (and nixmacs-word-focus (not (eq class nixmacs-word-focus)))
-          'nixmacs-faded
-        (intern (format "nixmacs-word-%s" class))))))
+      (if (and deus-word-focus (not (eq class deus-word-focus)))
+          'deus-faded
+        (intern (format "deus-word-%s" class))))))
 
-(defun nixmacs-word-matcher (limit)
+(defun deus-word-matcher (limit)
   "Find the next word before LIMIT that gets a word color."
   (let (face)
-    (while (and (not face) (re-search-forward nixmacs-prose-word-regexp limit t))
+    (while (and (not face) (re-search-forward deus-prose-word-regexp limit t))
       (let ((data (match-data))
             (beg (match-beginning 0))
             (end (match-end 0)))
-        (unless (remq 'nixmacs-dialogue (ensure-list (get-text-property beg 'face)))
-          (setq face (nixmacs-word-face (match-string-no-properties 0) beg end)))
+        (unless (remq 'deus-dialogue (ensure-list (get-text-property beg 'face)))
+          (setq face (deus-word-face (match-string-no-properties 0) beg end)))
         (set-match-data data)))
     (when face
-      (setq nixmacs-prose-face face)
+      (setq deus-prose-face face)
       t)))
 
-(defun nixmacs-prose-regexp-matcher (regexp &optional group case-sensitive)
+(defun deus-prose-regexp-matcher (regexp &optional group case-sensitive)
   "Return a matcher for REGEXP outside code; it marks GROUP, or the whole match."
   (lambda (limit)
     (let ((case-fold-search (not case-sensitive))
           found)
       (while (and (not found) (re-search-forward regexp limit t))
-        (unless (nixmacs-prose-skip-p (match-beginning (or group 0)))
+        (unless (deus-prose-skip-p (match-beginning (or group 0)))
           (setq found t)))
       (when (and found group)
         (set-match-data (list (match-beginning group) (match-end group))))
       found)))
 
-(defconst nixmacs-dialogue-quote-regexp
+(defconst deus-dialogue-quote-regexp
   "\"[^\"\n]*\\(?:\"\\|$\\)\\|“[^”\n]*\\(?:”\\|$\\)")
 
-(defconst nixmacs-dialogue-thought-regexp
+(defconst deus-dialogue-thought-regexp
   "\\(?:^\\|[[:space:](“\"—]\\)\\(/[^/[:space:]\n]\\(?:[^/\n]*[^/[:space:]\n]\\)?/\\)\\(?:[[:space:].,;:!?)”\"’—–-]\\|$\\)")
 
-(defun nixmacs-prose-queue-matcher (finder)
+(defun deus-prose-queue-matcher (finder)
   "Return a matcher that walks, line by line, the marks FINDER returns.
 FINDER takes a line's start and end and returns (BEG END HELP [FACE]) marks."
   (let (queue)
@@ -250,11 +250,11 @@ FINDER takes a line's start and end and returns (BEG END HELP [FACE]) marks."
       (when-let* ((mark (pop queue)))
         (goto-char (nth 0 mark))
         (set-match-data (list (nth 0 mark) (nth 1 mark)))
-        (setq nixmacs-prose-help (nth 2 mark)
-              nixmacs-prose-mark-face (nth 3 mark))
+        (setq deus-prose-help (nth 2 mark)
+              deus-prose-mark-face (nth 3 mark))
         t))))
 
-(defconst nixmacs-prose-fillers
+(defconst deus-prose-fillers
   '("just" "really" "actually" "basically" "simply" "totally" "somehow"
     "suddenly" "definitely" "certainly" "probably" "absolutely" "honestly"
     "seriously" "pretty much" "kind of" "sort of" "a bit" "a little bit"
@@ -264,7 +264,7 @@ FINDER takes a line's start and end and returns (BEG END HELP [FACE]) marks."
     "mostly" "various" "several" "many" "few" "huge" "tiny" "vast"
     "significantly" "substantially" "interestingly" "surprisingly"))
 
-(defconst nixmacs-prose-participles
+(defconst deus-prose-participles
   '("arisen" "awoken" "beaten" "become" "begun" "bent" "bitten" "bled" "blown"
     "born" "borne" "bought" "bound" "bred" "broken" "brought" "built" "burnt"
     "caught" "chosen" "clung" "come" "crept" "dealt" "done" "drawn" "dreamt"
@@ -281,15 +281,15 @@ FINDER takes a line's start and end and returns (BEG END HELP [FACE]) marks."
     "told" "torn" "trodden" "understood" "upheld" "woken" "won" "worn" "woven"
     "wound" "written" "wrung"))
 
-(defconst nixmacs-prose-passive-regexp
+(defconst deus-prose-passive-regexp
   (concat "\\b\\(?:am\\|is\\|are\\|was\\|were\\|be\\|been\\|being\\)"
           "[[:space:]]+\\(?:[[:word:]]+ly[[:space:]]+\\)?"
-          "\\(?:[[:word:]]+ed\\|" (regexp-opt nixmacs-prose-participles) "\\)\\b"))
+          "\\(?:[[:word:]]+ed\\|" (regexp-opt deus-prose-participles) "\\)\\b"))
 
-(defconst nixmacs-prose-doubled-regexp
+(defconst deus-prose-doubled-regexp
   "\\b\\([[:word:]]+\\)[[:space:]]+\\1\\b")
 
-(defconst nixmacs-prose-cliches
+(defconst deus-prose-cliches
   '("at the end of the day" "all of a sudden" "in the nick of time"
     "against all odds" "avoid it like the plague" "better late than never"
     "bite the bullet" "bit the bullet" "break the ice" "broke the ice"
@@ -326,7 +326,7 @@ FINDER takes a line's start and end and returns (BEG END HELP [FACE]) marks."
     "it's not what it looks like" "this changes everything"
     "without further ado" "worth * weight in gold" "a force to be reckoned with"))
 
-(defconst nixmacs-prose-confusions
+(defconst deus-prose-confusions
   '(("\\b\\(?:could\\|should\\|would\\|must\\|might\\) of\\b" . "Did you mean “have”?")
     ("\\b\\(?:more\\|less\\|better\\|worse\\|rather\\|other\\|larger\\|smaller\\|faster\\|older\\|younger\\|taller\\|stronger\\) then\\b"
      . "Did you mean “than”?")
@@ -361,7 +361,7 @@ FINDER takes a line's start and end and returns (BEG END HELP [FACE]) marks."
     ("\\bpassed \\(?:midnight\\|noon\\|the point\\)\\b" . "Did you mean “past”?")
     ("\\bshe's \\(?:own\\)\\b\\|\\bhe's own\\b" . "Did you mean “his” or “her”?")))
 
-(defconst nixmacs-prose-common
+(defconst deus-prose-common
   (split-string
    "about after again against almost along already although always another
     anything around asked away because become before began behind being
@@ -379,7 +379,7 @@ FINDER takes a line's start and end and returns (BEG END HELP [FACE]) marks."
     walked wanted wasn't watched water where which while whole without
     woman women world would wouldn't years yourself"))
 
-(defun nixmacs-prose-sentences (beg end)
+(defun deus-prose-sentences (beg end)
   "Return the sentences between BEG and END as (START STOP WORDS) lists."
   (save-excursion
     (goto-char beg)
@@ -401,44 +401,44 @@ FINDER takes a line's start and end and returns (BEG END HELP [FACE]) marks."
           (when (= stop end) (goto-char end))))
       (nreverse sentences))))
 
-(defconst nixmacs-prose-rhythm-bands
+(defconst deus-prose-rhythm-bands
   '((7 short "short") (16 medium "medium") (25 long "long") (nil very-long "very long"))
   "Sentence length bands for the rhythm tint: (MAX-WORDS NAME LABEL).")
 
-(defun nixmacs-prose-rhythm (beg end)
+(defun deus-prose-rhythm (beg end)
   "Tint each sentence between BEG and END, and the space after it, by its length band."
-  (unless (or (nixmacs-prose-skip-p beg)
+  (unless (or (deus-prose-skip-p beg)
               (and (derived-mode-p 'org-mode)
                    (save-excursion (goto-char beg)
                                    (or (org-at-heading-p) (looking-at-p "[ \t]*#\\+")))))
     (mapcar (lambda (sentence)
               (let ((band (seq-find (lambda (band)
                                       (or (null (car band)) (<= (nth 2 sentence) (car band))))
-                                    nixmacs-prose-rhythm-bands)))
+                                    deus-prose-rhythm-bands)))
                 (list (nth 0 sentence)
                       (save-excursion (goto-char (nth 1 sentence))
                                       (skip-chars-forward " \t" end)
                                       (point))
                       (format "%d words: %s sentence" (nth 2 sentence) (nth 2 band))
-                      (intern (format "nixmacs-prose-rhythm-%s" (nth 1 band))))))
-            (nixmacs-prose-sentences beg end))))
+                      (intern (format "deus-prose-rhythm-%s" (nth 1 band))))))
+            (deus-prose-sentences beg end))))
 
-(defun nixmacs-prose-repeats (beg end)
+(defun deus-prose-repeats (beg end)
   "Mark uncommon words between BEG and END used again within about 200 words."
   (save-excursion
     (goto-char beg)
     (let ((case-fold-search t)
           marks)
-      (while (re-search-forward nixmacs-prose-word-regexp end t)
+      (while (re-search-forward deus-prose-word-regexp end t)
         (let* ((word-beg (match-beginning 0))
                (word-end (match-end 0))
                (word (match-string-no-properties 0))
-               (key (nixmacs-prose-normalize word)))
+               (key (deus-prose-normalize word)))
           (when (and (length> key 4)
                      (not (char-uppercase-p (aref word 0)))
-                     (not (gethash key nixmacs-prose-lexicon))
-                     (not (member key nixmacs-prose-common))
-                     (not (nixmacs-prose-skip-p word-beg)))
+                     (not (gethash key deus-prose-lexicon))
+                     (not (member key deus-prose-common))
+                     (not (deus-prose-skip-p word-beg)))
             (save-excursion
               (goto-char word-beg)
               (when (re-search-backward (concat "\\b" (regexp-quote word) "\\b")
@@ -449,22 +449,22 @@ FINDER takes a line's start and end and returns (BEG END HELP [FACE]) marks."
                       marks))))))
       (nreverse marks))))
 
-(defconst nixmacs-prose-vague-regexp
+(defconst deus-prose-vague-regexp
   "\\(?:^\\|[.!?…][\"”’]?[ \t]+\\)\\(\\(?:This\\|That\\|These\\|Those\\)[ \t]+\\(?:is\\|was\\|are\\|were\\|has\\|had\\|have\\|will\\|would\\|can\\|could\\|made\\|makes\\|meant\\|means\\|shows\\|showed\\|seems\\|seemed\\|led\\|leads\\|caused\\|causes\\|happened\\|happens\\)\\)\\b")
 
-(defun nixmacs-prose-phrase-regexp (phrases)
+(defun deus-prose-phrase-regexp (phrases)
   "Return a regexp matching PHRASES as whole words; * stands for any one word."
   (concat "\\b\\(?:"
           (mapconcat (lambda (phrase)
                        (mapconcat (lambda (word)
                                     (if (equal word "*")
-                                        nixmacs-prose-word-regexp
+                                        deus-prose-word-regexp
                                       (string-replace "'" "['’]" (regexp-quote word))))
                                   (split-string phrase) "[[:space:]]+"))
                      phrases "\\|")
           "\\)\\b"))
 
-(defconst nixmacs-prose-checks-available
+(defconst deus-prose-checks-available
   '((rhythm "Sentence rhythm" nil)
     (filler "Filler words" "Filler word: cut it or say it plainer")
     (passive "Passive voice" "Passive voice: say who does it")
@@ -474,59 +474,59 @@ FINDER takes a line's start and end and returns (BEG END HELP [FACE]) marks."
     (repeat "Repetition radar" nil)
     (vague "Loose pronouns" "Loose pronoun: name what “this” or “that” is")))
 
-(defvar nixmacs-prose-checks (mapcar #'car nixmacs-prose-checks-available)
-  "Prose checks that mark text in `nixmacs-prose-check-mode'.")
+(defvar deus-prose-checks (mapcar #'car deus-prose-checks-available)
+  "Prose checks that mark text in `deus-prose-check-mode'.")
 
-(defconst nixmacs-prose-check-colors
+(defconst deus-prose-check-colors
   '((filler . warning) (passive . font-lock-type-face) (doubled . font-lock-builtin-face)
     (cliche . font-lock-keyword-face) (confused . error)
     (repeat . font-lock-variable-name-face) (vague . font-lock-function-name-face)))
 
-(defconst nixmacs-prose-rhythm-colors
+(defconst deus-prose-rhythm-colors
   '((short . success) (medium . font-lock-keyword-face)
     (long . font-lock-string-face) (very-long . error))
   "Theme faces whose colors tint each sentence length band.")
 
-(pcase-dolist (`(,band . ,_) nixmacs-prose-rhythm-colors)
-  (custom-declare-face (intern (format "nixmacs-prose-rhythm-%s" band)) '((t))
+(pcase-dolist (`(,band . ,_) deus-prose-rhythm-colors)
+  (custom-declare-face (intern (format "deus-prose-rhythm-%s" band)) '((t))
                        (format "Tint for %s sentences in the rhythm check." band)))
 
-(dolist (check nixmacs-prose-checks-available)
-  (custom-declare-face (intern (format "nixmacs-prose-%s" (car check)))
+(dolist (check deus-prose-checks-available)
+  (custom-declare-face (intern (format "deus-prose-%s" (car check)))
                        '((t))
                        (format "Face for the %s prose check." (downcase (nth 1 check)))))
 
-(defun nixmacs-prose-faces (&rest _)
+(defun deus-prose-faces (&rest _)
   "Color the word classes, set dialogue in semibold, underline checks, tint rhythm."
-  (pcase-dolist (`(,face . ,source) nixmacs-word-colors)
+  (pcase-dolist (`(,face . ,source) deus-word-colors)
     (set-face-attribute face nil :foreground (face-foreground source nil t)))
-  (set-face-attribute 'nixmacs-dialogue nil :foreground 'unspecified :weight 'semibold)
-  (pcase-dolist (`(,check . ,source) nixmacs-prose-check-colors)
-    (set-face-attribute (intern (format "nixmacs-prose-%s" check)) nil
+  (set-face-attribute 'deus-dialogue nil :foreground 'unspecified :weight 'semibold)
+  (pcase-dolist (`(,check . ,source) deus-prose-check-colors)
+    (set-face-attribute (intern (format "deus-prose-%s" check)) nil
                         :underline (face-foreground source nil t)))
-  (pcase-dolist (`(,band . ,source) nixmacs-prose-rhythm-colors)
-    (set-face-attribute (intern (format "nixmacs-prose-rhythm-%s" band)) nil
-                        :background (nixmacs-mix-colors (face-foreground source nil t)
+  (pcase-dolist (`(,band . ,source) deus-prose-rhythm-colors)
+    (set-face-attribute (intern (format "deus-prose-rhythm-%s" band)) nil
+                        :background (deus-mix-colors (face-foreground source nil t)
                                                         (face-background 'default nil t)
                                                         0.22))))
 
-(add-hook 'enable-theme-functions #'nixmacs-prose-faces 95)
-(nixmacs-prose-faces)
+(add-hook 'enable-theme-functions #'deus-prose-faces 95)
+(deus-prose-faces)
 
-(defun nixmacs-prose-check-matcher (check)
+(defun deus-prose-check-matcher (check)
   "Return the font-lock matcher for CHECK."
   (pcase check
-    ('filler (nixmacs-prose-regexp-matcher
-              (nixmacs-prose-phrase-regexp nixmacs-prose-fillers)))
-    ('passive (nixmacs-prose-regexp-matcher nixmacs-prose-passive-regexp))
-    ('doubled (nixmacs-prose-regexp-matcher nixmacs-prose-doubled-regexp))
-    ('cliche (nixmacs-prose-regexp-matcher
-              (nixmacs-prose-phrase-regexp nixmacs-prose-cliches)))
+    ('filler (deus-prose-regexp-matcher
+              (deus-prose-phrase-regexp deus-prose-fillers)))
+    ('passive (deus-prose-regexp-matcher deus-prose-passive-regexp))
+    ('doubled (deus-prose-regexp-matcher deus-prose-doubled-regexp))
+    ('cliche (deus-prose-regexp-matcher
+              (deus-prose-phrase-regexp deus-prose-cliches)))
     ('confused
      (let ((matchers (mapcar (lambda (rule)
-                               (cons (nixmacs-prose-regexp-matcher (car rule)) (cdr rule)))
-                             nixmacs-prose-confusions)))
-       (nixmacs-prose-queue-matcher
+                               (cons (deus-prose-regexp-matcher (car rule)) (cdr rule)))
+                             deus-prose-confusions)))
+       (deus-prose-queue-matcher
         (lambda (beg end)
           (let (marks)
             (pcase-dolist (`(,matcher . ,help) matchers)
@@ -535,119 +535,119 @@ FINDER takes a line's start and end and returns (BEG END HELP [FACE]) marks."
                 (while (funcall matcher end)
                   (push (list (match-beginning 0) (match-end 0) help) marks))))
             (sort marks :key #'car))))))
-    ('rhythm (nixmacs-prose-queue-matcher #'nixmacs-prose-rhythm))
-    ('repeat (nixmacs-prose-queue-matcher #'nixmacs-prose-repeats))
-    ('vague (nixmacs-prose-regexp-matcher nixmacs-prose-vague-regexp 1 t))))
+    ('rhythm (deus-prose-queue-matcher #'deus-prose-rhythm))
+    ('repeat (deus-prose-queue-matcher #'deus-prose-repeats))
+    ('vague (deus-prose-regexp-matcher deus-prose-vague-regexp 1 t))))
 
-(defvar-local nixmacs-prose-keywords nil)
+(defvar-local deus-prose-keywords nil)
 
-(defun nixmacs-prose-keywords ()
+(defun deus-prose-keywords ()
   "Return the font-lock keywords for this buffer's prose modes, in order."
   (append
-   (when (bound-and-true-p nixmacs-dialogue-mode)
-     `((,(nixmacs-prose-regexp-matcher nixmacs-dialogue-quote-regexp)
-        (0 'nixmacs-dialogue prepend))
-       (,(nixmacs-prose-regexp-matcher nixmacs-dialogue-thought-regexp 1)
-        (0 'nixmacs-dialogue prepend))))
-   (when (bound-and-true-p nixmacs-word-colors-mode)
-     '((nixmacs-word-matcher (0 nixmacs-prose-face append))))
-   (when (bound-and-true-p nixmacs-prose-check-mode)
+   (when (bound-and-true-p deus-dialogue-mode)
+     `((,(deus-prose-regexp-matcher deus-dialogue-quote-regexp)
+        (0 'deus-dialogue prepend))
+       (,(deus-prose-regexp-matcher deus-dialogue-thought-regexp 1)
+        (0 'deus-dialogue prepend))))
+   (when (bound-and-true-p deus-word-colors-mode)
+     '((deus-word-matcher (0 deus-prose-face append))))
+   (when (bound-and-true-p deus-prose-check-mode)
      (mapcar (lambda (check)
-               (let ((face (intern (format "nixmacs-prose-%s" check)))
-                     (help (nth 2 (assq check nixmacs-prose-checks-available))))
-                 `(,(nixmacs-prose-check-matcher check)
-                   (0 (list 'face ,(if (eq check 'rhythm) 'nixmacs-prose-mark-face `',face)
-                            'help-echo ,(or help 'nixmacs-prose-help))
+               (let ((face (intern (format "deus-prose-%s" check)))
+                     (help (nth 2 (assq check deus-prose-checks-available))))
+                 `(,(deus-prose-check-matcher check)
+                   (0 (list 'face ,(if (eq check 'rhythm) 'deus-prose-mark-face `',face)
+                            'help-echo ,(or help 'deus-prose-help))
                       prepend))))
-             (seq-filter (lambda (check) (memq check nixmacs-prose-checks))
-                         (mapcar #'car nixmacs-prose-checks-available))))))
+             (seq-filter (lambda (check) (memq check deus-prose-checks))
+                         (mapcar #'car deus-prose-checks-available))))))
 
-(defun nixmacs-prose-refresh ()
+(defun deus-prose-refresh ()
   "Install the keywords for this buffer's prose modes and refontify."
-  (when nixmacs-prose-keywords
-    (font-lock-remove-keywords nil nixmacs-prose-keywords))
-  (setq nixmacs-prose-keywords (nixmacs-prose-keywords))
-  (when nixmacs-prose-keywords
-    (font-lock-add-keywords nil nixmacs-prose-keywords 'append)
+  (when deus-prose-keywords
+    (font-lock-remove-keywords nil deus-prose-keywords))
+  (setq deus-prose-keywords (deus-prose-keywords))
+  (when deus-prose-keywords
+    (font-lock-add-keywords nil deus-prose-keywords 'append)
     (add-to-list (make-local-variable 'font-lock-extra-managed-props) 'help-echo))
   (font-lock-flush))
 
-(defun nixmacs-prose-eldoc (callback &rest _)
+(defun deus-prose-eldoc (callback &rest _)
   "Show the prose check note at point through eldoc via CALLBACK."
   (let ((help (get-char-property (point) 'help-echo)))
     (when (stringp help)
       (funcall callback help))))
 
-(define-minor-mode nixmacs-dialogue-mode
+(define-minor-mode deus-dialogue-mode
   "Set dialogue in quotes and /italic/ inner speech in semibold."
   :lighter nil
-  (nixmacs-prose-refresh))
+  (deus-prose-refresh))
 
-(define-minor-mode nixmacs-word-colors-mode
+(define-minor-mode deus-word-colors-mode
   "Color nouns, verbs, adjectives, adverbs and conjunctions, each its own way."
   :lighter nil
-  (nixmacs-prose-refresh))
+  (deus-prose-refresh))
 
-(define-minor-mode nixmacs-prose-check-mode
+(define-minor-mode deus-prose-check-mode
   "Underline filler, passive voice, clichés and other prose habits, and tint
 each sentence by its length.
-`nixmacs-prose-checks' picks which checks run."
+`deus-prose-checks' picks which checks run."
   :lighter nil
-  (if nixmacs-prose-check-mode
-      (add-hook 'eldoc-documentation-functions #'nixmacs-prose-eldoc nil t)
-    (remove-hook 'eldoc-documentation-functions #'nixmacs-prose-eldoc t))
-  (nixmacs-prose-refresh))
+  (if deus-prose-check-mode
+      (add-hook 'eldoc-documentation-functions #'deus-prose-eldoc nil t)
+    (remove-hook 'eldoc-documentation-functions #'deus-prose-eldoc t))
+  (deus-prose-refresh))
 
-(defun nixmacs-prose-refresh-all ()
+(defun deus-prose-refresh-all ()
   "Refontify every buffer that uses a prose mode."
   (dolist (buffer (buffer-list))
     (with-current-buffer buffer
-      (when nixmacs-prose-keywords
-        (nixmacs-prose-refresh)))))
+      (when deus-prose-keywords
+        (deus-prose-refresh)))))
 
-(defun nixmacs-prose-toggle-check (check)
+(defun deus-prose-toggle-check (check)
   "Turn the prose CHECK on or off everywhere."
   (interactive
    (list (let* ((choices (mapcar (lambda (check)
                                    (cons (format "%s %s"
-                                                 (if (memq (car check) nixmacs-prose-checks)
+                                                 (if (memq (car check) deus-prose-checks)
                                                      "[on] " "[off]")
                                                  (nth 1 check))
                                          (car check)))
-                                 nixmacs-prose-checks-available)))
+                                 deus-prose-checks-available)))
            (alist-get (completing-read "Toggle check: " choices nil t) choices
                       nil nil #'equal))))
-  (setq nixmacs-prose-checks
-        (if (memq check nixmacs-prose-checks)
-            (delq check nixmacs-prose-checks)
-          (cons check nixmacs-prose-checks)))
-  (nixmacs-prose-refresh-all)
-  (message "%s %s" (nth 1 (assq check nixmacs-prose-checks-available))
-           (if (memq check nixmacs-prose-checks) "on" "off")))
+  (setq deus-prose-checks
+        (if (memq check deus-prose-checks)
+            (delq check deus-prose-checks)
+          (cons check deus-prose-checks)))
+  (deus-prose-refresh-all)
+  (message "%s %s" (nth 1 (assq check deus-prose-checks-available))
+           (if (memq check deus-prose-checks) "on" "off")))
 
-(pcase-dolist (`(,check ,label ,_) nixmacs-prose-checks-available)
-  (defalias (intern (format "nixmacs-prose-toggle-%s" check))
+(pcase-dolist (`(,check ,label ,_) deus-prose-checks-available)
+  (defalias (intern (format "deus-prose-toggle-%s" check))
     (lambda ()
       (interactive)
-      (nixmacs-prose-toggle-check check))
+      (deus-prose-toggle-check check))
     (format "Turn the %s check on or off everywhere." (downcase label))))
 
-(defun nixmacs-word-colors-focus (class)
+(defun deus-word-colors-focus (class)
   "Keep only CLASS colored and fade the other word classes; nil colors them all."
   (interactive
-   (list (alist-get (completing-read "Focus on: " (cons "all" (mapcar #'car nixmacs-word-classes))
+   (list (alist-get (completing-read "Focus on: " (cons "all" (mapcar #'car deus-word-classes))
                                      nil t)
-                    nixmacs-word-classes nil nil #'equal)))
-  (setq nixmacs-word-focus class)
-  (when (and (eq class 'pron) (not nixmacs-word-pronouns))
-    (setq nixmacs-word-pronouns t))
-  (unless nixmacs-word-colors-mode
-    (nixmacs-word-colors-mode 1))
-  (nixmacs-prose-refresh-all))
+                    deus-word-classes nil nil #'equal)))
+  (setq deus-word-focus class)
+  (when (and (eq class 'pron) (not deus-word-pronouns))
+    (setq deus-word-pronouns t))
+  (unless deus-word-colors-mode
+    (deus-word-colors-mode 1))
+  (deus-prose-refresh-all))
 
-(defun nixmacs-word-colors-pronouns ()
+(defun deus-word-colors-pronouns ()
   "Give pronouns their own color, or count them with the nouns again."
   (interactive)
-  (setq nixmacs-word-pronouns (not nixmacs-word-pronouns))
-  (nixmacs-prose-refresh-all)
-  (message "Pronouns %s" (if nixmacs-word-pronouns "have their own color" "count as nouns")))
+  (setq deus-word-pronouns (not deus-word-pronouns))
+  (deus-prose-refresh-all)
+  (message "Pronouns %s" (if deus-word-pronouns "have their own color" "count as nouns")))

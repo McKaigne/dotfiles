@@ -1,60 +1,60 @@
 ;;; notes.el -*- lexical-binding: t -*-
 
-(setq org-directory (directory-file-name nixmacs-org-directory))
+(setq org-directory (directory-file-name deus-org-directory))
 
-(defun nixmacs-org-file (name)
+(defun deus-org-file (name)
   "Return the path of NAME inside the notes directory."
   (expand-file-name name org-directory))
 
-(defvar nixmacs-gtd-file (nixmacs-org-file "gtd.org"))
+(defvar deus-gtd-file (deus-org-file "gtd.org"))
 
 (use-package org
   :defer t
   :custom
-  (org-default-notes-file nixmacs-gtd-file)
-  (org-agenda-files (list nixmacs-gtd-file))
-  (org-id-locations-file (nixmacs-state-file "org-id-locations"))
-  (org-persist-directory (nixmacs-state-file "org-persist/"))
+  (org-default-notes-file deus-gtd-file)
+  (org-agenda-files (list deus-gtd-file))
+  (org-id-locations-file (deus-state-file "org-id-locations"))
+  (org-persist-directory (deus-state-file "org-persist/"))
   (org-todo-keywords '((sequence "TODO(t)" "NEXT(n)" "WAIT(w@)" "|" "DONE(d!)" "CANCELLED(c@)")))
   (org-log-done 'time)
   (org-log-into-drawer t)
   (org-catch-invisible-edits 'show-and-error)
   (org-special-ctrl-a/e t)
   (org-insert-heading-respect-content t)
-  (org-refile-targets `((,nixmacs-gtd-file :maxlevel . 2)))
+  (org-refile-targets `((,deus-gtd-file :maxlevel . 2)))
   (org-refile-use-outline-path 'file)
   (org-outline-path-complete-in-steps nil)
   (org-tags-exclude-from-inheritance '("project"))
   (org-stuck-projects '("+project" ("NEXT" "WAIT") nil ""))
   (org-capture-templates
-   `(("i" "Inbox" entry (file+headline ,nixmacs-gtd-file "Inbox")
+   `(("i" "Inbox" entry (file+headline ,deus-gtd-file "Inbox")
       "* %?\n:PROPERTIES:\n:CREATED: %U\n:END:\n")))
   :config
   (org-babel-do-load-languages 'org-babel-load-languages
                                '((emacs-lisp . t) (python . t) (C . t) (shell . t)))
-  (setq org-confirm-babel-evaluate #'nixmacs-org-confirm-babel-evaluate))
+  (setq org-confirm-babel-evaluate #'deus-org-confirm-babel-evaluate))
 
-(defun nixmacs-org-confirm-babel-evaluate (_language _body)
+(defun deus-org-confirm-babel-evaluate (_language _body)
   "Ask before running code blocks outside the notes directory."
   (not (and buffer-file-name
             (not (file-remote-p buffer-file-name))
             (file-in-directory-p (file-truename buffer-file-name)
                                  (file-truename org-directory)))))
 
-(defface nixmacs-org-faded
-  '((t :inherit nixmacs-faded :weight light))
+(defface deus-org-faded
+  '((t :inherit deus-faded :weight light))
   "Face for secondary text in notes, as NANO's faded face.")
 
-(defface nixmacs-org-salient
-  '((t :inherit nixmacs-salient :weight light))
+(defface deus-org-salient
+  '((t :inherit deus-salient :weight light))
   "Face for accented text in notes, as NANO's salient face.")
 
-(defface nixmacs-org-strong
-  '((t :inherit nixmacs-strong :weight medium))
+(defface deus-org-strong
+  '((t :inherit deus-strong :weight medium))
   "Face for headings in notes, as NANO's strong face.")
 
-(defconst nixmacs-org-face-roles
-  '((nixmacs-org-faded
+(defconst deus-org-face-roles
+  '((deus-org-faded
      org-archived org-block-begin-line org-block-end-line
      org-checkbox-statistics-done org-checkbox-statistics-todo org-clock-overlay
      org-code org-column org-column-title org-date org-date-selected org-default
@@ -67,23 +67,23 @@
      org-agenda-diary org-agenda-dimmed-todo-face org-agenda-done
      org-agenda-filter-category org-agenda-filter-effort org-agenda-filter-regexp
      org-agenda-filter-tags org-agenda-restriction-lock)
-    (nixmacs-org-strong org-agenda-current-time org-agenda-structure)
-    (nixmacs-org-salient org-link org-todo org-agenda-calendar-sexp org-agenda-date)
-    (nixmacs-popout org-tag org-verbatim org-warning)
+    (deus-org-strong org-agenda-current-time org-agenda-structure)
+    (deus-org-salient org-link org-todo org-agenda-calendar-sexp org-agenda-date)
+    (deus-popout org-tag org-verbatim org-warning)
     (default org-done org-upcoming-deadline org-agenda-calendar-event)
     (hl-line org-block)
-    ((nixmacs-org-salient nixmacs-org-strong) org-scheduled-today org-agenda-date-today))
+    ((deus-org-salient deus-org-strong) org-scheduled-today org-agenda-date-today))
   "Org and agenda faces with the NANO role each one inherits.")
 
-(defun nixmacs-org-faces (&rest _)
+(defun deus-org-faces (&rest _)
   "Derive Org and agenda faces from the NANO roles, as NANO Emacs does."
-  (pcase-dolist (`(,role . ,faces) nixmacs-org-face-roles)
+  (pcase-dolist (`(,role . ,faces) deus-org-face-roles)
     (dolist (face faces)
-      (nixmacs-reset-face face role)))
+      (deus-reset-face face role)))
   (dolist (face '(org-block org-block-begin-line org-block-end-line))
-    (nixmacs-set-face face :extend t)))
+    (deus-set-face face :extend t)))
 
-(add-hook 'enable-theme-functions #'nixmacs-org-faces 95)
+(add-hook 'enable-theme-functions #'deus-org-faces 95)
 
 (with-eval-after-load 'org
   (setq org-startup-with-inline-images t
@@ -101,24 +101,24 @@
         org-src-fontify-natively t
         org-highlight-latex-and-related '(native)
         org-blank-before-new-entry '((heading . t) (plain-list-item . auto)))
-  (nixmacs-org-faces))
+  (deus-org-faces))
 
 (with-eval-after-load 'org-agenda
-  (nixmacs-org-faces))
+  (deus-org-faces))
 
-(defun nixmacs-org-setup-buffer ()
+(defun deus-org-setup-buffer ()
   "Keep tables and progress cookies tidy when saving an Org buffer."
   (setq-local line-spacing 0.1)
   (visual-wrap-prefix-mode 1)
-  (add-hook 'before-save-hook #'nixmacs-org-format-buffer nil t))
+  (add-hook 'before-save-hook #'deus-org-format-buffer nil t))
 
-(defun nixmacs-org-format-buffer ()
+(defun deus-org-format-buffer ()
   "Realign every table and recount progress cookies in this buffer."
   (save-excursion
     (org-table-map-tables #'org-table-align t)
     (org-update-statistics-cookies 'all)))
 
-(add-hook 'org-mode-hook #'nixmacs-org-setup-buffer)
+(add-hook 'org-mode-hook #'deus-org-setup-buffer)
 
 (use-package org-modern
   :hook ((org-mode . org-modern-mode)
@@ -144,10 +144,10 @@
   (org-modern-checkbox nil)
   (org-modern-list '((?- . "•") (?+ . "◦") (?* . "▹"))))
 
-(defun nixmacs-org-heading-faces (&rest _)
+(defun deus-org-heading-faces (&rest _)
   "Keep Org titles and headings in fixed-pitch monospace with subtle level scaling."
-  (let ((text (nixmacs-hex-color (face-foreground 'default nil t) 'fg-main))
-        (faded (nixmacs-faded-color)))
+  (let ((text (deus-hex-color (face-foreground 'default nil t) 'fg-main))
+        (faded (deus-faded-color)))
     (when (and (stringp text) (string-prefix-p "#" text))
       (pcase-dolist (`(,face . ,spec)
                      `((org-document-title :weight bold :height 1.5)
@@ -172,17 +172,24 @@
                                            (face-background 'default nil t))))
                      'face-override-spec))))
 
-(add-hook 'enable-theme-functions #'nixmacs-org-heading-faces 96)
+(add-hook 'enable-theme-functions #'deus-org-heading-faces 96)
 (with-eval-after-load 'org
-  (nixmacs-org-heading-faces)
+  (deus-org-heading-faces)
   (setq org-hidden-keywords '(title author date)
         org-ellipsis "..."
         org-startup-indented nil
         org-hide-leading-stars nil
-        org-adapt-indentation nil)
-  (add-hook 'org-tab-first-hook #'nixmacs-org-cycle-only-current-subtree))
+        org-adapt-indentation nil
+        org-preview-latex-default-process 'dvisvgm
+        org-preview-latex-image-directory (deus-state-file "ltximg/")
+        org-format-latex-options
+        (plist-put (plist-put org-format-latex-options :scale 1.4)
+                   :background "Transparent")
+        org-latex-pdf-process
+        '("latexmk -f -pdf -%latex -interaction=nonstopmode -output-directory=%o %f"))
+  (add-hook 'org-tab-first-hook #'deus-org-cycle-only-current-subtree))
 
-(defun nixmacs-org-cycle-only-current-subtree (&optional arg)
+(defun deus-org-cycle-only-current-subtree (&optional arg)
   "Toggle the local fold at point without cycling recursively deeper.
 Use `S-TAB' for global cycling."
   (interactive "P")
@@ -205,7 +212,7 @@ Use `S-TAB' for global cycling."
           (org-cycle-internal-local)
           t)))))
 
-(defun nixmacs-org-dwim-at-point ()
+(defun deus-org-dwim-at-point ()
   "Act on the Org element at point, as Doom's RET does in normal state."
   (interactive)
   (let* ((context (org-element-context))
@@ -246,15 +253,78 @@ Use `S-TAB' for global cycling."
            (org-return))))
       (_ (org-return)))))
 
-(defun nixmacs-org-return ()
+(defun deus-org-return ()
   "Act on the element at point in normal state; insert a newline otherwise."
   (interactive)
   (if (bound-and-true-p meow-normal-mode)
-      (nixmacs-org-dwim-at-point)
+      (deus-org-dwim-at-point)
     (org-return)))
 
 (with-eval-after-load 'org
-  (keymap-set org-mode-map "RET" #'nixmacs-org-return))
+  (keymap-set org-mode-map "RET" #'deus-org-return))
+
+(defun deus-org-progress-tag (cookie)
+  "Return a progress bar for the statistics COOKIE, like [2/5] or [40%]."
+  (when (display-graphic-p)
+    (let* ((text (substring cookie 1 -1))
+           (value (if (string-suffix-p "%" text)
+                      (/ (string-to-number text) 100.0)
+                    (pcase-let ((`(,done ,total) (split-string text "/")))
+                      (/ (float (string-to-number done)) (max 1 (string-to-number total)))))))
+      (deus-svg-progress text value
+                            (face-foreground (if (>= value 1) 'deus-faded 'deus-salient)
+                                             nil t)))))
+
+(defun deus-org-date-tag (date)
+  "Return the tag for the timestamp DATE, outlined, faded when inactive."
+  (when (display-graphic-p)
+    (deus-svg-tag (substring date 1 -1)
+                     (face-foreground (if (string-prefix-p "<" date) 'deus-salient 'deus-faded)
+                                      nil t))))
+
+(defun deus-org-priority-tag (cookie)
+  "Return the tag for the priority COOKIE, like [#A]."
+  (when (display-graphic-p)
+    (let ((priority (substring cookie 2 -1)))
+      (deus-svg-tag priority
+                       (face-foreground (pcase priority
+                                          ("A" 'deus-popout)
+                                          ("B" 'deus-salient)
+                                          (_ 'deus-faded))
+                                        nil t)))))
+
+(defun deus-org-todo-tag (keyword)
+  "Return the tag for the heading's todo KEYWORD."
+  (when (display-graphic-p)
+    (deus-keyword-tag keyword)))
+
+(defun deus-org-heading-tag (tag)
+  "Return the tag for TAG, one of `:tag' or `:tag:', when it ends a heading."
+  (when (and (display-graphic-p)
+             (save-match-data
+               (save-excursion
+                 (goto-char (match-beginning 1))
+                 (and (org-at-heading-p)
+                      (looking-at-p ":\\(?:[[:alnum:]_@#%]+:\\)+[ \t]*$")))))
+    (deus-svg-tag (string-trim tag ":" ":")
+                     (face-foreground 'deus-popout nil t))))
+
+(defun deus-org-svg-tags ()
+  "Draw todo keywords, priorities, progress, dates and tags as svg tags."
+  (deus-svg-tags
+   '(("\\(:[[:alnum:]_@#%]+\\)" deus-org-heading-tag)
+     ("\\(:[[:alnum:]_@#%]+:\\)[ \t]*$" deus-org-heading-tag)
+     ("\\(<[0-9]\\{4\\}-[0-9]\\{2\\}-[0-9]\\{2\\}[^>\n]*>\\)" deus-org-date-tag)
+     ("\\(\\[[0-9]\\{4\\}-[0-9]\\{2\\}-[0-9]\\{2\\}[^]\n]*\\]\\)" deus-org-date-tag)
+     ("\\(\\[#[A-Z0-9]\\]\\)" deus-org-priority-tag)
+     ("\\(\\[[0-9]+/[0-9]+\\]\\)" deus-org-progress-tag)
+     ("\\(\\[[0-9]\\{1,3\\}%\\]\\)" deus-org-progress-tag)
+     ("^\\*+ \\(TODO\\|NEXT\\|WAIT\\|DONE\\|CANCELLED\\)\\_>" deus-org-todo-tag))))
+
+(add-hook 'org-mode-hook #'deus-org-svg-tags)
+
+(use-package org-fragtog
+  :hook (org-mode . org-fragtog-mode))
 
 (use-package org-appear
   :hook (org-mode . org-appear-mode)
@@ -302,7 +372,7 @@ Use `S-TAB' for global cycling."
   (set-face-attribute 'org-super-agenda-header nil :inherit 'org-level-1)
   (org-super-agenda-mode 1))
 
-(defvar nixmacs-agenda-inbox-block
+(defvar deus-agenda-inbox-block
   '(tags "LEVEL=2+CATEGORY=\"inbox\""
          ((org-agenda-overriding-header "Inbox · SPC n p sorts it"))))
 
@@ -318,7 +388,7 @@ Use `S-TAB' for global cycling."
             (todo "NEXT" ((org-agenda-overriding-header "Next actions")
                           (org-super-agenda-groups '((:auto-parent t)))))
             (todo "WAIT" ((org-agenda-overriding-header "Waiting")))
-            ,nixmacs-agenda-inbox-block
+            ,deus-agenda-inbox-block
             (stuck "" ((org-agenda-overriding-header "Projects without a next action")))))
           ("w" "Week in review"
            ((agenda "" ((org-agenda-span 7)
@@ -328,12 +398,12 @@ Use `S-TAB' for global cycling."
                         (org-agenda-log-mode-items '(closed))
                         (org-agenda-archives-mode t)
                         (org-agenda-overriding-header "Done this week")))
-            ,nixmacs-agenda-inbox-block
+            ,deus-agenda-inbox-block
             (stuck "" ((org-agenda-overriding-header "Projects without a next action")))
             (todo "WAIT" ((org-agenda-overriding-header "Waiting")))
             (tags "someday+LEVEL=2" ((org-agenda-overriding-header "Someday"))))))))
 
-(defun nixmacs-roam-template (key type &optional body)
+(defun deus-roam-template (key type &optional body)
   "Return an org-roam capture template for notes of TYPE under KEY."
   `(,key ,type plain ,(concat (or body "") "%?")
          :target (file+head "${slug}.org"
@@ -344,15 +414,15 @@ Use `S-TAB' for global cycling."
   :after org
   :demand t
   :custom
-  (org-roam-directory (nixmacs-org-file "notes/"))
-  (org-roam-db-location (nixmacs-state-file "org-roam.db"))
+  (org-roam-directory (deus-org-file "notes/"))
+  (org-roam-db-location (deus-state-file "org-roam.db"))
   (org-roam-extract-new-file-path "${slug}.org")
   (org-roam-node-display-template
    (concat "${title:*} " (propertize "${tags:30}" 'face 'shadow)))
   (org-roam-capture-templates
-   (list (nixmacs-roam-template "p" "permanent")
-         (nixmacs-roam-template "l" "literature" "source: ")
-         (nixmacs-roam-template "h" "hub")))
+   (list (deus-roam-template "p" "permanent")
+         (deus-roam-template "l" "literature" "source: ")
+         (deus-roam-template "h" "hub")))
   :config
   (add-to-list 'display-buffer-alist
                '("\\`\\*org-roam\\*\\'"
@@ -383,39 +453,39 @@ Use `S-TAB' for global cycling."
   :custom
   (org-roam-ui-open-on-start t))
 
-(defun nixmacs-capture ()
+(defun deus-capture ()
   "Capture a thought or task into the inbox."
   (interactive)
   (org-capture nil "i"))
 
-(defun nixmacs-agenda ()
+(defun deus-agenda ()
   "Show today's agenda, next actions and the inbox."
   (interactive)
   (org-agenda nil "d"))
 
-(defun nixmacs-weekly-review ()
+(defun deus-weekly-review ()
   "Show the week in review."
   (interactive)
   (org-agenda nil "w"))
 
-(defun nixmacs-inbox-item-p ()
+(defun deus-inbox-item-p ()
   "Return non-nil when point is on an item under the GTD inbox heading."
   (and buffer-file-name
-       (file-equal-p buffer-file-name nixmacs-gtd-file)
+       (file-equal-p buffer-file-name deus-gtd-file)
        (not (org-before-first-heading-p))
        (save-excursion
          (org-back-to-heading t)
          (and (> (org-outline-level) 1)
               (equal (org-get-category) "inbox")))))
 
-(defun nixmacs-goto-first-inbox-item ()
+(defun deus-goto-first-inbox-item ()
   "Move to the first inbox item and return non-nil if there is one."
   (let ((inbox (org-find-exact-headline-in-buffer "Inbox")))
     (when inbox
       (goto-char inbox)
       (org-goto-first-child))))
 
-(defun nixmacs-process-heading ()
+(defun deus-process-heading ()
   "Ask what the inbox heading at point becomes, then file it."
   (org-back-to-heading t)
   (pcase (read-char-choice "Item: [t]ask  [n]ote  [d]elete " '(?t ?n ?d))
@@ -437,23 +507,23 @@ Use `S-TAB' for global cycling."
         (org-roam-extract-subtree))
     (?d (org-cut-subtree))))
 
-(defun nixmacs-process-item ()
+(defun deus-process-item ()
   "Turn the inbox item at point into a task or a note, or delete it."
   (interactive)
   (let ((marker (and (derived-mode-p 'org-agenda-mode) (org-get-at-bol 'org-hd-marker))))
     (when marker
       (pop-to-buffer-same-window (marker-buffer marker))
       (goto-char marker))
-    (unless (nixmacs-inbox-item-p)
-      (find-file nixmacs-gtd-file)
+    (unless (deus-inbox-item-p)
+      (find-file deus-gtd-file)
       (widen)
-      (unless (nixmacs-goto-first-inbox-item)
+      (unless (deus-goto-first-inbox-item)
         (goto-char (point-min))))
-    (if (nixmacs-inbox-item-p)
-        (nixmacs-process-heading)
+    (if (deus-inbox-item-p)
+        (deus-process-heading)
       (message "Inbox is empty"))))
 
-(defun nixmacs-notes-search ()
+(defun deus-notes-search ()
   "Search the notes directory."
   (interactive)
   (consult-ripgrep org-directory))
@@ -461,7 +531,7 @@ Use `S-TAB' for global cycling."
 (defvar nano-agenda-busy-foregrounds (make-list 10 nil)
   "Busy levels shown in the calendar; nano-agenda 0.3 reads but never defines it.")
 
-(defun nixmacs-nano-agenda-palette ()
+(defun deus-nano-agenda-palette ()
   "Return ten Modus shades from the dim background to blue, for busy days."
   (let ((from (modus-themes-get-color-value 'bg-dim))
         (to (modus-themes-get-color-value 'bg-blue-intense)))
@@ -475,14 +545,14 @@ Use `S-TAB' for global cycling."
 (use-package nano-agenda
   :commands nano-agenda
   :config
-  (setf (alist-get 'modus nano-agenda-palettes) (nixmacs-nano-agenda-palette))
+  (setf (alist-get 'modus nano-agenda-palettes) (deus-nano-agenda-palette))
   (setq nano-agenda-palette 'modus)
   (pcase-dolist (`(,face . ,role)
-                 '((nano-agenda-time . nixmacs-faded) (nano-agenda-weekend . nixmacs-faded)
-                   (nano-agenda-holidays . nixmacs-faded) (nano-agenda-outday . nixmacs-faded)
-                   (nano-agenda-day-name . nixmacs-faded) (nano-agenda-button . nixmacs-faded)
-                   (nano-agenda-current-day . nixmacs-strong)
-                   (nano-agenda-month-name . nixmacs-strong)
-                   (nano-agenda-mouse . nixmacs-subtle)))
+                 '((nano-agenda-time . deus-faded) (nano-agenda-weekend . deus-faded)
+                   (nano-agenda-holidays . deus-faded) (nano-agenda-outday . deus-faded)
+                   (nano-agenda-day-name . deus-faded) (nano-agenda-button . deus-faded)
+                   (nano-agenda-current-day . deus-strong)
+                   (nano-agenda-month-name . deus-strong)
+                   (nano-agenda-mouse . deus-subtle)))
     (set-face-attribute face nil :inherit role))
   (add-hook 'nano-agenda-mode-hook #'meow-motion-mode))

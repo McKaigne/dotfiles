@@ -21,6 +21,10 @@
         cmark-gfm
         wl-clipboard
         fish-lsp
+        mediainfo
+        ffmpegthumbnailer
+        poppler-utils
+        vips
       ];
     };
     textTypes = [
@@ -121,24 +125,24 @@
       [ -n "''${tty-}" ] && exec ${emacs}/bin/emacsclient --tty "''${args[@]}"
       exec ${emacs}/bin/emacsclient --create-frame "''${args[@]}"
     '';
-    spellDictionaries = pkgs.runCommand "nixmacs-hunspell" {} ''
+    spellDictionaries = pkgs.runCommand "deus-hunspell" {} ''
       mkdir $out
       ln -s ${pkgs.hunspellDicts.en_US}/share/hunspell/en_US.{aff,dic} $out/
-      printf 'SET UTF-8\nWORDCHARS \x27\n\nSFX M Y 1\nSFX M 0 \x27s .\n' > $out/nixmacs.aff
-      { wc -l < ${./words.txt}; sed 's|$|/M|' ${./words.txt}; } > $out/nixmacs.dic
+      printf 'SET UTF-8\nWORDCHARS \x27\n\nSFX M Y 1\nSFX M 0 \x27s .\n' > $out/deus.aff
+      { wc -l < ${./words.txt}; sed 's|$|/M|' ${./words.txt}; } > $out/deus.dic
     '';
-    # The nixmacs-splashes, the dashboard's animations: from the
+    # The deus-splashes, the dashboard's animations: from the
     # milli-splashes gallery (MIT), shaded in Modus greys.
     modus = import ../../appearance/_modus.nix;
-    nixmacsSplashes = pkgs.runCommand "nixmacs-splashes" {} (''
+    deusSplashes = pkgs.runCommand "deus-splashes" {} (''
       mkdir $out
     '' + lib.concatMapAttrsStringSep "\n" (name: hash: ''
-      ${pkgs.emacs-pgtk}/bin/emacs -Q --batch -l ${./_nixmacs-splash.el} ${pkgs.fetchurl {
+      ${pkgs.emacs-pgtk}/bin/emacs -Q --batch -l ${./_deus-splash.el} ${pkgs.fetchurl {
         url = "https://raw.githubusercontent.com/amansingh-afk/milli-splashes/fdc14c7908378262fc8ef1eef08e4d9d4b1367f9/splashes/${name}.lua";
         inherit hash;
       }} '${modus.bg-active}' '${modus.fg-dim}' $out/${name}.eld
     '') {
-      lights = "sha256-F7VB4CwLVGBwTu/g23V1qpMkNsHQZthn1hPGckrYLrM=";
+      shader = "sha256-dmCjb6AuFV4Y76qpB6i1NaeFhmiYBZ1NFvpvCUz6JtU=";
     });
   in {
     programs.emacs = {
@@ -176,11 +180,16 @@
           envrc
           magit
           magit-todos
+          git-modes
+          git-timemachine
+          docker
+          dockerfile-mode
           dape
           diff-hl
           dashboard
           ghostel
           agent-shell
+          gptel
           kkp
           dirvish
           nano-modeline
@@ -203,6 +212,9 @@
           org
           org-appear
           org-modern
+          org-fragtog
+          auctex
+          cdlatex
           nano-agenda
           vertico-posframe
           which-key-posframe
@@ -233,6 +245,7 @@
               tree-sitter-toml
               tree-sitter-json
               tree-sitter-cmake
+              tree-sitter-dockerfile
             ]))
         ];
     };
@@ -246,6 +259,8 @@
 
     home.packages = [
       pkgs.ghostty.terminfo
+      pkgs.texliveMedium
+      pkgs.texlab
       (lib.hiPrio launcher)
       (lib.hiPrio client)
       tools
@@ -253,7 +268,7 @@
 
     xdg.desktopEntries = {
       emacs = {
-        name = "Nixmacs";
+        name = "DeusEmachina";
         genericName = "Text Editor";
         exec = "${lib.getExe launcher} %F";
         icon = "emacs";
@@ -261,17 +276,17 @@
         mimeType = textTypes;
       };
       emacsclient = {
-        name = "Nixmacs (Client)";
+        name = "DeusEmachina (Client)";
         exec = "${lib.getExe launcher} %F";
         noDisplay = true;
       };
       emacs-mail = {
-        name = "Nixmacs (Mail)";
+        name = "DeusEmachina (Mail)";
         exec = "${lib.getExe launcher} %u";
         noDisplay = true;
       };
       emacsclient-mail = {
-        name = "Nixmacs (Mail, Client)";
+        name = "DeusEmachina (Mail, Client)";
         exec = "${lib.getExe launcher} %u";
         noDisplay = true;
       };
@@ -305,17 +320,19 @@
       };
       "emacs/paths.el".text = ''
         ;;; paths.el -*- lexical-binding: t -*-
-        (defvar nixmacs-tools-directory "${tools}/bin")
-        (defvar nixmacs-config-source "/etc/nixos/modules/programs/emacs/")
-        (defvar nixmacs-keybindings-file "/etc/nixos/modules/programs/emacs/org/keybindings.org")
-        (defvar nixmacs-org-directory "${orgDir}/")
-        (defvar nixmacs-ghostel-module-directory "${ghostelDir}/")
-        (defvar nixmacs-font "${style.font}")
-        (defvar nixmacs-italic-font "${style.italicFont}")
-        (defvar nixmacs-unicode-font "${style.unicodeFont}")
-        (defvar nixmacs-icon-font "${style.iconFont}")
-        (defvar nixmacs-glass ${toString (builtins.floor (style.opacity * 100))})
-        (defvar nixmacs-splash-directory "${nixmacsSplashes}")
+        (defvar deus-tools-directory "${tools}/bin")
+        (defvar deus-config-source "/etc/nixos/modules/programs/emacs/")
+        (defvar deus-keybindings-file "/etc/nixos/modules/programs/emacs/org/keybindings.org")
+        (defvar deus-org-directory "${orgDir}/")
+        (defvar deus-ghostel-module-directory "${ghostelDir}/")
+        (defvar deus-font "${style.font}")
+        (defvar deus-italic-font "${style.italicFont}")
+        (defvar deus-unicode-font "${style.unicodeFont}")
+        (defvar deus-icon-font "${style.iconFont}")
+        (defvar deus-glass ${toString (builtins.floor (style.opacity * 100))})
+        (defvar deus-radius ${toString style.radius})
+        (defvar deus-gap ${toString style.gap})
+        (defvar deus-splash-directory "${deusSplashes}")
       '';
     };
 

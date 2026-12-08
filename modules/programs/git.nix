@@ -27,6 +27,7 @@
 
     programs.git = {
       enable = true;
+      lfs.enable = true;
       signing = lib.mkIf (git.signingKey != null) {
         key = git.signingKey;
         signByDefault = true;

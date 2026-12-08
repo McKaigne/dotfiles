@@ -1,4 +1,4 @@
-#+title: Nixmacs · Key guide
+#+title: DeusEmachina · Key guide
 #+startup: overview
 #+options: toc:nil num:nil
 
@@ -108,7 +108,7 @@ terminal in the current window (with ~C-u~, in the current directory).
 Opens in insert state; keys go to the program. ~Esc~ leaves insert state
 (then ~i~ to type again). ~M-SPC~ opens the leader, so ~M-SPC o t~ hides the
 popup from inside it. ~C-q Esc~ sends a real
-Escape to the program. ~C-.~ stays with Nixmacs.
+Escape to the program. ~C-.~ stays with DeusEmachina.
 
 * Files (dirvish)
 
@@ -133,7 +133,7 @@ Escape to the program. ~C-.~ stays with Nixmacs.
 | Key | Action | Command |
 |-----+--------+---------|
 | ~SPC '~ | resume last search | ~vertico-repeat~ |
-| ~SPC *~ | search project for symbol | ~nixmacs-search-project-symbol~ |
+| ~SPC *~ | search project for symbol | ~deus-search-project-symbol~ |
 | ~SPC ,~ | switch buffer | ~consult-buffer~ |
 | ~SPC .~ | find file | ~find-file~ |
 | ~SPC /~ | search project | ~consult-ripgrep~ |
@@ -141,7 +141,7 @@ Escape to the program. ~C-.~ stays with Nixmacs.
 | ~SPC ;~ | eval expression | ~pp-eval-expression~ |
 | ~SPC ?~ | meow cheatsheet | ~meow-cheatsheet~ |
 | ~SPC `~ | last buffer | ~meow-last-buffer~ |
-| ~SPC a~ | code actions | ~nixmacs-code-actions~ |
+| ~SPC a~ | code actions | ~deus-code-actions~ |
 | ~SPC A~ | +agent | |
 | ~SPC b~ | +buffer | |
 | ~SPC d~ | duplicate | ~duplicate-dwim~ |
@@ -187,29 +187,29 @@ Escape to the program. ~C-.~ stays with Nixmacs.
 
 | Key | Action | Command |
 |-----+--------+---------|
-| ~SPC b -~ | toggle narrowing | ~nixmacs-toggle-narrow~ |
+| ~SPC b -~ | toggle narrowing | ~deus-toggle-narrow~ |
 | ~SPC b b~ | switch buffer | ~consult-buffer~ |
-| ~SPC b d~ | kill buffer | ~nixmacs-kill-buffer~ |
+| ~SPC b d~ | kill buffer | ~deus-kill-buffer~ |
 | ~SPC b i~ | ibuffer | ~ibuffer~ |
-| ~SPC b K~ | kill all buffers | ~nixmacs-kill-all-buffers~ |
+| ~SPC b K~ | kill all buffers | ~deus-kill-all-buffers~ |
 | ~SPC b l~ | last buffer | ~meow-last-buffer~ |
 | ~SPC b m~ | set bookmark | ~bookmark-set~ |
 | ~SPC b M~ | delete bookmark | ~bookmark-delete~ |
 | ~SPC b n~ | next buffer | ~next-buffer~ |
-| ~SPC b N~ | new empty buffer | ~nixmacs-new-buffer~ |
-| ~SPC b O~ | kill other buffers | ~nixmacs-kill-other-buffers~ |
+| ~SPC b N~ | new empty buffer | ~deus-new-buffer~ |
+| ~SPC b O~ | kill other buffers | ~deus-kill-other-buffers~ |
 | ~SPC b p~ | previous buffer | ~previous-buffer~ |
 | ~SPC b r~ | revert buffer | ~revert-buffer~ |
 | ~SPC b R~ | rename buffer | ~rename-buffer~ |
-| ~SPC b S~ | save all buffers | ~nixmacs-save-all-buffers~ |
+| ~SPC b S~ | save all buffers | ~deus-save-all-buffers~ |
 | ~SPC b x~ | scratch buffer | ~scratch-buffer~ |
-| ~SPC b y~ | copy buffer | ~nixmacs-copy-buffer~ |
+| ~SPC b y~ | copy buffer | ~deus-copy-buffer~ |
 
 ** ~SPC e~ errors
 
 | Key | Action | Command |
 |-----+--------+---------|
-| ~SPC e e~ | error at point | ~nixmacs-error-at-point~ |
+| ~SPC e e~ | error at point | ~deus-error-at-point~ |
 | ~SPC e l~ | buffer errors | ~flymake-show-buffer-diagnostics~ |
 | ~SPC e L~ | project errors | ~flymake-show-project-diagnostics~ |
 | ~SPC e n~ | next error | ~flymake-goto-next-error~ |
@@ -220,34 +220,34 @@ Escape to the program. ~C-.~ stays with Nixmacs.
 | Key | Action | Command |
 |-----+--------+---------|
 | ~SPC f c~ | open project editorconfig | ~editorconfig-find-current-editorconfig~ |
-| ~SPC f C~ | copy this file | ~nixmacs-copy-this-file~ |
+| ~SPC f C~ | copy this file | ~deus-copy-this-file~ |
 | ~SPC f d~ | find directory | ~dired~ |
-| ~SPC f D~ | delete this file | ~nixmacs-delete-this-file~ |
-| ~SPC f e~ | find file in emacs.d | ~nixmacs-find-in-emacs-directory~ |
-| ~SPC f E~ | browse emacs.d | ~nixmacs-browse-emacs-directory~ |
+| ~SPC f D~ | delete this file | ~deus-delete-this-file~ |
+| ~SPC f e~ | find file in emacs.d | ~deus-find-in-emacs-directory~ |
+| ~SPC f E~ | browse emacs.d | ~deus-browse-emacs-directory~ |
 | ~SPC f f~ | find file | ~find-file~ |
-| ~SPC f F~ | find file from here | ~nixmacs-find-file-here~ |
+| ~SPC f F~ | find file from here | ~deus-find-file-here~ |
 | ~SPC f j~ | jump to directory | ~consult-dir~ |
 | ~SPC f l~ | locate file | ~consult-locate~ |
-| ~SPC f p~ | find file in config | ~nixmacs-find-in-config~ |
-| ~SPC f P~ | browse config | ~nixmacs-browse-config~ |
+| ~SPC f p~ | find file in config | ~deus-find-in-config~ |
+| ~SPC f P~ | browse config | ~deus-browse-config~ |
 | ~SPC f r~ | recent files | ~consult-recent-file~ |
 | ~SPC f R~ | rename/move file | ~rename-visited-file~ |
 | ~SPC f s~ | save file | ~save-buffer~ |
 | ~SPC f S~ | save file as | ~write-file~ |
-| ~SPC f u~ | sudo find file | ~nixmacs-sudo-find-file~ |
-| ~SPC f U~ | sudo this file | ~nixmacs-sudo-this-file~ |
-| ~SPC f y~ | copy file path | ~nixmacs-copy-file-path~ |
-| ~SPC f Y~ | copy project file path | ~nixmacs-copy-project-file-path~ |
+| ~SPC f u~ | sudo find file | ~deus-sudo-find-file~ |
+| ~SPC f U~ | sudo this file | ~deus-sudo-this-file~ |
+| ~SPC f y~ | copy file path | ~deus-copy-file-path~ |
+| ~SPC f Y~ | copy project file path | ~deus-copy-project-file-path~ |
 
 ** ~SPC i~ insert
 
 | Key | Action | Command |
 |-----+--------+---------|
 | ~SPC i e~ | emoji | ~emoji-search~ |
-| ~SPC i f~ | file name | ~nixmacs-insert-file-name~ |
-| ~SPC i F~ | file path | ~nixmacs-insert-file-path~ |
-| ~SPC i p~ | shell command output | ~nixmacs-insert-shell-output~ |
+| ~SPC i f~ | file name | ~deus-insert-file-name~ |
+| ~SPC i F~ | file path | ~deus-insert-file-path~ |
+| ~SPC i p~ | shell command output | ~deus-insert-shell-output~ |
 | ~SPC i r~ | from register | ~consult-register~ |
 | ~SPC i s~ | snippet | ~yas-insert-snippet~ |
 | ~SPC i u~ | unicode | ~insert-char~ |
@@ -257,18 +257,18 @@ Escape to the program. ~C-.~ stays with Nixmacs.
 
 | Key | Action | Command |
 |-----+--------+---------|
-| ~SPC l a~ | code actions | ~nixmacs-code-actions~ |
+| ~SPC l a~ | code actions | ~deus-code-actions~ |
 | ~SPC l b~ | go back | ~xref-go-back~ |
 | ~SPC l c~ | compile | ~compile~ |
 | ~SPC l C~ | recompile | ~recompile~ |
 | ~SPC l d~ | find definition | ~xref-find-definitions~ |
 | ~SPC l D~ | find references | ~xref-find-references~ |
-| ~SPC l e~ | evaluate buffer/region | ~nixmacs-eval-buffer-or-region~ |
+| ~SPC l e~ | evaluate buffer/region | ~deus-eval-buffer-or-region~ |
 | ~SPC l f~ | format buffer | ~apheleia-format-buffer~ |
 | ~SPC l i~ | find implementations | ~eglot-find-implementation~ |
 | ~SPC l j~ | find workspace symbol | ~xref-find-apropos~ |
-| ~SPC l k~ | documentation at point | ~nixmacs-doc-at-point~ |
-| ~SPC l l~ | start or restart LSP | ~nixmacs-lsp-start~ |
+| ~SPC l k~ | documentation at point | ~deus-doc-at-point~ |
+| ~SPC l l~ | start or restart LSP | ~deus-lsp-start~ |
 | ~SPC l o~ | organize imports | ~eglot-code-action-organize-imports~ |
 | ~SPC l r~ | rename | ~eglot-rename~ |
 | ~SPC l t~ | find type definition | ~eglot-find-typeDefinition~ |
@@ -279,7 +279,7 @@ Escape to the program. ~C-.~ stays with Nixmacs.
 
 | Key | Action | Command |
 |-----+--------+---------|
-| ~SPC n a~ | agenda | ~nixmacs-agenda~ |
+| ~SPC n a~ | agenda | ~deus-agenda~ |
 | ~SPC n c~ | calendar | ~nano-agenda~ |
 | ~SPC n d~ | today's daily note | ~org-roam-dailies-goto-today~ |
 | ~SPC n D~ | daily note for a date | ~org-roam-dailies-goto-date~ |
@@ -287,10 +287,10 @@ Escape to the program. ~C-.~ stays with Nixmacs.
 | ~SPC n g~ | note graph | ~org-roam-ui-open~ |
 | ~SPC n i~ | insert note link | ~org-roam-node-insert~ |
 | ~SPC n l~ | backlinks | ~org-roam-buffer-toggle~ |
-| ~SPC n n~ | capture to inbox | ~nixmacs-capture~ |
-| ~SPC n p~ | process inbox item | ~nixmacs-process-item~ |
-| ~SPC n r~ | weekly review | ~nixmacs-weekly-review~ |
-| ~SPC n s~ | search notes | ~nixmacs-notes-search~ |
+| ~SPC n n~ | capture to inbox | ~deus-capture~ |
+| ~SPC n p~ | process inbox item | ~deus-process-item~ |
+| ~SPC n r~ | weekly review | ~deus-weekly-review~ |
+| ~SPC n s~ | search notes | ~deus-notes-search~ |
 | ~SPC n w~ | writing | /menu below/ |
 
 ** ~SPC n w~ writing
@@ -303,17 +303,17 @@ Chapters look like any other Org file. Every Org buffer wraps long lines, and it
 |-----+--------+---------|
 | ~SPC n w a~ | add chapter | ~binder-add-file~ |
 | ~SPC n w b~ | chapter sidebar | ~binder-toggle-sidebar~ |
-| ~SPC n w c~ | compile and export | ~nixmacs-novel-compile~ |
-| ~SPC n w d~ | semibold dialogue | ~nixmacs-dialogue-mode~ |
-| ~SPC n w f~ | focus one word class | ~nixmacs-word-colors-focus~ |
-| ~SPC n w g~ | session word goal | ~nixmacs-writing-goal~ |
+| ~SPC n w c~ | compile and export | ~deus-novel-compile~ |
+| ~SPC n w d~ | semibold dialogue | ~deus-dialogue-mode~ |
+| ~SPC n w f~ | focus one word class | ~deus-word-colors-focus~ |
+| ~SPC n w g~ | session word goal | ~deus-writing-goal~ |
 | ~SPC n w i~ | chapter notes | ~binder-toggle-notes~ |
 | ~SPC n w k~ | prose checks | /menu below/ |
 | ~SPC n w n~ | next chapter | ~binder-next~ |
-| ~SPC n w o~ | pronoun colors | ~nixmacs-word-colors-pronouns~ |
+| ~SPC n w o~ | pronoun colors | ~deus-word-colors-pronouns~ |
 | ~SPC n w p~ | previous chapter | ~binder-previous~ |
-| ~SPC n w s~ | word colors | ~nixmacs-word-colors-mode~ |
-| ~SPC n w w~ | writing mode | ~nixmacs-writing-mode~ |
+| ~SPC n w s~ | word colors | ~deus-word-colors-mode~ |
+| ~SPC n w w~ | writing mode | ~deus-writing-mode~ |
 
 Word colors (off until ~SPC n w s~) give nouns, verbs, adjectives, adverbs and conjunctions their own color, from a built-in word list, suffix rules and the neighboring words; pronouns count as nouns until ~SPC n w o~. ~SPC n w f~ fades every class but one. Compile saves the novel's buffers, joins its chapters in order into ~manuscript.org~ (rewritten each time) and opens the Org export menu; ODT, HTML and plain text work offline. In the sidebar: ~RET~ open, ~a~ add, ~M-n~ / ~M-p~ move, ~r~ rename, ~d~ remove, ~?~ all keys.
 
@@ -323,30 +323,30 @@ Each key turns one check on or off in every buffer; ~k~ turns the whole set on o
 
 | Key | Action | Command |
 |-----+--------+---------|
-| ~SPC n w k k~ | all prose checks | ~nixmacs-prose-check-mode~ |
-| ~SPC n w k c~ | clichés | ~nixmacs-prose-toggle-cliche~ |
-| ~SPC n w k f~ | filler words | ~nixmacs-prose-toggle-filler~ |
-| ~SPC n w k i~ | lexical illusions | ~nixmacs-prose-toggle-doubled~ |
-| ~SPC n w k l~ | loose pronouns | ~nixmacs-prose-toggle-vague~ |
-| ~SPC n w k m~ | commonly misused | ~nixmacs-prose-toggle-confused~ |
-| ~SPC n w k p~ | passive voice | ~nixmacs-prose-toggle-passive~ |
-| ~SPC n w k r~ | repetition radar | ~nixmacs-prose-toggle-repeat~ |
-| ~SPC n w k s~ | sentence rhythm | ~nixmacs-prose-toggle-rhythm~ |
+| ~SPC n w k k~ | all prose checks | ~deus-prose-check-mode~ |
+| ~SPC n w k c~ | clichés | ~deus-prose-toggle-cliche~ |
+| ~SPC n w k f~ | filler words | ~deus-prose-toggle-filler~ |
+| ~SPC n w k i~ | lexical illusions | ~deus-prose-toggle-doubled~ |
+| ~SPC n w k l~ | loose pronouns | ~deus-prose-toggle-vague~ |
+| ~SPC n w k m~ | commonly misused | ~deus-prose-toggle-confused~ |
+| ~SPC n w k p~ | passive voice | ~deus-prose-toggle-passive~ |
+| ~SPC n w k r~ | repetition radar | ~deus-prose-toggle-repeat~ |
+| ~SPC n w k s~ | sentence rhythm | ~deus-prose-toggle-rhythm~ |
 
 ** ~SPC o~ open
 
 | Key | Action | Command |
 |-----+--------+---------|
 | ~SPC o -~ | directory of this file | ~dired-jump~ |
-| ~SPC o a~ | agenda | ~nixmacs-agenda~ |
+| ~SPC o a~ | agenda | ~deus-agenda~ |
 | ~SPC o b~ | default browser | ~browse-url-of-file~ |
 | ~SPC o c~ | calendar | ~nano-agenda~ |
 | ~SPC o f~ | new frame | ~make-frame~ |
 | ~SPC o F~ | select frame | ~select-frame-by-name~ |
-| ~SPC o m~ | markdown preview | ~nixmacs-markdown-preview~ |
+| ~SPC o m~ | markdown preview | ~deus-markdown-preview~ |
 | ~SPC o p~ | project sidebar | ~dirvish-side~ |
-| ~SPC o t~ | toggle terminal popup | ~nixmacs-terminal-toggle~ |
-| ~SPC o T~ | terminal here | ~nixmacs-terminal-here~ |
+| ~SPC o t~ | toggle terminal popup | ~deus-terminal-toggle~ |
+| ~SPC o T~ | terminal here | ~deus-terminal-here~ |
 
 ** ~SPC p~ project
 
@@ -356,31 +356,31 @@ Each key turns one check on or off in every buffer; ~k~ turns the whole set on o
 | ~SPC p &~ | async command in root | ~project-async-shell-command~ |
 | ~SPC p .~ | browse project | ~project-find-dir~ |
 | ~SPC p b~ | switch project buffer | ~consult-project-buffer~ |
-| ~SPC p c~ | compile project | ~nixmacs-project-compile~ |
+| ~SPC p c~ | compile project | ~deus-project-compile~ |
 | ~SPC p C~ | recompile project | ~project-recompile~ |
 | ~SPC p d~ | forget project | ~project-forget-project~ |
 | ~SPC p D~ | discover projects | ~project-remember-projects-under~ |
-| ~SPC p e~ | edit .dir-locals | ~nixmacs-project-edit-dir-locals~ |
+| ~SPC p e~ | edit .dir-locals | ~deus-project-edit-dir-locals~ |
 | ~SPC p f~ | find file in project | ~project-find-file~ |
-| ~SPC p F~ | find file in other project | ~nixmacs-project-find-file-other~ |
+| ~SPC p F~ | find file in other project | ~deus-project-find-file-other~ |
 | ~SPC p k~ | kill project buffers | ~project-kill-buffers~ |
-| ~SPC p n~ | set up nix shell | ~nixmacs-project-environment-setup~ |
+| ~SPC p n~ | set up nix shell | ~deus-project-environment-setup~ |
 | ~SPC p o~ | find sibling file | ~find-sibling-file~ |
 | ~SPC p p~ | switch project | ~project-switch-project~ |
-| ~SPC p s~ | save project buffers | ~nixmacs-project-save-buffers~ |
+| ~SPC p s~ | save project buffers | ~deus-project-save-buffers~ |
 
 ** ~SPC q~ quit
 
 | Key | Action | Command |
 |-----+--------+---------|
-| ~SPC q d~ | restart daemon | ~nixmacs-restart-daemon~ |
+| ~SPC q d~ | restart daemon | ~deus-restart-daemon~ |
 | ~SPC q f~ | delete frame | ~delete-frame~ |
-| ~SPC q K~ | kill nixmacs | ~save-buffers-kill-emacs~ |
+| ~SPC q K~ | kill DeusEmachina | ~save-buffers-kill-emacs~ |
 | ~SPC q l~ | restore session | ~desktop-read~ |
 | ~SPC q L~ | restore session from | ~desktop-change-dir~ |
-| ~SPC q q~ | quit nixmacs | ~save-buffers-kill-terminal~ |
-| ~SPC q Q~ | quit without saving | ~nixmacs-quit-without-saving~ |
-| ~SPC q r~ | restart nixmacs | ~restart-emacs~ |
+| ~SPC q q~ | quit DeusEmachina | ~save-buffers-kill-terminal~ |
+| ~SPC q Q~ | quit without saving | ~deus-quit-without-saving~ |
+| ~SPC q r~ | restart DeusEmachina | ~restart-emacs~ |
 | ~SPC q s~ | save session | ~desktop-save-in-desktop-dir~ |
 | ~SPC q S~ | save session to | ~desktop-save~ |
 
@@ -398,9 +398,9 @@ Each key turns one check on or off in every buffer; ~k~ turns the whole set on o
 | Key | Action | Command |
 |-----+--------+---------|
 | ~SPC s B~ | search open buffers | ~consult-line-multi~ |
-| ~SPC s d~ | search directory | ~nixmacs-search-directory~ |
-| ~SPC s D~ | search other directory | ~nixmacs-search-other-directory~ |
-| ~SPC s e~ | search config | ~nixmacs-search-config~ |
+| ~SPC s d~ | search directory | ~deus-search-directory~ |
+| ~SPC s D~ | search other directory | ~deus-search-other-directory~ |
+| ~SPC s e~ | search config | ~deus-search-config~ |
 | ~SPC s i~ | jump to symbol | ~consult-imenu~ |
 | ~SPC s I~ | jump to symbol in buffers | ~consult-imenu-multi~ |
 | ~SPC s j~ | jump list | ~consult-global-mark~ |
@@ -409,10 +409,10 @@ Each key turns one check on or off in every buffer; ~k~ turns the whole set on o
 | ~SPC s m~ | jump to bookmark | ~consult-bookmark~ |
 | ~SPC s o~ | look up online | ~eww-search-words~ |
 | ~SPC s p~ | search project | ~consult-ripgrep~ |
-| ~SPC s P~ | search other project | ~nixmacs-search-other-project~ |
+| ~SPC s P~ | search other project | ~deus-search-other-project~ |
 | ~SPC s r~ | jump to mark | ~consult-mark~ |
 | ~SPC s s~ | search buffer | ~consult-line~ |
-| ~SPC s S~ | search buffer for symbol | ~nixmacs-search-buffer-symbol~ |
+| ~SPC s S~ | search buffer for symbol | ~deus-search-buffer-symbol~ |
 | ~SPC s t~ | dictionary | ~dictionary-lookup-definition~ |
 
 ** ~SPC t~ toggle
@@ -505,15 +505,15 @@ Each key turns one check on or off in every buffer; ~k~ turns the whole set on o
 | ~SPC w l~ | window right | ~windmove-right~ |
 | ~SPC w L~ | swap with window right | ~windmove-swap-states-right~ |
 | ~SPC w o~ | close other windows | ~delete-other-windows~ |
-| ~SPC w p~ | last window | ~nixmacs-window-last-used~ |
-| ~SPC w q~ | quit window | ~nixmacs-window-quit~ |
+| ~SPC w p~ | last window | ~deus-window-last-used~ |
+| ~SPC w q~ | quit window | ~deus-window-quit~ |
 | ~SPC w s~ | split below | ~split-window-below~ |
 | ~SPC w T~ | tear off window | ~tear-off-window~ |
 | ~SPC w u~ | undo layout | ~winner-undo~ |
 | ~SPC w U~ | redo layout | ~winner-redo~ |
 | ~SPC w v~ | split right | ~split-window-right~ |
 | ~SPC w w~ | ace window | ~ace-window~ |
-| ~SPC w W~ | previous window | ~nixmacs-window-previous~ |
+| ~SPC w W~ | previous window | ~deus-window-previous~ |
 
 ** ~SPC z~ folds
 

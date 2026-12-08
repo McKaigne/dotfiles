@@ -5,7 +5,7 @@
 (setopt treesit-enabled-modes
         '(c-ts-mode c++-ts-mode c-or-c++-ts-mode rust-ts-mode python-ts-mode
           go-ts-mode go-mod-ts-mode bash-ts-mode yaml-ts-mode
-          toml-ts-mode json-ts-mode cmake-ts-mode))
+          toml-ts-mode json-ts-mode cmake-ts-mode dockerfile-ts-mode))
 
 (dolist (entry '(("\\.html?\\'" . html-ts-mode)
                  ("\\.rs\\'" . rust-ts-mode)
@@ -14,6 +14,7 @@
                  ("\\.ya?ml\\'" . yaml-ts-mode)
                  ("\\.toml\\'" . toml-ts-mode)
                  ("\\.json\\'" . json-ts-mode)
+                 ("\\(?:Dockerfile\\(?:\\..*\\)?\\|\\.[Dd]ockerfile\\)\\'" . dockerfile-ts-mode)
                  ("\\(?:CMakeLists\\.txt\\|\\.cmake\\)\\'" . cmake-ts-mode)))
   (add-to-list 'auto-mode-alist entry))
 
@@ -21,12 +22,12 @@
       '(("\\([^/]+\\)\\.\\(?:c\\|cc\\|cpp\\|cxx\\)\\'" "\\1.\\(?:h\\|hh\\|hpp\\|hxx\\)\\'")
         ("\\([^/]+\\)\\.\\(?:h\\|hh\\|hpp\\|hxx\\)\\'" "\\1.\\(?:c\\|cc\\|cpp\\|cxx\\)\\'")))
 
-(defun nixmacs-go-tab-indent ()
+(defun deus-go-tab-indent ()
   "Indent Go and templ one tab per level, as gofmt does, whatever `tab-width' is."
   (setq-local go-ts-mode-indent-offset tab-width))
 
-(add-hook 'go-ts-mode-hook #'nixmacs-go-tab-indent)
-(add-hook 'templ-ts-mode-hook #'nixmacs-go-tab-indent)
+(add-hook 'go-ts-mode-hook #'deus-go-tab-indent)
+(add-hook 'templ-ts-mode-hook #'deus-go-tab-indent)
 
 (use-package nix-ts-mode
   :mode "\\.nix\\'")
@@ -45,10 +46,10 @@
       (unless (boundp rules)
         (set rules (funcall rules)))))
   :config
-  (defun nixmacs-templ-primary-parser ()
+  (defun deus-templ-primary-parser ()
     "Make templ the primary parser; Emacs 31 can't guess it from a function range rule."
     (setq-local treesit-primary-parser (treesit-parser-create 'templ)))
-  (advice-add 'templ-ts--setup :before #'nixmacs-templ-primary-parser))
+  (advice-add 'templ-ts--setup :before #'deus-templ-primary-parser))
 
 (use-package fish-mode
   :mode ("\\.fish\\'" "/fish_funced\\..*\\'"))
@@ -67,10 +68,34 @@
                       "--extension" "strikethrough" "--extension" "autolink"
                       "--extension" "tasklist")))
 
+(use-package latex
+  :ensure nil
+  :defer t
+  :hook ((LaTeX-mode . LaTeX-math-mode)
+         (LaTeX-mode . turn-on-reftex)
+         (LaTeX-mode . turn-on-cdlatex)
+         (LaTeX-mode . eglot-ensure))
+  :custom
+  (TeX-auto-save t)
+  (TeX-parse-self t)
+  (TeX-save-query nil)
+  (TeX-PDF-mode t)
+  (TeX-source-correlate-mode t)
+  (TeX-source-correlate-method 'synctex)
+  (TeX-source-correlate-start-server t)
+  (TeX-view-program-selection '((output-pdf "Zathura")))
+  (reftex-plug-into-AUCTeX t)
+  :config
+  (with-eval-after-load 'eglot
+    (add-to-list 'eglot-server-programs '((LaTeX-mode latex-mode tex-mode) . ("texlab")))))
+
+(use-package cdlatex
+  :commands (turn-on-cdlatex turn-on-org-cdlatex))
+
 (use-package eglot
   :hook ((c-ts-mode c++-ts-mode c-or-c++-ts-mode rust-ts-mode python-ts-mode
           go-ts-mode go-mod-ts-mode html-ts-mode templ-ts-mode nix-ts-mode
-          cmake-ts-mode)
+          cmake-ts-mode toml-ts-mode dockerfile-ts-mode)
          . eglot-ensure)
   :custom
   (eglot-autoshutdown t)
@@ -85,15 +110,30 @@
                    (python-ts-mode . ("basedpyright-langserver" "--stdio"))
                    (html-ts-mode . ("htmx-lsp"))
                    (templ-ts-mode . ("templ" "lsp"))
-                   (cmake-ts-mode . ("neocmakelsp" "stdio"))))
+                   (cmake-ts-mode . ("neocmakelsp" "stdio"))
+                   (toml-ts-mode . ("taplo" "lsp" "stdio"))
+                   (dockerfile-ts-mode . ("docker-langserver" "--stdio"))))
     (add-to-list 'eglot-server-programs entry)))
+
+(use-package docker
+  :commands docker
+  :custom
+  (docker-command "docker"))
+
+(use-package git-modes
+  :defer t)
+
+(use-package git-timemachine
+  :commands git-timemachine)
 
 (use-package eldoc-box
   :commands eldoc-box-help-at-point
   :config
-  (add-to-list 'eldoc-box-frame-parameters '(alpha-background . 92))
+  (setf (alist-get 'alpha-background eldoc-box-frame-parameters) deus-glass
+        (alist-get 'child-frame-border-width eldoc-box-frame-parameters) 0
+        (alist-get 'internal-border-width eldoc-box-frame-parameters) 0)
   (face-spec-set 'eldoc-box-body
-                 `((t :background ,(modus-themes-get-color-value 'bg-main)))
+                 `((t :background ,(modus-themes-get-color-value 'bg-dim)))
                  'face-override-spec)
   (face-spec-set 'eldoc-box-border
                  `((t :background ,(modus-themes-get-color-value 'border)))
@@ -110,7 +150,8 @@
   (flyover-checkers '(flymake))
   (flyover-base-height 1.0)
   (flyover-levels '(error warning info))
-  (flyover-display-mode 'always)
+  (flyover-display-mode 'show-only-on-same-line)
+  (flyover-cursor-debounce-interval 0.15)
   (flyover-line-position-offset 1)
   (flyover-show-at-eol nil)
   (flyover-show-virtual-line nil)
@@ -123,29 +164,42 @@
   (flyover-max-line-length 80)
   (flyover-hide-during-completion t))
 
+(defun deus-rust-edition ()
+  "Return the Rust edition from the nearest Cargo.toml, defaulting to \"2024\"."
+  (or (when-let* ((dir (locate-dominating-file default-directory "Cargo.toml"))
+                  (toml (expand-file-name "Cargo.toml" dir))
+                  ((file-readable-p toml)))
+        (with-temp-buffer
+          (insert-file-contents toml)
+          (when (re-search-forward "^edition[[:space:]]*=[[:space:]]*\"\\([0-9]+\\)\"" nil t)
+            (match-string 1))))
+      "2024"))
+
 (use-package apheleia
   :demand t
   :config
   (setf (alist-get 'python-ts-mode apheleia-mode-alist) 'ruff
         (alist-get 'go-ts-mode apheleia-mode-alist) 'gofumpt
-        (alist-get 'nix-ts-mode apheleia-mode-alist) 'nixfmt)
+        (alist-get 'nix-ts-mode apheleia-mode-alist) 'nixfmt
+        (alist-get 'rustfmt apheleia-formatters)
+        '("rustfmt" "--quiet" "--emit" "stdout" "--edition" (deus-rust-edition)))
   (apheleia-global-mode 1))
 
-(defvar-local nixmacs-format-deferred nil)
+(defvar-local deus-format-deferred nil)
 
-(defun nixmacs-defer-idle-format (&rest _)
+(defun deus-defer-idle-format (&rest _)
   "Skip formatting a save made while idle in insert state, until insert ends."
   (when (and (current-idle-time) (bound-and-true-p meow-insert-mode))
-    (setq nixmacs-format-deferred t)))
+    (setq deus-format-deferred t)))
 
-(defun nixmacs-format-deferred ()
+(defun deus-format-deferred ()
   "Format and save the buffer if an idle save skipped formatting it."
-  (when nixmacs-format-deferred
-    (setq nixmacs-format-deferred nil)
+  (when deus-format-deferred
+    (setq deus-format-deferred nil)
     (apheleia-format-after-save)))
 
-(advice-add 'apheleia-format-after-save :before-until #'nixmacs-defer-idle-format)
-(add-hook 'meow-insert-exit-hook #'nixmacs-format-deferred)
+(advice-add 'apheleia-format-after-save :before-until #'deus-defer-idle-format)
+(add-hook 'meow-insert-exit-hook #'deus-format-deferred)
 
 (setq auto-save-visited-interval 5)
 (auto-save-visited-mode 1)
@@ -158,7 +212,7 @@
 (use-package devdocs
   :commands (devdocs-lookup devdocs-install devdocs-delete)
   :custom
-  (devdocs-data-dir (nixmacs-state-file "devdocs/")))
+  (devdocs-data-dir (deus-state-file "devdocs/")))
 
 (use-package treesit-fold
   :commands (treesit-fold-toggle treesit-fold-open-all treesit-fold-close-all)
@@ -166,13 +220,13 @@
   (set-face-attribute 'treesit-fold-replacement-face nil :inherit 'shadow
                       :foreground 'unspecified :box nil))
 
-(defun nixmacs-treesit-fold-maybe ()
+(defun deus-treesit-fold-maybe ()
   "Turn on folding when this buffer is parsed by tree-sitter."
   (when (and (treesit-available-p) (treesit-parser-list))
     (treesit-fold-mode 1)))
 
-(add-hook 'prog-mode-hook #'nixmacs-treesit-fold-maybe 90)
-(add-hook 'conf-mode-hook #'nixmacs-treesit-fold-maybe 90)
+(add-hook 'prog-mode-hook #'deus-treesit-fold-maybe 90)
+(add-hook 'conf-mode-hook #'deus-treesit-fold-maybe 90)
 
 (use-package outline
   :defer t
@@ -190,16 +244,16 @@
     "Fold arrow for a closed section, matching Org headings."
     :version "31.1"))
 
-(defun nixmacs-outline-maybe ()
+(defun deus-outline-maybe ()
   "Show fold arrows beside the definitions this buffer can outline."
   (when (and buffer-file-name
              (or (bound-and-true-p treesit-outline-predicate)
                  (derived-mode-p 'emacs-lisp-mode)))
     (outline-minor-mode 1)))
 
-(add-hook 'prog-mode-hook #'nixmacs-outline-maybe 95)
+(add-hook 'prog-mode-hook #'deus-outline-maybe 95)
 
-(defun nixmacs-jinx-face (&rest _)
+(defun deus-jinx-face (&rest _)
   "Mark misspellings with a quiet dotted underline."
   (when-let* (((facep 'jinx-misspelled))
               (color (face-foreground 'warning nil t))
@@ -210,15 +264,15 @@
 (use-package jinx
   :hook ((text-mode prog-mode conf-mode) . jinx-mode)
   :custom
-  (jinx-languages "en_US nixmacs")
+  (jinx-languages "en_US deus")
   (jinx-include-faces '((prog-mode font-lock-comment-face font-lock-doc-face)
                         (conf-mode font-lock-comment-face)
                         (yaml-mode . conf-mode)
                         (yaml-ts-mode . conf-mode)
                         (toml-ts-mode . conf-mode)))
   :config
-  (nixmacs-jinx-face)
-  (add-hook 'enable-theme-functions #'nixmacs-jinx-face 90))
+  (deus-jinx-face)
+  (add-hook 'enable-theme-functions #'deus-jinx-face 90))
 
 (use-package magit
   :commands (magit-status magit-dispatch magit-file-dispatch)
@@ -239,11 +293,11 @@
   :config
   (dape-breakpoint-global-mode 1))
 
-(defun nixmacs-diff-hl-bitmap (_type _pos)
+(defun deus-diff-hl-bitmap (_type _pos)
   "Draw every change as the same solid bar."
-  'nixmacs-diff-hl-bar)
+  'deus-diff-hl-bar)
 
-(defun nixmacs-diff-hl-colors (&rest _)
+(defun deus-diff-hl-colors (&rest _)
   "Color the git gutter bars from the theme, on the fringe's background."
   (pcase-dolist (`(,face . ,source) '((diff-hl-insert . success)
                                       (diff-hl-change . warning)
@@ -256,28 +310,27 @@
 (use-package diff-hl
   :demand t
   :hook ((magit-pre-refresh . diff-hl-magit-pre-refresh)
-         (magit-post-refresh . diff-hl-magit-post-refresh)
-         (dired-mode . diff-hl-dired-mode))
+         (magit-post-refresh . diff-hl-magit-post-refresh))
   :custom
-  (diff-hl-fringe-bmp-function #'nixmacs-diff-hl-bitmap)
+  (diff-hl-fringe-bmp-function #'deus-diff-hl-bitmap)
   (diff-hl-draw-borders nil)
   :config
-  (define-fringe-bitmap 'nixmacs-diff-hl-bar [7] nil 3 '(center repeated))
-  (nixmacs-diff-hl-colors)
-  (add-hook 'enable-theme-functions #'nixmacs-diff-hl-colors 90)
+  (define-fringe-bitmap 'deus-diff-hl-bar [7] nil 3 '(center repeated))
+  (deus-diff-hl-colors)
+  (add-hook 'enable-theme-functions #'deus-diff-hl-colors 90)
   (require 'diff-hl-flydiff)
   (require 'diff-hl-margin)
   (setq diff-hl-margin-symbols-alist
         '((insert . "│") (delete . "▁") (change . "│") (unknown . "│") (ignored . "│")))
-  (defun nixmacs-diff-hl-sync (&optional frame)
+  (defun deus-diff-hl-sync (&optional frame)
     "Use margin indicators in TTY frames (which lack fringes) and fringes in GUI."
     (let* ((frame (if (framep frame) frame (selected-frame)))
            (tty (and (frame-live-p frame) (not (display-graphic-p frame)))))
       (diff-hl-margin-mode (if tty 1 -1))))
-  (add-hook 'after-make-frame-functions #'nixmacs-diff-hl-sync)
-  (add-hook 'server-after-make-frame-hook #'nixmacs-diff-hl-sync)
-  (add-hook 'window-selection-change-functions #'nixmacs-diff-hl-sync)
-  (nixmacs-diff-hl-sync)
+  (add-hook 'after-make-frame-functions #'deus-diff-hl-sync)
+  (add-hook 'server-after-make-frame-hook #'deus-diff-hl-sync)
+  (add-hook 'window-selection-change-functions #'deus-diff-hl-sync)
+  (deus-diff-hl-sync)
   (global-diff-hl-mode 1)
   (diff-hl-flydiff-mode 1))
 
@@ -289,7 +342,7 @@
 (use-package undo-fu-session
   :demand t
   :custom
-  (undo-fu-session-directory (nixmacs-state-file "undo/"))
+  (undo-fu-session-directory (deus-state-file "undo/"))
   (undo-fu-session-incompatible-files '("/COMMIT_EDITMSG\\'" "/git-rebase-todo\\'"))
   :config
   (undo-fu-session-global-mode 1))
@@ -301,7 +354,7 @@
   :config
   (envrc-global-mode 1))
 
-(defun nixmacs-project-environment-setup ()
+(defun deus-project-environment-setup ()
   "Create and allow a direnv file that loads the project's flake shell."
   (interactive)
   (let* ((project (or (project-current) (user-error "Not in a project")))
@@ -315,10 +368,10 @@
     (envrc-allow)
     (envrc-reload)))
 
-(defvar nixmacs-project-compile-commands (make-hash-table :test #'equal)
+(defvar deus-project-compile-commands (make-hash-table :test #'equal)
   "The last compile command used in each project root.")
 
-(defun nixmacs-project-compile-guess (root)
+(defun deus-project-compile-guess (root)
   "Return a build command for the project at ROOT from its build files."
   (let ((has (lambda (file) (file-exists-p (expand-file-name file root)))))
     (cond ((funcall has "CMakeLists.txt")
@@ -342,11 +395,11 @@
           ((funcall has "flake.nix") "nix build")
           (t compile-command))))
 
-(defun nixmacs-project-compile ()
+(defun deus-project-compile ()
   "Compile the project, offering the last command used there or one fitting its build files."
   (interactive)
   (let* ((root (project-root (project-current t)))
-         (compile-command (or (gethash root nixmacs-project-compile-commands)
-                              (nixmacs-project-compile-guess root))))
+         (compile-command (or (gethash root deus-project-compile-commands)
+                              (deus-project-compile-guess root))))
     (call-interactively #'project-compile)
-    (puthash root compile-command nixmacs-project-compile-commands)))
+    (puthash root compile-command deus-project-compile-commands)))

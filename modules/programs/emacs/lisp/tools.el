@@ -1,6 +1,6 @@
 ;;; tools.el -*- lexical-binding: t -*-
 
-(setq ghostel-module-directory nixmacs-ghostel-module-directory
+(setq ghostel-module-directory deus-ghostel-module-directory
       ghostel-module-auto-install nil)
 
 (use-package ghostel
@@ -11,96 +11,96 @@
      "C-." "M-SPC"))
   :config
   (keymap-set ghostel-mode-map "M-SPC" #'meow-keypad)
-  (add-hook 'ghostel-exit-functions #'nixmacs-terminal-popup-exit))
+  (add-hook 'ghostel-exit-functions #'deus-terminal-popup-exit))
 
-(defvar-local nixmacs-terminal-popup nil)
-(defvar-local nixmacs-terminal-popup-origin nil)
+(defvar-local deus-terminal-popup nil)
+(defvar-local deus-terminal-popup-origin nil)
 
-(defvar nixmacs-terminal-popup-action
+(defvar deus-terminal-popup-action
   '((display-buffer-reuse-window display-buffer-in-side-window)
     (side . bottom) (slot . 0) (window-height . 0.3)))
 
-(defun nixmacs-terminal-root ()
+(defun deus-terminal-root ()
   "Return the project root, or `default-directory' outside a project."
   (if-let* ((project (project-current))) (project-root project) default-directory))
 
-(defun nixmacs-terminal-popup-name ()
+(defun deus-terminal-popup-name ()
   "Return the popup terminal's buffer name for the current project."
   (format "*ghostel-popup: %s*"
           (if-let* ((project (project-current))) (project-name project) "main")))
 
-(defun nixmacs-terminal-popup-windows ()
+(defun deus-terminal-popup-windows ()
   "Return the windows of this frame showing a popup terminal."
   (seq-filter (lambda (window)
-                (buffer-local-value 'nixmacs-terminal-popup (window-buffer window)))
+                (buffer-local-value 'deus-terminal-popup (window-buffer window)))
               (window-list nil 'nomini)))
 
-(defun nixmacs-terminal-enter-insert ()
+(defun deus-terminal-enter-insert ()
   "Put the selected terminal in insert state."
   (when (and (bound-and-true-p meow-mode) (not (meow-insert-mode-p)))
     (meow--switch-state 'insert)))
 
-(defun nixmacs-terminal-return-to (window)
+(defun deus-terminal-return-to (window)
   "Select WINDOW if it still exists, else any ordinary window."
   (select-window
    (if (window-live-p window)
        window
      (or (get-mru-window nil nil t) (frame-first-window)))))
 
-(defun nixmacs-terminal-popup-close ()
+(defun deus-terminal-popup-close ()
   "Hide every popup terminal in this frame and return to where it was opened."
   (let (origin)
-    (dolist (window (nixmacs-terminal-popup-windows))
-      (setq origin (or origin (buffer-local-value 'nixmacs-terminal-popup-origin
+    (dolist (window (deus-terminal-popup-windows))
+      (setq origin (or origin (buffer-local-value 'deus-terminal-popup-origin
                                                   (window-buffer window))))
       (when (window-live-p window)
         (quit-restore-window window 'bury)))
-    (nixmacs-terminal-return-to origin)))
+    (deus-terminal-return-to origin)))
 
-(defun nixmacs-terminal-popup-exit (buffer _event)
+(defun deus-terminal-popup-exit (buffer _event)
   "Return focus to the popup's origin when its shell in BUFFER exits."
-  (when (buffer-local-value 'nixmacs-terminal-popup buffer)
-    (let ((origin (buffer-local-value 'nixmacs-terminal-popup-origin buffer)))
-      (run-at-time 0 nil #'nixmacs-terminal-return-to origin))))
+  (when (buffer-local-value 'deus-terminal-popup buffer)
+    (let ((origin (buffer-local-value 'deus-terminal-popup-origin buffer)))
+      (run-at-time 0 nil #'deus-terminal-return-to origin))))
 
-(defun nixmacs-terminal-toggle (&optional recreate)
+(defun deus-terminal-toggle (&optional recreate)
   "Toggle a terminal popup in the project root.
 With RECREATE, start a fresh terminal in place of the old one."
   (interactive "P")
-  (if (and (nixmacs-terminal-popup-windows) (not recreate))
-      (nixmacs-terminal-popup-close)
-    (when (nixmacs-terminal-popup-windows)
-      (nixmacs-terminal-popup-close))
+  (if (and (deus-terminal-popup-windows) (not recreate))
+      (deus-terminal-popup-close)
+    (when (deus-terminal-popup-windows)
+      (deus-terminal-popup-close))
     (let* ((origin (selected-window))
-           (name (nixmacs-terminal-popup-name))
+           (name (deus-terminal-popup-name))
            (buffer (get-buffer name)))
       (when (and recreate (buffer-live-p buffer))
         (let ((kill-buffer-query-functions nil))
           (kill-buffer buffer))
         (setq buffer nil))
       (unless (buffer-live-p buffer)
-        (let ((default-directory (nixmacs-terminal-root)))
-          (setq buffer (ghostel-create name nixmacs-terminal-popup-action)))
+        (let ((default-directory (deus-terminal-root)))
+          (setq buffer (ghostel-create name deus-terminal-popup-action)))
         (with-current-buffer buffer
-          (setq nixmacs-terminal-popup t)))
+          (setq deus-terminal-popup t)))
       (with-current-buffer buffer
-        (setq nixmacs-terminal-popup-origin origin))
+        (setq deus-terminal-popup-origin origin))
       (select-window (or (get-buffer-window buffer)
-                         (display-buffer buffer nixmacs-terminal-popup-action)))
-      (nixmacs-terminal-enter-insert))))
+                         (display-buffer buffer deus-terminal-popup-action)))
+      (deus-terminal-enter-insert))))
 
-(defun nixmacs-terminal-here (&optional here)
+(defun deus-terminal-here (&optional here)
   "Open a terminal in this window, in the project root.
 With HERE, open it in `default-directory' instead."
   (interactive "P")
   (if (or here (not (project-current)))
       (ghostel)
     (ghostel-project))
-  (nixmacs-terminal-enter-insert))
+  (deus-terminal-enter-insert))
 
-(defun nixmacs-agent-shell-dot-subdir (subdir)
-  "Keep `agent-shell' state under `nixmacs-state-directory', not inside repos."
-  (nixmacs-state-file (file-name-concat "agent-shell" subdir)))
+(defun deus-agent-shell-dot-subdir (subdir)
+  "Keep `agent-shell' state under `deus-state-directory', not inside repos."
+  (deus-state-file (file-name-concat "agent-shell" subdir)))
 
 (use-package agent-shell
   :commands (agent-shell
@@ -118,39 +118,101 @@ With HERE, open it in `default-directory' instead."
   (agent-shell-antigravity-acp-command '("agy" "acp"))
   (agent-shell-antigravity-authentication '((:none . t)))
   (agent-shell-agent-configs
-   (list #'agent-shell-antigravity-make-agent-config))
+   (list #'agent-shell-antigravity-make-agent-config
+         #'agent-shell-anthropic-make-claude-code-config
+         #'agent-shell-openai-make-codex-config))
   (agent-shell-preferred-agent-config 'antigravity)
-  (agent-shell-dot-subdir-function #'nixmacs-agent-shell-dot-subdir)
+  (agent-shell-dot-subdir-function #'deus-agent-shell-dot-subdir)
   (agent-shell-display-action '(display-buffer-reuse-window)))
 
-(defun nixmacs-dirvish-side-select-last ()
+(use-package gptel
+  :commands (gptel gptel-send gptel-menu gptel-rewrite)
+  :custom
+  (gptel-default-mode 'org-mode))
+
+(defun deus-dirvish-side-select-last ()
   "Select the window used last before the sidebar."
   (when-let* ((window (get-mru-window nil nil t)))
     (select-window window)))
 
+(defun deus-dirvish-reset-hscroll (&rest _)
+  "Keep Dirvish windows anchored at column 0 so icons and names stay visible."
+  (when (derived-mode-p 'dired-mode)
+    (setq-local auto-hscroll-mode nil
+                truncate-lines t)
+    (dolist (win (get-buffer-window-list (current-buffer) nil t))
+      (when (> (window-hscroll win) 0)
+        (set-window-hscroll win 0)))))
+
 (use-package dirvish
   :demand t
   :custom
-  (dirvish-attributes '(nerd-icons subtree-state vc-state file-size))
-  (dirvish-side-width 32)
+  (dirvish-attributes '(vc-state subtree-state nerd-icons collapse file-time file-size))
+  (dirvish-side-attributes '(vc-state subtree-state nerd-icons collapse file-size))
+  (dirvish-side-width 38)
+  (dirvish-window-fringe 6)
+  (dirvish-subtree-state-style 'nerd)
   (dirvish-mode-line-bar-image-width 0)
+  (dirvish-use-header-line t)
   (dirvish-use-mode-line nil)
+  (dirvish-header-line-height '(24 . 28))
+  (dirvish-side-header-line-format '(:left (project) :right (vc-info omit index)))
+  (dirvish-header-line-format '(:left (path) :right (sort omit vc-info free-space index)))
   (dired-listing-switches "-l --almost-all --human-readable --group-directories-first --no-group")
   (dired-dwim-target t)
   (delete-by-moving-to-trash t)
   (dired-kill-when-opening-new-dired-buffer t)
-  (dirvish-side-open-file-action #'nixmacs-dirvish-side-select-last)
+  (dirvish-side-open-file-action #'deus-dirvish-side-select-last)
   :config
   (require 'dirvish-side)
   (require 'dirvish-subtree)
+  (require 'dirvish-collapse)
+  (require 'dirvish-vc)
+  (require 'dirvish-widgets)
+  (require 'dirvish-icons)
   (keymap-set dirvish-mode-map "DEL" #'dired-up-directory)
   (keymap-set dirvish-mode-map "TAB" #'dirvish-subtree-toggle)
   (keymap-set dirvish-mode-map "h" #'dired-up-directory)
   (keymap-set dirvish-mode-map "l" #'dired-find-file)
   (dolist (key '("L" "o" "S-<return>"))
     (keymap-set dirvish-mode-map key #'dired-find-file-other-window))
+  (dolist (hook '(dirvish-mode-hook
+                  dirvish-setup-hook
+                  dirvish-find-entry-hook
+                  dired-after-readin-hook))
+    (add-hook hook #'deus-dirvish-reset-hscroll))
   (dirvish-override-dired-mode 1)
   (dirvish-side-follow-mode 1))
+
+(defvar deus-dirvish-follow-timer nil)
+
+(defun deus-dirvish-safe-auto-jump (orig-fn &rest args)
+  "Debounce `dirvish-side--auto-jump' and protect it during project switches."
+  (when (and (not (minibufferp))
+             (not (active-minibuffer-window))
+             (not (bound-and-true-p consult--preview-function))
+             buffer-file-name
+             (not (file-remote-p buffer-file-name))
+             (file-exists-p buffer-file-name))
+    (when (timerp deus-dirvish-follow-timer)
+      (cancel-timer deus-dirvish-follow-timer))
+    (let ((buf (current-buffer)))
+      (setq deus-dirvish-follow-timer
+            (run-with-idle-timer
+             0.15 nil
+             (lambda ()
+               (setq deus-dirvish-follow-timer nil)
+               (when (and (buffer-live-p buf)
+                          (eq buf (window-buffer (selected-window)))
+                          (not (active-minibuffer-window)))
+                 (with-current-buffer buf
+                   (let ((dired-kill-when-opening-new-dired-buffer nil))
+                     (ignore-errors (apply orig-fn args)))
+                   (dolist (win (window-list nil 'nomini))
+                     (with-current-buffer (window-buffer win)
+                       (deus-dirvish-reset-hscroll)))))))))))
+
+(advice-add 'dirvish-side--auto-jump :around #'deus-dirvish-safe-auto-jump)
 
 (use-package helpful
   :commands (helpful-callable helpful-variable helpful-key helpful-command
@@ -164,33 +226,33 @@ With HERE, open it in `default-directory' instead."
   :custom
   (dictionary-use-single-buffer t)
   :config
-  (face-spec-set 'dictionary-word-definition-face `((t :family ,nixmacs-font))
+  (face-spec-set 'dictionary-word-definition-face `((t :family ,deus-font))
                  'face-override-spec)
-  (face-spec-set 'dictionary-word-entry-face '((t :inherit nixmacs-strong))
+  (face-spec-set 'dictionary-word-entry-face '((t :inherit deus-strong))
                  'face-override-spec)
   (face-spec-set 'dictionary-reference-face '((t :inherit link))
                  'face-override-spec)
   (face-spec-set 'dictionary-button-face '((t :inherit link :weight semibold))
                  'face-override-spec))
 
-(defvar-local nixmacs-markdown-preview-source nil)
+(defvar-local deus-markdown-preview-source nil)
 
-(defun nixmacs-markdown-render-code (dom)
+(defun deus-markdown-render-code (dom)
   "Render DOM as inline code."
   (shr-fontize-dom dom 'org-code))
 
-(defun nixmacs-markdown-render-code-block (dom)
+(defun deus-markdown-render-code-block (dom)
   "Render DOM as a code block, keeping its whitespace."
   (let ((start (point)))
     (shr-tag-pre dom)
     (shr-add-font start (point) 'org-block)))
 
-(defun nixmacs-markdown-preview ()
+(defun deus-markdown-preview ()
   "Render Markdown in a reading pane, or refresh its preview."
   (interactive)
   (require 'eww)
   (require 'markdown-mode)
-  (let* ((source (or nixmacs-markdown-preview-source (current-buffer)))
+  (let* ((source (or deus-markdown-preview-source (current-buffer)))
          (html (generate-new-buffer " *Markdown HTML*"))
          preview)
     (unwind-protect
@@ -209,7 +271,7 @@ With HERE, open it in `default-directory' instead."
             (setq preview (get-buffer-create (format "*Markdown: %s*" name)))
             (with-current-buffer preview
               (eww-mode)
-              (setq-local nixmacs-markdown-preview-source source
+              (setq-local deus-markdown-preview-source source
                           default-directory directory
                           shr-use-fonts nil
                           shr-use-colors nil
@@ -218,8 +280,8 @@ With HERE, open it in `default-directory' instead."
                           shr-table-vertical-line ?│
                           shr-table-corner ?┼
                           shr-external-rendering-functions
-                          '((code . nixmacs-markdown-render-code)
-                            (pre . nixmacs-markdown-render-code-block))
+                          '((code . deus-markdown-render-code)
+                            (pre . deus-markdown-render-code-block))
                           eww-data (list :url url))
               (dotimes (index 6)
                 (face-remap-add-relative
@@ -227,7 +289,7 @@ With HERE, open it in `default-directory' instead."
                  :inherit (intern (format "org-level-%d" (1+ index)))
                  :height 1.0 :weight 'bold :slant 'normal))
               (let ((map (copy-keymap eww-mode-map)))
-                (keymap-set map "g" #'nixmacs-markdown-preview)
+                (keymap-set map "g" #'deus-markdown-preview)
                 (use-local-map map)))
             (pop-to-buffer preview t)
             (with-current-buffer html

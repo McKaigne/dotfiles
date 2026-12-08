@@ -1,52 +1,52 @@
 ;;; dashboard.el -*- lexical-binding: t -*-
 
-(defvar nixmacs-homepage "https://github.com/McKaigne/dotfiles")
-(defvar nixmacs-dashboard-recover-layout nil)
+(defvar deus-homepage "https://github.com/McKaigne/dotfiles")
+(defvar deus-dashboard-recover-layout nil)
 
-(defun nixmacs-browse-homepage ()
+(defun deus-browse-homepage ()
   "Visit the dotfiles repository."
   (interactive)
-  (browse-url nixmacs-homepage))
+  (browse-url deus-homepage))
 
-(defun nixmacs-restore-session ()
+(defun deus-restore-session ()
   "Restore the last saved desktop session."
   (interactive)
-  (nixmacs-quit-dashboard)
+  (deus-quit-dashboard)
   (desktop-read))
 
-(defun nixmacs-open-settings ()
+(defun deus-open-settings ()
   "Open this Emacs config's source in the system flake."
   (interactive)
-  (nixmacs-quit-dashboard)
-  (dired nixmacs-config-source))
+  (deus-quit-dashboard)
+  (dired deus-config-source))
 
-(defun nixmacs-update-system ()
+(defun deus-update-system ()
   "Rebuild and switch the system in a terminal."
   (interactive)
   (ghostel)
   (ghostel-send-string "git -C /etc/nixos add -A && nh os switch\n"))
 
-(defun nixmacs-open-keybindings ()
+(defun deus-open-keybindings ()
   "Open the key reference in another window."
   (interactive)
-  (unless (file-readable-p nixmacs-keybindings-file)
-    (user-error "Key reference is missing: %s" nixmacs-keybindings-file))
-  (pop-to-buffer (find-file-noselect nixmacs-keybindings-file) t)
+  (unless (file-readable-p deus-keybindings-file)
+    (user-error "Key reference is missing: %s" deus-keybindings-file))
+  (pop-to-buffer (find-file-noselect deus-keybindings-file) t)
   (setq buffer-read-only t)
   (goto-char (point-min)))
 
-(defvar nixmacs-splash-buffer-name "*splash*")
+(defvar deus-splash-buffer-name "*splash*")
 
-(defvar-keymap nixmacs-splash-mode-map
+(defvar-keymap deus-splash-mode-map
   :parent special-mode-map
-  "H" #'nixmacs-browse-homepage
-  "O" #'nixmacs-restore-session
-  "S" #'nixmacs-open-settings
-  "U" #'nixmacs-update-system
-  "?" #'nixmacs-open-keybindings
-  "g" #'nixmacs-splash-draw
-  "q" #'nixmacs-quit-dashboard
-  "<escape>" #'nixmacs-quit-dashboard
+  "H" #'deus-browse-homepage
+  "O" #'deus-restore-session
+  "S" #'deus-open-settings
+  "U" #'deus-update-system
+  "?" #'deus-open-keybindings
+  "g" #'deus-splash-draw
+  "q" #'deus-quit-dashboard
+  "<escape>" #'deus-quit-dashboard
   "<wheel-up>" #'ignore
   "<wheel-down>" #'ignore
   "<mouse-4>" #'ignore
@@ -54,47 +54,46 @@
   "<remap> <scroll-up-command>" #'ignore
   "<remap> <scroll-down-command>" #'ignore)
 
-(defun nixmacs-splash-pin (window _start)
+(defun deus-splash-pin (window _start)
   "Keep the splash in WINDOW at its top: it is sized to fit, so it never scrolls."
   (unless (and (= (window-start window) (point-min)) (zerop (window-vscroll window t)))
     (set-window-vscroll window 0 t)
     (set-window-start window (point-min) t)))
 
-(define-derived-mode nixmacs-splash-mode special-mode "Splash"
+(define-derived-mode deus-splash-mode special-mode "Splash"
   "The start page: animated art, the title, a menu and the startup time."
   (setq-local mode-line-format nil
               header-line-format nil
               cursor-type nil
               global-hl-line-mode nil
               scroll-margin 0)
-  (add-hook 'window-scroll-functions #'nixmacs-splash-pin nil t)
-  (add-hook 'post-command-hook #'nixmacs-splash-follow nil t))
+  (add-hook 'window-scroll-functions #'deus-splash-pin nil t)
+  (add-hook 'post-command-hook #'deus-splash-follow nil t))
 
-(defvar nixmacs-splash-menu
+(defvar deus-splash-menu
   '(("nf-md-file_search_outline" "Find file" "SPC f f" find-file)
     ("nf-md-history" "Recent files" "SPC f r" consult-recent-file)
     ("nf-md-text_search" "Search project" "SPC s p" consult-ripgrep)
     ("nf-md-folder_multiple_outline" "Projects" "SPC p p" project-switch-project)
-    ("nf-md-restore" "Restore session" "SPC q l" nixmacs-restore-session)))
+    ("nf-md-restore" "Restore session" "SPC q l" deus-restore-session)))
 
-(defvar nixmacs-splash-width 44)
-(defvar nixmacs-splash-art nil)
-(defvar nixmacs-splash-quote nil)
-(defvar nixmacs-splash-arts (make-hash-table :test #'equal))
-(defvar nixmacs-splash-frame 0)
-(defvar nixmacs-splash-timer nil)
-(defvar-local nixmacs-splash-art-start nil)
-(defvar-local nixmacs-splash-row-overlay nil)
-(defvar-local nixmacs-splash-row-line nil)
+(defvar deus-splash-width 44)
+(defvar deus-splash-art nil)
+(defvar deus-splash-arts (make-hash-table :test #'equal))
+(defvar deus-splash-frame 0)
+(defvar deus-splash-timer nil)
+(defvar-local deus-splash-art-start nil)
+(defvar-local deus-splash-row-overlay nil)
+(defvar-local deus-splash-row-line nil)
 
-(defun nixmacs-splash-art ()
-  "Return the nixmacs-splash as a vector of (DELAY . ROWS) frames.
+(defun deus-splash-art ()
+  "Return the deus-splash as a vector of (DELAY . ROWS) frames.
 Pick one of the splashes at random when none is chosen."
-  (or nixmacs-splash-art
-      (let ((file (seq-random-elt (directory-files nixmacs-splash-directory t "\\.eld\\'"))))
-        (setq nixmacs-splash-frame 0
-              nixmacs-splash-art
-              (with-memoization (gethash file nixmacs-splash-arts)
+  (or deus-splash-art
+      (let ((file (seq-random-elt (directory-files deus-splash-directory t "\\.eld\\'"))))
+        (setq deus-splash-frame 0
+              deus-splash-art
+              (with-memoization (gethash file deus-splash-arts)
                 (with-temp-buffer
                   (let ((coding-system-for-read 'utf-8))
                     (insert-file-contents file))
@@ -109,54 +108,53 @@ Pick one of the splashes at random when none is chosen."
                                            (cdr frame))))
                            (read (current-buffer))))))))))
 
-(defun nixmacs-splash-shuffle ()
-  "Choose a new splash and quote for the next draw."
-  (setq nixmacs-splash-art nil
-        nixmacs-splash-quote nil))
+(defun deus-splash-shuffle ()
+  "Choose a new splash for the next draw."
+  (setq deus-splash-art nil))
 
-(defun nixmacs-splash-show-frame ()
+(defun deus-splash-show-frame ()
   "Paint the current art frame into the splash."
-  (when-let* ((buffer (get-buffer nixmacs-splash-buffer-name)))
+  (when-let* ((buffer (get-buffer deus-splash-buffer-name)))
     (with-current-buffer buffer
-      (when nixmacs-splash-art-start
+      (when deus-splash-art-start
         (with-silent-modifications
-          (let ((position nixmacs-splash-art-start))
-            (dolist (row (cdr (aref (nixmacs-splash-art) nixmacs-splash-frame)))
+          (let ((position deus-splash-art-start))
+            (dolist (row (cdr (aref (deus-splash-art) deus-splash-frame)))
               (put-text-property position (1+ position) 'display row)
               (setq position (+ position 3)))))))))
 
-(defun nixmacs-splash-tick ()
+(defun deus-splash-tick ()
   "Show the next art frame while the splash is on screen."
-  (setq nixmacs-splash-timer nil)
-  (when (and (buffer-local-value 'nixmacs-splash-art-start
-                                 (get-buffer-create nixmacs-splash-buffer-name))
-             (get-buffer-window nixmacs-splash-buffer-name 'visible))
-    (setq nixmacs-splash-frame (% (1+ nixmacs-splash-frame) (length (nixmacs-splash-art))))
-    (nixmacs-splash-show-frame)
-    (nixmacs-splash-animate)))
+  (setq deus-splash-timer nil)
+  (when (and (buffer-local-value 'deus-splash-art-start
+                                 (get-buffer-create deus-splash-buffer-name))
+             (get-buffer-window deus-splash-buffer-name 'visible))
+    (setq deus-splash-frame (% (1+ deus-splash-frame) (length (deus-splash-art))))
+    (deus-splash-show-frame)
+    (deus-splash-animate)))
 
-(defun nixmacs-splash-animate ()
+(defun deus-splash-animate ()
   "Schedule the next art frame unless one is already due."
-  (unless nixmacs-splash-timer
-    (setq nixmacs-splash-timer
-          (run-at-time (/ (car (aref (nixmacs-splash-art) nixmacs-splash-frame)) 1000.0)
-                       nil #'nixmacs-splash-tick))))
+  (unless deus-splash-timer
+    (setq deus-splash-timer
+          (run-at-time (/ (car (aref (deus-splash-art) deus-splash-frame)) 1000.0)
+                       nil #'deus-splash-tick))))
 
-(defun nixmacs-splash-rows ()
+(defun deus-splash-rows ()
   "Return the start of every menu row in the splash."
   (let (rows (position (point-min)))
-    (while (setq position (text-property-not-all position (point-max) 'nixmacs-action nil))
+    (while (setq position (text-property-not-all position (point-max) 'deus-action nil))
       (push position rows)
-      (setq position (or (text-property-any position (point-max) 'nixmacs-action nil)
+      (setq position (or (text-property-any position (point-max) 'deus-action nil)
                          (point-max))))
     (nreverse rows)))
 
-(defun nixmacs-splash-follow ()
+(defun deus-splash-follow ()
   "Keep point on a menu row and brighten its icon and label."
   (when-let* ((rows (mapcar (lambda (start) (cons (line-number-at-pos start) start))
-                             (nixmacs-splash-rows))))
+                             (deus-splash-rows))))
     (let* ((line (line-number-at-pos))
-           (last nixmacs-splash-row-line)
+           (last deus-splash-row-line)
            (row (or (and last (> line last)
                          (cdr (seq-find (lambda (row) (>= (car row) line)) rows)))
                     (and last (< line last)
@@ -164,152 +162,150 @@ Pick one of the splashes at random when none is chosen."
                     (cdar (sort rows :key (lambda (row) (abs (- (car row) line))))))))
       (goto-char row)
       (setq cursor-type nil
-            nixmacs-splash-row-line (line-number-at-pos row))
-      (move-overlay nixmacs-splash-row-overlay row
-                    (or (text-property-any row (line-end-position) 'nixmacs-key t)
+            deus-splash-row-line (line-number-at-pos row))
+      (move-overlay deus-splash-row-overlay row
+                    (or (text-property-any row (line-end-position) 'deus-key t)
                         (line-end-position))))))
 
-(defun nixmacs-splash-run ()
+(defun deus-splash-run ()
   "Run the menu row at point."
   (interactive)
-  (when-let* ((action (get-text-property (point) 'nixmacs-action)))
+  (when-let* ((action (get-text-property (point) 'deus-action)))
     (call-interactively action)))
 
-(keymap-set nixmacs-splash-mode-map "RET" #'nixmacs-splash-run)
+(keymap-set deus-splash-mode-map "RET" #'deus-splash-run)
 
-(defun nixmacs-splash-insert-centered (text)
+(defun deus-splash-insert-centered (text)
   "Insert TEXT as one line centered in the window."
   (insert (propertize " " 'display `(space :align-to (- center ,(/ (string-width text) 2.0))))
           text
           "\n"))
 
-(defun nixmacs-splash-insert-row (entry)
+(defun deus-splash-insert-row (entry)
   "Insert the menu row for ENTRY: (ICON LABEL KEY COMMAND)."
   (pcase-let ((`(,icon ,label ,key ,command) entry)
-              (half (/ nixmacs-splash-width 2)))
+              (half (/ deus-splash-width 2)))
     (insert (propertize " " 'display `(space :align-to (- center ,half)))
             (propertize
-             (concat " " (nerd-icons-mdicon icon :face 'nixmacs-faded) "  " label
+             (concat " " (nerd-icons-mdicon icon :face 'deus-faded) "  " label
                      (propertize (concat (propertize " " 'display
                                                      `(space :align-to (+ center ,(- half (length key) 1))))
                                          (propertize key 'face `(:foreground ,(modus-themes-get-color-value 'keybind t)))
                                          " ")
-                                 'nixmacs-key t))
-             'nixmacs-action command)
+                                 'deus-key t))
+             'deus-action command)
             "\n")))
 
-(defun nixmacs-splash-footer ()
+(defun deus-splash-footer ()
   "Return the startup summary: package count and init time, numbers in violet."
   (let ((number (lambda (n)
                   (propertize (number-to-string n) 'face
                               `(:foreground ,(modus-themes-get-color-value 'magenta-cooler))))))
-    (concat (nerd-icons-mdicon "nf-md-lightning_bolt" :face 'nixmacs-faded)
-            (propertize " Loaded " 'face 'nixmacs-faded)
+    (concat (nerd-icons-mdicon "nf-md-lightning_bolt" :face 'deus-faded)
+            (propertize " Loaded " 'face 'deus-faded)
             (funcall number (length package-alist))
-            (propertize " packages in " 'face 'nixmacs-faded)
+            (propertize " packages in " 'face 'deus-faded)
             (funcall number
                      (round (* 1000 (float-time (time-subtract (or after-init-time (current-time))
                                                                before-init-time)))))
-            (propertize " ms" 'face 'nixmacs-faded))))
+            (propertize " ms" 'face 'deus-faded))))
 
-(defun nixmacs-splash-quote ()
-  "Return a random line from dashboard's footer messages, as Centaur shows."
-  (or nixmacs-splash-quote
-      (progn (require 'dashboard-widgets)
-             (setq nixmacs-splash-quote (seq-random-elt dashboard-footer-messages)))))
+(defun deus-splash-quote ()
+  "Return the DeusEmachina dashboard greeting."
+  "Welcome to DeusEmachina")
 
-(defun nixmacs-splash-draw ()
+(defun deus-splash-draw ()
   "Draw the dashboard centered in the window showing it."
   (interactive)
-  (with-current-buffer (get-buffer-create nixmacs-splash-buffer-name)
-    (unless (derived-mode-p 'nixmacs-splash-mode)
-      (nixmacs-splash-mode))
+  (with-current-buffer (get-buffer-create deus-splash-buffer-name)
+    (unless (derived-mode-p 'deus-splash-mode)
+      (deus-splash-mode))
     (let* ((inhibit-read-only t)
            (window (get-buffer-window (current-buffer) t))
            (height (if window (window-body-height window) 24))
-           (art (nixmacs-splash-art))
+           (art (deus-splash-art))
            (art-rows (length (cdr (aref art 0))))
-           (rows (length nixmacs-splash-menu))
+           (rows (length deus-splash-menu))
            (spaced-lines (+ 2 (* 2 rows) 1))
            (show-art (>= height (+ art-rows 1 (- spaced-lines (1- rows)))))
            (spaced (or (not show-art) (>= height (+ art-rows 1 spaced-lines))))
            (lines (+ spaced-lines (if spaced 0 (- 1 rows)) (if show-art (1+ art-rows) 0))))
       (buffer-disable-undo)
       (erase-buffer)
-      (setq nixmacs-splash-art-start nil
-            nixmacs-splash-row-line nil)
+      (setq deus-splash-art-start nil
+            deus-splash-row-line nil)
       (insert (make-string (max 0 (/ (- height lines) 2)) ?\n))
       (when show-art
         (let ((half (/ (string-width (cadr (aref art 0))) 2)))
-          (setq nixmacs-splash-art-start (1+ (point)))
+          (setq deus-splash-art-start (1+ (point)))
           (dotimes (_ art-rows)
             (insert (propertize " " 'display `(space :align-to (- center ,half)))
                     " \n")))
         (insert "\n"))
-      (nixmacs-splash-insert-centered
-       (propertize (nixmacs-splash-quote) 'face 'nixmacs-faded))
+      (deus-splash-insert-centered
+       (propertize (deus-splash-quote) 'face 'deus-faded))
       (insert "\n")
-      (dolist (entry nixmacs-splash-menu)
-        (unless (or spaced (eq entry (car nixmacs-splash-menu)))
+      (dolist (entry deus-splash-menu)
+        (unless (or spaced (eq entry (car deus-splash-menu)))
           (delete-char -1))
-        (nixmacs-splash-insert-row entry)
+        (deus-splash-insert-row entry)
         (insert "\n"))
-      (nixmacs-splash-insert-centered (nixmacs-splash-footer))
-      (unless (overlayp nixmacs-splash-row-overlay)
-        (setq nixmacs-splash-row-overlay (make-overlay 1 1))
-        (overlay-put nixmacs-splash-row-overlay 'face 'nixmacs-strong))
+      (deus-splash-insert-centered (deus-splash-footer))
+      (unless (overlayp deus-splash-row-overlay)
+        (setq deus-splash-row-overlay (make-overlay 1 1))
+        (overlay-put deus-splash-row-overlay 'face 'deus-strong))
       (goto-char (point-min))
-      (nixmacs-splash-follow)
+      (deus-splash-follow)
       (when window (set-window-point window (point)))
       (when show-art
-        (nixmacs-splash-show-frame)
-        (nixmacs-splash-animate)))
+        (deus-splash-show-frame)
+        (deus-splash-animate)))
     (current-buffer)))
 
-(defun nixmacs-open-dashboard ()
+(defun deus-open-dashboard ()
   "Show the splash in a single window."
   (interactive)
   (when (length> (window-list-1) 1)
-    (setq nixmacs-dashboard-recover-layout t)
+    (setq deus-dashboard-recover-layout t)
     (delete-other-windows))
-  (switch-to-buffer (get-buffer-create nixmacs-splash-buffer-name))
-  (nixmacs-splash-shuffle)
-  (nixmacs-splash-draw))
+  (switch-to-buffer (get-buffer-create deus-splash-buffer-name))
+  (deus-splash-shuffle)
+  (deus-splash-draw))
 
-(defun nixmacs-real-buffer-p (buffer)
+(defun deus-real-buffer-p (buffer)
   "Return non-nil when BUFFER is one worth going back to from the splash."
-  (and (not (equal (buffer-name buffer) nixmacs-splash-buffer-name))
+  (and (not (equal (buffer-name buffer) deus-splash-buffer-name))
        (or (buffer-file-name buffer)
            (not (string-match-p "\\`[ *]" (buffer-name buffer)))
            (with-current-buffer buffer (derived-mode-p 'ghostel-mode)))))
 
-(defun nixmacs-kill-buffer ()
+(defun deus-kill-buffer ()
   "Kill this buffer; show the splash when no real buffer is left."
   (interactive)
   (kill-current-buffer)
-  (unless (seq-some #'nixmacs-real-buffer-p (buffer-list))
-    (nixmacs-open-dashboard)))
+  (unless (seq-some #'deus-real-buffer-p (buffer-list))
+    (deus-open-dashboard)))
 
-(defun nixmacs-quit-dashboard ()
+(defun deus-quit-dashboard ()
   "Close the splash and bring back the previous layout.
 Stay on the splash when there is no real buffer to go back to."
   (interactive)
-  (when (seq-some #'nixmacs-real-buffer-p (buffer-list))
+  (when (seq-some #'deus-real-buffer-p (buffer-list))
     (quit-window t)
-    (if nixmacs-dashboard-recover-layout
+    (if deus-dashboard-recover-layout
         (progn (winner-undo)
-               (setq nixmacs-dashboard-recover-layout nil))
-      (unless (nixmacs-real-buffer-p (window-buffer))
-        (switch-to-buffer (seq-find #'nixmacs-real-buffer-p (buffer-list)))))))
+               (setq deus-dashboard-recover-layout nil))
+      (unless (deus-real-buffer-p (window-buffer))
+        (switch-to-buffer (seq-find #'deus-real-buffer-p (buffer-list)))))))
 
-(keymap-global-set "<f2>" #'nixmacs-open-dashboard)
+(keymap-global-set "<f2>" #'deus-open-dashboard)
 
-(defun nixmacs-splash-redraw (&rest _)
+(defun deus-splash-redraw (&rest _)
   "Draw the splash again when a window shows it."
-  (when (get-buffer-window nixmacs-splash-buffer-name t)
-    (nixmacs-splash-draw)))
+  (when (get-buffer-window deus-splash-buffer-name t)
+    (deus-splash-draw)))
 
-(setq initial-buffer-choice #'nixmacs-splash-draw)
-(add-hook 'window-size-change-functions #'nixmacs-splash-redraw)
-(add-hook 'window-buffer-change-functions #'nixmacs-splash-redraw)
-(add-hook 'server-after-make-frame-hook #'nixmacs-splash-redraw)
+(setq initial-buffer-choice #'deus-splash-draw)
+(add-hook 'window-size-change-functions #'deus-splash-redraw)
+(add-hook 'window-buffer-change-functions #'deus-splash-redraw)
+(add-hook 'server-after-make-frame-hook #'deus-splash-redraw)

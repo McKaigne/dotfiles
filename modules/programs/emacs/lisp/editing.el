@@ -1,33 +1,54 @@
 ;;; editing.el -*- lexical-binding: t -*-
 
-(setq display-line-numbers-type 'relative)
+(setq display-line-numbers-type 'relative
+      comment-auto-fill-only-comments t)
+(setq-default display-fill-column-indicator-character ?│)
 (add-hook 'prog-mode-hook #'display-line-numbers-mode)
+(add-hook 'prog-mode-hook #'display-fill-column-indicator-mode)
+(add-hook 'prog-mode-hook #'auto-fill-mode)
 
 (setq-default fringe-indicator-alist
               (cons '(continuation nil nil)
                     (assq-delete-all 'continuation
                                      (copy-sequence (default-value 'fringe-indicator-alist)))))
 
-(defun nixmacs-wrap-marker (prefix)
-  "Start the wrapped part of a code line at PREFIX with a faint ↳."
-  (let ((marker (propertize "↳ " 'face 'nixmacs-faded)))
+(defun deus-wrap-indent-prefix (width)
+  "Return a WIDTH-column prefix with `indent-bars' guides when active."
+  (if (and (bound-and-true-p indent-bars-mode)
+           (bound-and-true-p indent-bars-style)
+           (fboundp 'indent-bars--blank-string)
+           (integerp indent-bars--offset)
+           (integerp indent-bars-spacing)
+           (> indent-bars-spacing 0)
+           (> width indent-bars--offset))
+      (let ((nbars (1+ (/ (- width indent-bars--offset 1) indent-bars-spacing))))
+        (indent-bars--blank-string indent-bars-style indent-bars--offset nbars 1 nil width))
+    (propertize " " 'display `(space :width (,width . width)))))
+
+(defun deus-wrap-marker (prefix)
+  "Start the wrapped part of a code line at PREFIX with indent guides and a faint ↳."
+  (let ((marker (propertize "↳ " 'face 'deus-faded)))
     (cond ((not (derived-mode-p 'prog-mode)) prefix)
           ((numberp prefix)
-           (concat (propertize " " 'display `(space :width (,prefix . width))) marker))
-          ((stringp prefix) (concat prefix marker))
+           (concat (if (> prefix 0) (deus-wrap-indent-prefix prefix) "") marker))
+          ((stringp prefix)
+           (let ((w (string-width prefix)))
+             (if (and (> w 0) (string-blank-p prefix))
+                 (concat (deus-wrap-indent-prefix w) marker)
+               (concat prefix marker))))
           (t prefix))))
 
-(advice-add 'visual-wrap--adjust-prefix :filter-return #'nixmacs-wrap-marker)
+(advice-add 'visual-wrap--adjust-prefix :filter-return #'deus-wrap-marker)
 
-(defun nixmacs-code-wrap ()
+(defun deus-code-wrap ()
   "Wrap long code lines at word boundaries, indented, with a ↳ marker."
   (setq-local word-wrap t
-              wrap-prefix (propertize "↳ " 'face 'nixmacs-faded))
+              wrap-prefix (propertize "↳ " 'face 'deus-faded))
   (visual-wrap-prefix-mode 1))
 
-(add-hook 'prog-mode-hook #'nixmacs-code-wrap)
+(add-hook 'prog-mode-hook #'deus-code-wrap)
 
-(defun nixmacs-detect-indent-tabs ()
+(defun deus-detect-indent-tabs ()
   "Indent with tabs when most indented lines in the buffer already do."
   (save-excursion
     (goto-char (point-min))
@@ -38,8 +59,8 @@
       (when (> tabs spaces)
         (setq-local indent-tabs-mode t)))))
 
-(add-hook 'prog-mode-hook #'nixmacs-detect-indent-tabs -50)
-(add-hook 'conf-mode-hook #'nixmacs-detect-indent-tabs -50)
+(add-hook 'prog-mode-hook #'deus-detect-indent-tabs -50)
+(add-hook 'conf-mode-hook #'deus-detect-indent-tabs -50)
 
 (defun meow-setup ()
   "Meow's QWERTY layout, from its documentation."
@@ -79,8 +100,8 @@
    '("A" . meow-open-below)
    '("b" . meow-back-word)
    '("B" . meow-back-symbol)
-   '("c" . nixmacs-change)
-   '("d" . nixmacs-delete)
+   '("c" . deus-change)
+   '("d" . deus-delete)
    '("D" . meow-backward-delete)
    '("e" . meow-next-word)
    '("E" . meow-next-symbol)
@@ -120,7 +141,7 @@
    '("z" . meow-pop-selection)
    '("'" . repeat)))
 
-(defun nixmacs-delete ()
+(defun deus-delete ()
   "Delete the selection and save it to the kill ring, as in Helix."
   (interactive)
   (if (region-active-p)
@@ -128,32 +149,32 @@
         (kill-region (region-beginning) (region-end)))
     (meow-delete)))
 
-(defun nixmacs-change ()
+(defun deus-change ()
   "Change the selection and save it to the kill ring, as in Helix."
   (interactive)
   (if (region-active-p) (meow-change-save) (meow-change)))
 
-(defun nixmacs-beacon-change ()
-  "Change at every beacon cursor, as `nixmacs-change' does at one."
+(defun deus-beacon-change ()
+  "Change at every beacon cursor, as `deus-change' does at one."
   (interactive)
   (if (region-active-p) (meow-beacon-change-save) (meow-beacon-change-char)))
 
-(defun nixmacs-beacon-delete ()
-  "Delete at every beacon selection, as `nixmacs-delete' does at one."
+(defun deus-beacon-delete ()
+  "Delete at every beacon selection, as `deus-delete' does at one."
   (interactive)
   (if (region-active-p) (meow-beacon-kill-delete) (meow-beacon-noop)))
 
-(defconst nixmacs-surround-pairs '((?\( . ?\)) (?\[ . ?\]) (?\{ . ?\}) (?< . ?>)))
-(defconst nixmacs-surround-spaced '(?\( ?\[ ?\{))
+(defconst deus-surround-pairs '((?\( . ?\)) (?\[ . ?\]) (?\{ . ?\}) (?< . ?>)))
+(defconst deus-surround-spaced '(?\( ?\[ ?\{))
 
-(defun nixmacs-surround-pair (char)
+(defun deus-surround-pair (char)
   "Return (OPEN . CLOSE), the characters of the pair CHAR opens or closes."
-  (or (assq char nixmacs-surround-pairs)
-      (when-let* ((pair (rassq char nixmacs-surround-pairs)))
+  (or (assq char deus-surround-pairs)
+      (when-let* ((pair (rassq char deus-surround-pairs)))
         (cons (car pair) (cdr pair)))
       (cons char char)))
 
-(defun nixmacs-surround-strings (char)
+(defun deus-surround-strings (char)
   "Return (OPEN . CLOSE), the strings that wrap a selection for CHAR.
 t asks for an HTML tag, f for a function name and b gives bold markup."
   (pcase char
@@ -163,24 +184,24 @@ t asks for an HTML tag, f for a function name and b gives bold markup."
           (cons (format "<%s>" tag) (format "</%s>" name))))
     (?f (cons (concat (read-string "Function: ") "(") ")"))
     (?b (if (derived-mode-p 'org-mode) '("*" . "*") '("**" . "**")))
-    (_ (let ((pair (nixmacs-surround-pair char)))
-         (if (memq char nixmacs-surround-spaced)
+    (_ (let ((pair (deus-surround-pair char)))
+         (if (memq char deus-surround-spaced)
              (cons (string (car pair) ?\s) (string ?\s (cdr pair)))
            (cons (string (car pair)) (string (cdr pair))))))))
 
-(defun nixmacs-surround-pair-p (open close)
+(defun deus-surround-pair-p (open close)
   "Return non-nil when the characters OPEN and CLOSE form a pair."
   (and open close
-       (equal (nixmacs-surround-pair open) (cons open close))
-       (or (assq open nixmacs-surround-pairs)
+       (equal (deus-surround-pair open) (cons open close))
+       (or (assq open deus-surround-pairs)
            (string-match-p "[[:punct:]]" (string open)))))
 
-(defun nixmacs-surround-matches-p (open close)
+(defun deus-surround-matches-p (open close)
   "Return non-nil when the characters at OPEN and CLOSE pair up around balanced text.
 Brackets the syntax table knows are matched with it, which skips strings and comments."
   (let ((left (char-after open))
         (right (char-after close)))
-    (and (nixmacs-surround-pair-p left right)
+    (and (deus-surround-pair-p left right)
          (cond ((eq left right))
                ((eq (char-syntax left) ?\()
                 (eq (ignore-errors (scan-lists open 1 0)) (1+ close)))
@@ -193,30 +214,30 @@ Brackets the syntax table knows are matched with it, which skips strings and com
                         (forward-char))
                       (zerop depth))))))))
 
-(defun nixmacs-surround-bounds ()
+(defun deus-surround-bounds ()
   "Return (OPEN . CLOSE), the pair at the ends of or around the selection.
 The pair may sit one space away from the selection on both sides."
   (unless (region-active-p) (user-error "Select a pair first"))
   (let ((beg (region-beginning))
         (end (region-end)))
-    (cond ((and (< beg (1- end)) (nixmacs-surround-matches-p beg (1- end)))
+    (cond ((and (< beg (1- end)) (deus-surround-matches-p beg (1- end)))
            (cons beg (1- end)))
           ((and (> beg (point-min)) (< end (point-max))
-                (nixmacs-surround-matches-p (1- beg) end))
+                (deus-surround-matches-p (1- beg) end))
            (cons (1- beg) end))
           ((and (> beg (1+ (point-min))) (< (1+ end) (point-max))
                 (eq (char-before beg) ?\s) (eq (char-after end) ?\s)
-                (nixmacs-surround-matches-p (- beg 2) (1+ end)))
+                (deus-surround-matches-p (- beg 2) (1+ end)))
            (cons (- beg 2) (1+ end)))
           (t (user-error "Selection is not inside or around a pair")))))
 
-(defun nixmacs-surround-everywhere (function)
+(defun deus-surround-everywhere (function)
   "Call FUNCTION on the selection, then on every beacon selection."
   (funcall function)
   (when (bound-and-true-p meow-beacon-mode)
     (meow--beacon-apply-command (lambda () (interactive) (funcall function)))))
 
-(defun nixmacs-surround-insert (strings)
+(defun deus-surround-insert (strings)
   "Wrap the selection in STRINGS, (OPEN . CLOSE), keeping it selected."
   (unless (region-active-p) (user-error "Select something first"))
   (let ((beg (region-beginning))
@@ -230,10 +251,10 @@ The pair may sit one space away from the selection on both sides."
     (set-mark (if forward (+ beg shift) (+ end shift)))
     (goto-char (if forward (+ end shift) (+ beg shift)))))
 
-(defun nixmacs-surround-replace (strings)
+(defun deus-surround-replace (strings)
   "Replace the pair of the selection, and any inner spaces it has, with STRINGS.
 Delete the pair when STRINGS is nil."
-  (let* ((bounds (nixmacs-surround-bounds))
+  (let* ((bounds (deus-surround-bounds))
          (open (car bounds))
          (close (cdr bounds))
          (padded (and (< (+ open 2) close)
@@ -253,29 +274,30 @@ Delete the pair when STRINGS is nil."
     (set-marker start nil)
     (set-marker other nil)))
 
-(defun nixmacs-surround-wrap (char)
+(defun deus-surround-wrap (char)
   "Wrap the selection in the pair CHAR opens or closes.
 An opening bracket adds inner spaces, a closing one doesn't; t, f and b
 wrap in a tag, a function call or bold markup."
   (interactive (list (read-char "Wrap in: ")))
-  (let ((strings (nixmacs-surround-strings char)))
-    (nixmacs-surround-everywhere (lambda () (nixmacs-surround-insert strings)))))
+  (let ((strings (deus-surround-strings char)))
+    (deus-surround-everywhere (lambda () (deus-surround-insert strings)))))
 
-(defun nixmacs-surround-delete ()
+(defun deus-surround-delete ()
   "Delete the pair at the ends of or just around the selection."
   (interactive)
-  (nixmacs-surround-everywhere (lambda () (nixmacs-surround-replace nil))))
+  (deus-surround-everywhere (lambda () (deus-surround-replace nil))))
 
-(defun nixmacs-surround-change (char)
+(defun deus-surround-change (char)
   "Replace the pair of the selection with the pair CHAR opens or closes."
   (interactive (list (read-char "Change pair to: ")))
-  (let ((strings (nixmacs-surround-strings char)))
-    (nixmacs-surround-everywhere (lambda () (nixmacs-surround-replace strings)))))
+  (let ((strings (deus-surround-strings char)))
+    (deus-surround-everywhere (lambda () (deus-surround-replace strings)))))
 
 (use-package meow
   :demand t
   :custom
   (meow-use-clipboard t)
+  (meow-use-dynamic-face-color nil)
   (meow-cheatsheet-physical-layout meow-cheatsheet-physical-layout-ansi)
   (meow-expand-hint-remove-delay 1.5)
   (meow-keypad-describe-delay 0.4)
@@ -286,7 +308,7 @@ wrap in a tag, a function call or bold markup."
   (dolist (entry '((ghostel-mode . insert)
                    (agent-shell-mode . insert)
                    (eshell-mode . insert)
-                   (nixmacs-splash-mode . motion)
+                   (deus-splash-mode . motion)
                    (dired-mode . motion)
                    (help-mode . motion)
                    (helpful-mode . motion)
@@ -296,54 +318,47 @@ wrap in a tag, a function call or bold markup."
                    (image-mode . motion)
                    (doc-view-mode . motion)))
     (add-to-list 'meow-mode-state-list entry))
-  (define-key meow-beacon-state-keymap [remap nixmacs-change] #'nixmacs-beacon-change)
-  (define-key meow-beacon-state-keymap [remap nixmacs-delete] #'nixmacs-beacon-delete)
+  (define-key meow-beacon-state-keymap [remap deus-change] #'deus-beacon-change)
+  (define-key meow-beacon-state-keymap [remap deus-delete] #'deus-beacon-delete)
   (meow-thing-register 'angle '(pair ("<") (">")) '(pair ("<") (">")))
   (add-to-list 'meow-char-thing-table '(?< . angle))
   (meow-global-mode 1)
-  (add-hook 'server-after-make-frame-hook #'nixmacs-meow-faces)
-  (add-hook 'enable-theme-functions #'nixmacs-meow-faces))
+  (deus-quiet-faces))
 
-(defun nixmacs-meow-faces (&rest _)
-  "Recompute Meow's hint colors in a graphical frame when one exists, else the current frame."
-  (when-let* ((frame (or (seq-find #'display-graphic-p (frame-list))
-                         (selected-frame))))
-    (with-selected-frame frame (meow--prepare-face))))
-
-(defun nixmacs-tty-cursor-sequence (buffer)
+(defun deus-tty-cursor-sequence (buffer)
   "Return the DECSCUSR escape sequence for BUFFER's current Meow state."
   (with-current-buffer buffer
     (cond ((bound-and-true-p meow-insert-mode) "\e[6 q") ; steady bar
           ((bound-and-true-p meow-motion-mode) "\e[4 q") ; steady underline
           (t "\e[2 q"))))                                ; steady block
 
-(defun nixmacs-tty-update-cursor (&optional frame)
+(defun deus-tty-update-cursor (&optional frame)
   "Sync the terminal cursor shape to Meow's state on TTY FRAME."
   (let* ((frame (if (framep frame) frame (selected-frame)))
          (tty (and (frame-live-p frame) (not (display-graphic-p frame)) (frame-terminal frame))))
     (when (and tty (terminal-live-p tty))
-      (let ((seq (nixmacs-tty-cursor-sequence (window-buffer (frame-selected-window frame)))))
-        (unless (equal (terminal-parameter tty 'nixmacs-tty-cursor) seq)
-          (set-terminal-parameter tty 'nixmacs-tty-cursor seq)
+      (let ((seq (deus-tty-cursor-sequence (window-buffer (frame-selected-window frame)))))
+        (unless (equal (terminal-parameter tty 'deus-tty-cursor) seq)
+          (set-terminal-parameter tty 'deus-tty-cursor seq)
           (send-string-to-terminal seq tty))))))
 
-(defun nixmacs-tty-reset-cursor (&optional frame)
+(defun deus-tty-reset-cursor (&optional frame)
   "Restore the terminal's default cursor shape when closing a TTY FRAME."
   (let* ((frame (if (framep frame) frame (selected-frame)))
          (tty (and (frame-live-p frame) (not (display-graphic-p frame)) (frame-terminal frame))))
     (when (and tty (terminal-live-p tty))
-      (set-terminal-parameter tty 'nixmacs-tty-cursor nil)
+      (set-terminal-parameter tty 'deus-tty-cursor nil)
       (send-string-to-terminal "\e[0 q" tty))))
 
 (dolist (hook '(meow-insert-enter-hook meow-insert-exit-hook
                 meow-normal-mode-hook meow-motion-mode-hook
                 meow-keypad-mode-hook meow-beacon-mode-hook))
-  (add-hook hook #'nixmacs-tty-update-cursor))
-(add-hook 'window-selection-change-functions #'nixmacs-tty-update-cursor)
-(add-hook 'window-buffer-change-functions #'nixmacs-tty-update-cursor)
-(add-hook 'after-make-frame-functions #'nixmacs-tty-update-cursor)
-(add-hook 'delete-frame-functions #'nixmacs-tty-reset-cursor)
-(add-hook 'kill-emacs-hook #'nixmacs-tty-reset-cursor)
+  (add-hook hook #'deus-tty-update-cursor))
+(add-hook 'window-selection-change-functions #'deus-tty-update-cursor)
+(add-hook 'window-buffer-change-functions #'deus-tty-update-cursor)
+(add-hook 'after-make-frame-functions #'deus-tty-update-cursor)
+(add-hook 'delete-frame-functions #'deus-tty-reset-cursor)
+(add-hook 'kill-emacs-hook #'deus-tty-reset-cursor)
 
 (electric-pair-mode 1)
 (delete-selection-mode 1)
@@ -361,16 +376,21 @@ wrap in a tag, a function call or bold markup."
 (use-package which-key
   :demand t
   :custom
-  (which-key-idle-delay 0.4)
+  (which-key-idle-delay 0.35)
   (which-key-sort-order 'which-key-key-order-alpha)
-  (which-key-add-column-padding 2)
-  (which-key-side-window-max-height 0.6)
+  (which-key-add-column-padding 3)
+  (which-key-max-description-length 32)
+  (which-key-min-display-lines 3)
+  (which-key-separator "  ·  ")
+  (which-key-prefix-prefix "+ ")
+  (which-key-show-prefix 'top)
+  (which-key-side-window-max-height 0.5)
   :config
   (add-to-list 'which-key-replacement-alist
                '((nil . "\\`meow-digit-argument\\'") . t))
   (which-key-mode 1))
 
-(defun nixmacs-posframe-bottom-center (info)
+(defun deus-posframe-bottom-center (info)
   "Place the popup near the bottom, centered, as INFO describes.
 That is 64 pixels up in a graphical frame and 2 rows up in a terminal."
   (cons (/ (- (plist-get info :parent-frame-width)
@@ -380,48 +400,60 @@ That is 64 pixels up in a graphical frame and 2 rows up in a terminal."
            (plist-get info :posframe-height)
            (if (display-graphic-p) 64 2))))
 
-(defun nixmacs-which-key-posframe-size (_)
-  "Let the key popup grow to 60% of the frame tall and 80% wide."
-  (cons (round (* (frame-height) 0.6))
-        (round (* (frame-width) 0.8))))
+(defun deus-which-key-posframe-size (_)
+  "Let the key popup grow to 45% of the frame tall and 75% wide."
+  (cons (round (* (frame-height) 0.45))
+        (round (* (frame-width) 0.75))))
+
+(defun deus-which-key-posframe-pad (orig-fn act-popup-dim)
+  "Add one line of vertical padding inside `which-key-posframe'."
+  (when (buffer-live-p which-key--buffer)
+    (with-current-buffer which-key--buffer
+      (let ((inhibit-read-only t))
+        (goto-char (point-min))
+        (insert "\n")
+        (goto-char (point-max))
+        (unless (bolp) (insert "\n")))))
+  (funcall orig-fn (cons (+ (car act-popup-dim) 2) (cdr act-popup-dim))))
 
 (use-package which-key-posframe
   :after which-key
   :demand t
   :custom
-  (which-key-posframe-poshandler #'nixmacs-posframe-bottom-center)
-  (which-key-posframe-border-width 1)
-  (which-key-posframe-parameters '((left-fringe . 12) (right-fringe . 12)
-                                   (alpha-background . 92)))
+  (which-key-posframe-poshandler #'deus-posframe-bottom-center)
+  (which-key-posframe-border-width 0)
+  (which-key-posframe-parameters `((left-fringe . 18) (right-fringe . 18)
+                                   (alpha-background . ,deus-glass)))
   :config
   (face-spec-set 'which-key-posframe
-                 `((t :background ,(modus-themes-get-color-value 'bg-main)))
+                 `((t :background ,(modus-themes-get-color-value 'bg-dim)))
                  'face-override-spec)
   (face-spec-set 'which-key-posframe-border
                  `((t :background ,(modus-themes-get-color-value 'border)))
                  'face-override-spec)
   (which-key-posframe-mode 1)
   (setq which-key-custom-popup-max-dimensions-function
-        #'nixmacs-which-key-posframe-size)
-  (advice-add 'which-key-posframe--show-buffer :filter-return #'nixmacs-posframe-fringe))
+        #'deus-which-key-posframe-size)
+  (advice-add 'which-key-posframe--show-buffer :around #'deus-which-key-posframe-pad)
+  (advice-add 'which-key-posframe--show-buffer :filter-return #'deus-posframe-fringe))
 
-(defun nixmacs-escape-quits-read (char)
+(defun deus-escape-quits-read (char)
   "Quit when CHAR, a key just read, is Esc; otherwise return CHAR."
   (if (memq char '(?\e escape)) (signal 'quit nil) char))
 
-(advice-add 'read-char-exclusive :filter-return #'nixmacs-escape-quits-read)
-(advice-add 'read-char :filter-return #'nixmacs-escape-quits-read)
+(advice-add 'read-char-exclusive :filter-return #'deus-escape-quits-read)
+(advice-add 'read-char :filter-return #'deus-escape-quits-read)
 
-(defun nixmacs-escape-quits-events (fn &rest args)
+(defun deus-escape-quits-events (fn &rest args)
   "Call FN with ARGS, quitting when Esc is read as an event."
-  (advice-add 'read-event :filter-return #'nixmacs-escape-quits-read)
+  (advice-add 'read-event :filter-return #'deus-escape-quits-read)
   (unwind-protect (apply fn args)
-    (advice-remove 'read-event #'nixmacs-escape-quits-read)))
+    (advice-remove 'read-event #'deus-escape-quits-read)))
 
 (with-eval-after-load 'ox
-  (advice-add 'org-export--dispatch-action :around #'nixmacs-escape-quits-events))
+  (advice-add 'org-export--dispatch-action :around #'deus-escape-quits-events))
 
-(defun nixmacs-escape-insert ()
+(defun deus-escape-insert ()
   "Close the completion popup and return to normal state."
   (interactive)
   (when (bound-and-true-p completion-in-region-mode)
@@ -429,7 +461,7 @@ That is 64 pixels up in a graphical frame and 2 rows up in a terminal."
   (when (meow-insert-mode-p)
     (meow-insert-exit)))
 
-(defun nixmacs-escape-normal ()
+(defun deus-escape-normal ()
   "Cancel the selection, or close the documentation popup or the bottom popup."
   (interactive)
   (cond ((region-active-p) (meow-cancel-selection))
@@ -437,12 +469,12 @@ That is 64 pixels up in a graphical frame and 2 rows up in a terminal."
               (bound-and-true-p eldoc-box--frame)
               (frame-visible-p eldoc-box--frame))
          (eldoc-box-quit-frame))
-        ((nixmacs-close-popups))))
+        ((deus-close-popups))))
 
-(defun nixmacs-escape-motion ()
+(defun deus-escape-motion ()
   "Leave the tool buffer shown in this window."
   (interactive)
-  (cond ((derived-mode-p 'nixmacs-splash-mode) (nixmacs-quit-dashboard))
+  (cond ((derived-mode-p 'deus-splash-mode) (deus-quit-dashboard))
         ((and (derived-mode-p 'dired-mode) (fboundp 'dirvish-curr) (dirvish-curr))
          (dirvish-quit))
         ((derived-mode-p 'org-agenda-mode) (org-agenda-quit))
@@ -450,9 +482,9 @@ That is 64 pixels up in a graphical frame and 2 rows up in a terminal."
         ((region-active-p) (meow-cancel-selection))
         (t (quit-window))))
 
-(keymap-set meow-insert-state-keymap "<escape>" #'nixmacs-escape-insert)
-(keymap-set meow-normal-state-keymap "<escape>" #'nixmacs-escape-normal)
-(keymap-set meow-motion-state-keymap "<escape>" #'nixmacs-escape-motion)
+(keymap-set meow-insert-state-keymap "<escape>" #'deus-escape-insert)
+(keymap-set meow-normal-state-keymap "<escape>" #'deus-escape-normal)
+(keymap-set meow-motion-state-keymap "<escape>" #'deus-escape-motion)
 
 (define-key function-key-map [escape] nil)
 (keymap-global-set "<escape>" #'keyboard-quit)

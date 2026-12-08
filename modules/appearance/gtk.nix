@@ -121,11 +121,11 @@
       }
       menu, .menu, .context-menu, .csd menu, .csd .menu, .csd .context-menu,
       menubar .csd.popup decoration, .menubar .csd.popup decoration {
-        border-radius: 6px;
+        border-radius: ${toString style.radius}px;
       }
       menu menuitem, .menu menuitem, .context-menu menuitem,
       .menubar > menuitem menu menuitem {
-        border-radius: 4px;
+        border-radius: 6px;
       }
       menu menuitem:hover, .menu menuitem:hover, .context-menu menuitem:hover {
         background-color: ${m.hover};
@@ -143,10 +143,10 @@
         color: ${m.fg-main};
       }
       popover.menu > contents {
-        border-radius: 6px;
+        border-radius: ${toString style.radius}px;
       }
       popover.menu modelbutton {
-        border-radius: 4px;
+        border-radius: 6px;
       }
       popover.menu modelbutton:hover, popover.menu modelbutton:selected {
         background-color: ${m.hover};

@@ -1,33 +1,33 @@
 ;;; ui.el -*- lexical-binding: t -*-
 
-(add-to-list 'default-frame-alist `(alpha-background . ,nixmacs-glass))
+(add-to-list 'default-frame-alist `(alpha-background . ,deus-glass))
 (add-to-list 'default-frame-alist '(borders-respect-alpha-background . t))
 (set-fringe-mode '(6 . 0))
 
-(set-face-attribute 'default nil :family nixmacs-font :weight 'regular)
+(set-face-attribute 'default nil :family deus-font :weight 'regular)
 (dolist (face '(fixed-pitch fixed-pitch-serif variable-pitch))
-  (set-face-attribute face nil :family nixmacs-font))
-(setq face-font-rescale-alist `((,nixmacs-unicode-font . 1.14) (,(concat nixmacs-icon-font "-") . 0.86)))
+  (set-face-attribute face nil :family deus-font))
+(setq face-font-rescale-alist `((,deus-unicode-font . 1.14) (,(concat deus-icon-font "-") . 0.86)))
 
-(defun nixmacs-fontsets (&optional frame)
+(defun deus-fontsets (&optional frame)
   "Fill glyphs Roboto Mono lacks from the unicode, icon and emoji fonts on FRAME."
   (when (display-graphic-p frame)
-    (set-fontset-font t 'unicode (font-spec :family nixmacs-unicode-font) frame 'prepend)
-    (set-fontset-font t '(#xe000 . #xffdd) (font-spec :family nixmacs-icon-font) frame 'prepend)
-    (set-fontset-font t '(#xf0000 . #xfffff) (font-spec :family nixmacs-icon-font) frame 'prepend)
-    (set-fontset-font t '(#x2800 . #x28ff) (font-spec :family (concat nixmacs-icon-font " Mono"))
+    (set-fontset-font t 'unicode (font-spec :family deus-unicode-font) frame 'prepend)
+    (set-fontset-font t '(#xe000 . #xffdd) (font-spec :family deus-icon-font) frame 'prepend)
+    (set-fontset-font t '(#xf0000 . #xfffff) (font-spec :family deus-icon-font) frame 'prepend)
+    (set-fontset-font t '(#x2800 . #x28ff) (font-spec :family (concat deus-icon-font " Mono"))
                       frame 'prepend)
     (set-fontset-font t 'emoji (font-spec :family "Noto Color Emoji") frame 'prepend)))
 
-(add-hook 'after-make-frame-functions #'nixmacs-fontsets)
-(nixmacs-fontsets)
+(add-hook 'after-make-frame-functions #'deus-fontsets)
+(deus-fontsets)
 
 (use-package nerd-icons
   :demand t
   :custom
-  (nerd-icons-font-family nixmacs-icon-font))
+  (nerd-icons-font-family deus-icon-font))
 
-(defvar nixmacs-nerd-icons-colors
+(defvar deus-nerd-icons-colors
   '((red . red) (lred . red-faint) (dred . red-warmer) (red-alt . red-cooler)
     (green . green) (lgreen . green-faint) (dgreen . green-cooler)
     (yellow . yellow) (lyellow . yellow-faint) (dyellow . yellow-warmer)
@@ -41,21 +41,21 @@
     (silver . fg-dim) (lsilver . fg-main) (dsilver . border))
   "Each nerd-icons colour face, without its prefix, and its Modus colour.")
 
-(defun nixmacs-nerd-icons-faces (&rest _)
+(defun deus-nerd-icons-faces (&rest _)
   "Paint nerd-icons' colour faces with the matching Modus colours."
   (when (fboundp 'modus-themes-get-color-value)
-    (pcase-dolist (`(,name . ,color) nixmacs-nerd-icons-colors)
+    (pcase-dolist (`(,name . ,color) deus-nerd-icons-colors)
       (when-let* ((face (intern-soft (format "nerd-icons-%s" name)))
                   ((facep face)))
         (set-face-attribute face nil :foreground (modus-themes-get-color-value color))))))
 
-(add-hook 'enable-theme-functions #'nixmacs-nerd-icons-faces 90)
+(add-hook 'enable-theme-functions #'deus-nerd-icons-faces 90)
 
-(defvar nixmacs-flat-faces
+(defvar deus-flat-faces
   '(header-line header-line-inactive tab-bar tab-bar-tab tab-bar-tab-inactive tab-line tab-line-tab
     tab-line-tab-active tab-line-tab-inactive tab-line-tab-current))
 
-(defun nixmacs-flatten-frame (&rest _)
+(defun deus-flatten-frame (&rest _)
   "Give bars, fringes and dividers the theme's background, with no borders."
   (let ((background (or (let ((bg (face-background 'default (seq-find #'display-graphic-p
                                                                      (frame-list))
@@ -66,7 +66,7 @@
         (border (and (fboundp 'modus-themes-get-color-value)
                      (modus-themes-get-color-value 'border))))
     (when (and (stringp background) (string-match-p "\\`#[[:xdigit:]]\\{6\\}\\'" background))
-      (dolist (face nixmacs-flat-faces)
+      (dolist (face deus-flat-faces)
         (when (facep face)
           (set-face-attribute face nil :background background :box nil
                               :overline nil :underline nil)))
@@ -81,8 +81,8 @@
       (dolist (face '(window-divider window-divider-first-pixel window-divider-last-pixel))
         (set-face-attribute face nil :foreground background :background background)))))
 
-(add-hook 'enable-theme-functions #'nixmacs-flatten-frame 85)
-(add-hook 'server-after-make-frame-hook #'nixmacs-flatten-frame)
+(add-hook 'enable-theme-functions #'deus-flatten-frame 85)
+(add-hook 'server-after-make-frame-hook #'deus-flatten-frame)
 
 (use-package spacious-padding
   :demand t
@@ -94,20 +94,20 @@
   :config
   (spacious-padding-mode 1))
 
-(defun nixmacs-meow-state ()
+(defun deus-meow-state ()
   "Return the Meow state as a status label, or nil outside Meow."
   (when (bound-and-true-p meow--current-state)
     (upcase (symbol-name meow--current-state))))
 
-(defun nixmacs-tty-status (state status active)
+(defun deus-tty-status (state status active)
   "Return a styled two-part badge showing Meow STATE and buffer STATUS in TTY."
   (let* ((bg-main (or (modus-themes-get-color-value 'bg-main) "#000000"))
          (bg-dim (or (modus-themes-get-color-value 'bg-dim) "#1e1e1e"))
          (bg-active (or (modus-themes-get-color-value 'bg-active) "#535353"))
          (fg-main (or (modus-themes-get-color-value 'fg-main) "#ffffff"))
          (fg-dim (or (modus-themes-get-color-value 'fg-dim) "#989898"))
-         (salient (or (face-foreground 'nixmacs-salient nil t) fg-main))
-         (popout (or (face-foreground 'nixmacs-popout nil t) fg-main))
+         (salient (or (face-foreground 'deus-salient nil t) fg-main))
+         (popout (or (face-foreground 'deus-popout nil t) fg-main))
          (state-face
           (cond ((not active) `(:background ,bg-dim :foreground ,fg-dim))
                 ((equal state "INSERT") `(:background ,salient :foreground ,bg-main :weight bold))
@@ -115,33 +115,39 @@
                 ((member state '("MOTION" "KEYPAD")) `(:background ,bg-active :foreground ,fg-main :weight bold))
                 (t `(:background ,fg-main :foreground ,bg-main :weight bold))))
          (status-face
-          (cond ((equal status "**") '(:inherit nixmacs-popout :weight bold))
-                (t 'nixmacs-faded))))
+          (cond ((equal status "**") '(:inherit deus-popout :weight bold))
+                (t 'deus-faded))))
     (concat (propertize (format " %s " (or state status)) 'face state-face)
             (if state
                 (propertize (format " %s " status) 'face status-face)
               ""))))
 
-(defun nixmacs-modeline-status ()
+(defun deus-modeline-status ()
   "Return the Meow state and the buffer status in one rounded svg pill."
-  (let* ((state (nixmacs-meow-state))
+  (let* ((state (deus-meow-state))
          (status (cond (buffer-read-only "RO") ((buffer-modified-p) "**") (t "RW")))
          (active (eq (get-buffer-window) nano-modeline--selected-window))
-         (color (if active (face-foreground 'default nil t) (nixmacs-faded-color)))
+         (accent (cond ((not active) (deus-faded-color))
+                       ((equal state "INSERT")
+                        (modus-themes-get-color-value 'blue-cooler))
+                       ((equal state "BEACON")
+                        (modus-themes-get-color-value 'yellow-warmer))
+                       (t (face-foreground 'default nil t))))
+         (color (or accent (face-foreground 'default nil t)))
          (filled (and active (not buffer-read-only))))
     (cond ((not (and (display-graphic-p) (stringp color)))
-           (nixmacs-tty-status state status active))
+           (deus-tty-status state status active))
           ((and state filled)
            (propertize (concat state status) 'display
-                       (nixmacs-svg-joined state status color)))
+                       (deus-svg-joined state status color)))
           (t (let ((label (if state (concat state "│" status) status)))
-               (propertize label 'display (nixmacs-svg-tag label color filled)))))))
+               (propertize label 'display (deus-svg-tag label color filled)))))))
 
-(defun nixmacs-modeline-icon ()
+(defun deus-modeline-icon ()
   "Return the buffer's file-type icon and a space."
   (concat (nerd-icons-icon-for-buffer) " "))
 
-(defun nixmacs-modeline-crumbs ()
+(defun deus-modeline-crumbs ()
   "Return the breadcrumb to the definition at point, faded."
   (let ((crumbs (and (fboundp 'breadcrumb-imenu-crumbs) (breadcrumb-imenu-crumbs))))
     (if (and crumbs (not (string-empty-p crumbs)))
@@ -149,36 +155,36 @@
                     'face (nano-modeline-face 'secondary))
       "")))
 
-(defun nixmacs-modeline-text (&optional default)
+(defun deus-modeline-text (&optional default)
   "Install the status line for text buffers, or for every buffer with DEFAULT."
   (funcall nano-modeline-position
-           '((nixmacs-modeline-status) " "
-             (nixmacs-modeline-icon)
+           '((deus-modeline-status) " "
+             (deus-modeline-icon)
              (nano-modeline-buffer-name) " "
              (nano-modeline-git-info))
            '((nano-modeline-cursor-position)
              (nano-modeline-window-dedicated))
            default))
 
-(defun nixmacs-modeline-prog ()
+(defun deus-modeline-prog ()
   "Install the status line for code buffers."
   (funcall nano-modeline-position
-           '((nixmacs-modeline-status) " "
-             (nixmacs-modeline-icon)
+           '((deus-modeline-status) " "
+             (deus-modeline-icon)
              (nano-modeline-buffer-name) " "
              (nano-modeline-git-info))
-           '((nixmacs-modeline-crumbs)
+           '((deus-modeline-crumbs)
              (nano-modeline-cursor-position)
              (nano-modeline-window-dedicated))))
 
-(defun nixmacs-modeline-org ()
+(defun deus-modeline-org ()
   "Install the status line for Org buffers."
   (funcall nano-modeline-position
-           '((nixmacs-modeline-status) " "
-             (nixmacs-modeline-icon)
+           '((deus-modeline-status) " "
+             (deus-modeline-icon)
              (nano-modeline-org-buffer-name) " "
              (nano-modeline-git-info))
-           '((nixmacs-modeline-words)
+           '((deus-modeline-words)
              (nano-modeline-cursor-position)
              (nano-modeline-window-dedicated))))
 
@@ -201,43 +207,43 @@
      (status-**-active . (nano-modeline-status))
      (name-active . (bold))
      (primary-active . ())
-     (secondary-active . (nixmacs-faded))
-     (secondary-inactive . (nixmacs-faded))))
-  :hook ((prog-mode . nixmacs-modeline-prog)
-         (text-mode . nixmacs-modeline-text)
-         (org-mode . nixmacs-modeline-org)
+     (secondary-active . (deus-faded))
+     (secondary-inactive . (deus-faded))))
+  :hook ((prog-mode . deus-modeline-prog)
+         (text-mode . deus-modeline-text)
+         (org-mode . deus-modeline-org)
          (org-agenda-mode . nano-modeline-org-agenda-mode)
          (org-capture-mode . nano-modeline-org-capture-mode))
   :config
-  (nixmacs-modeline-text t))
+  (deus-modeline-text t))
 
-(defface nixmacs-faded
+(defface deus-faded
   '((t :inherit shadow))
   "Face for secondary text: paths, annotations and hints.")
 
-(defface nixmacs-salient
+(defface deus-salient
   '((t :inherit font-lock-function-name-face))
   "Face for text that should stand out with the theme's accent.")
 
-(defface nixmacs-popout
+(defface deus-popout
   '((t :inherit error))
   "Face for text that must catch the eye.")
 
-(defface nixmacs-strong
+(defface deus-strong
   '((t :weight semibold))
   "Face for structural text such as headings.")
 
-(defface nixmacs-subtle
+(defface deus-subtle
   '((t :inherit highlight))
   "Face for a background that sets an area apart.")
 
-(defface nixmacs-pulse
-  '((t :inherit nixmacs-subtle))
+(defface deus-pulse
+  '((t :inherit deus-subtle))
   "Face for the pulse that marks the line after a jump.")
 
-(defvar nixmacs-label-cache (make-hash-table :test #'equal))
+(defvar deus-label-cache (make-hash-table :test #'equal))
 
-(defun nixmacs-mix-colors (color base amount)
+(defun deus-mix-colors (color base amount)
   "Mix hex COLOR into hex BASE by AMOUNT, from 0 to 1."
   (let ((rgb (and (stringp color) (color-values-from-color-spec color)))
         (under (and (stringp base) (color-values-from-color-spec base))))
@@ -247,67 +253,67 @@
                           rgb under))
       color)))
 
-(defun nixmacs-hex-color (color fallback)
+(defun deus-hex-color (color fallback)
   "Return COLOR when it is a #RRGGBB hex string, else modus palette FALLBACK."
   (if (and (stringp color) (string-match-p "\\`#[[:xdigit:]]\\{6\\}\\'" color))
       color
     (and (fboundp 'modus-themes-get-color-value)
          (modus-themes-get-color-value fallback))))
 
-(defun nixmacs-shade (amount)
+(defun deus-shade (amount)
   "Return the theme's text color mixed into its background by AMOUNT."
-  (nixmacs-mix-colors
-   (nixmacs-hex-color (face-foreground 'default nil t) 'fg-main)
-   (nixmacs-hex-color (face-background 'default nil t) 'bg-main)
+  (deus-mix-colors
+   (deus-hex-color (face-foreground 'default nil t) 'fg-main)
+   (deus-hex-color (face-background 'default nil t) 'bg-main)
    amount))
 
-(defun nixmacs-faded-color ()
+(defun deus-faded-color ()
   "Return the theme's text color faded halfway into the background."
-  (nixmacs-shade 0.5))
+  (deus-shade 0.5))
 
-(defun nixmacs-svg-cached (key draw)
+(defun deus-svg-cached (key draw)
   "Return the image for KEY in the window's font, calling DRAW to make it."
   (let ((key (list key (window-font-width) (window-font-height) line-spacing)))
-    (or (gethash key nixmacs-label-cache)
-        (puthash key (funcall draw) nixmacs-label-cache))))
+    (or (gethash key deus-label-cache)
+        (puthash key (funcall draw) deus-label-cache))))
 
 (use-package svg-lib
   :demand t)
 
-(defun nixmacs-svg-style (color filled)
+(defun deus-svg-style (color filled)
   "Return `svg-lib' style elements for a tag in COLOR, FILLED or outlined."
   (let ((page (face-background 'default nil t)))
     (list :foreground (if filled page color) :background (if filled color page)
           :stroke (if filled 0 1) :radius 4 :padding 1 :margin 0 :height 0.9
-          :font-family nixmacs-font :font-weight 500
+          :font-family deus-font :font-weight 500
           :font-size (round (* (/ (face-attribute 'default :height nil t) 10.0)
                                (/ (float (window-font-height)) (frame-char-height)))))))
 
-(defun nixmacs-svg-tag (label color &optional filled &rest args)
+(defun deus-svg-tag (label color &optional filled &rest args)
   "Return an `svg-lib' tag showing LABEL in COLOR, FILLED or outlined.
 ARGS are more `svg-lib-tag' style elements, such as :crop-left."
-  (nixmacs-svg-cached (list 'tag label color filled args)
+  (deus-svg-cached (list 'tag label color filled args)
                       (lambda ()
                         (apply #'svg-lib-tag label nil
-                               (append args (nixmacs-svg-style color filled))))))
+                               (append args (deus-svg-style color filled))))))
 
-(defun nixmacs-svg-dom (image)
+(defun deus-svg-dom (image)
   "Return the svg document of IMAGE."
   (with-temp-buffer
     (insert (plist-get (cdr image) :data))
     (car (xml-parse-region (point-min) (point-max)))))
 
-(defun nixmacs-svg-joined (left right color)
+(defun deus-svg-joined (left right color)
   "Return one pill in COLOR, filled behind LEFT and outlined around RIGHT.
 Each half is nested as its own svg, which clips what `svg-lib' draws past
 a cropped edge."
-  (nixmacs-svg-cached
+  (deus-svg-cached
    (list 'joined left right color)
    (lambda ()
-     (let* ((filled (nixmacs-svg-dom (apply #'svg-lib-tag left nil :crop-right t
-                                            (nixmacs-svg-style color t))))
-            (outlined (nixmacs-svg-dom (apply #'svg-lib-tag right nil :crop-left t
-                                              (nixmacs-svg-style color nil))))
+     (let* ((filled (deus-svg-dom (apply #'svg-lib-tag left nil :crop-right t
+                                            (deus-svg-style color t))))
+            (outlined (deus-svg-dom (apply #'svg-lib-tag right nil :crop-left t
+                                              (deus-svg-style color nil))))
             (width (string-to-number (dom-attr filled 'width)))
             (svg (svg-create (+ width (string-to-number (dom-attr outlined 'width)))
                              (string-to-number (dom-attr filled 'height)))))
@@ -316,92 +322,161 @@ a cropped edge."
        (dom-append-child svg outlined)
        (svg-image svg :ascent 'center)))))
 
-(defun nixmacs-svg-progress (text value color)
+(defun deus-svg-progress (text value color)
   "Return a progress bar filled to VALUE joined to a tag showing TEXT, in COLOR."
-  (nixmacs-svg-cached
+  (deus-svg-cached
    (list 'progress text value color)
    (lambda ()
      (svg-image (svg-lib-concat
                  (apply #'svg-lib-progress-bar (max value 0.1) nil
                         (append '(:width 5 :padding 2)
-                                (nixmacs-svg-style color nil)))
-                 (apply #'svg-lib-tag text nil (nixmacs-svg-style color t)))
+                                (deus-svg-style color nil)))
+                 (apply #'svg-lib-tag text nil (deus-svg-style color t)))
                 :ascent 'center))))
 
-(defun nixmacs-set-face (face &rest attributes)
+(defun deus-set-face (face &rest attributes)
   "Set ATTRIBUTES on FACE when it exists."
   (when (facep face)
     (apply #'set-face-attribute face nil attributes)))
 
-(defun nixmacs-reset-face (face role)
+(defun deus-reset-face (face role)
   "Clear FACE's own look and make it inherit ROLE, as NANO's `set-face' does."
-  (nixmacs-set-face face :foreground 'unspecified :background 'unspecified
+  (deus-set-face face :foreground 'unspecified :background 'unspecified
                     :family 'unspecified :slant 'unspecified :weight 'unspecified
                     :height 'unspecified :underline 'unspecified :overline 'unspecified
                     :box 'unspecified :inherit role))
 
-(defun nixmacs-quiet-faces (&rest _)
+(defun deus-quiet-faces (&rest _)
   "Fade secondary text and keep highlights subtle."
-  (let ((text (nixmacs-hex-color (face-foreground 'default nil t) 'fg-main))
-        (faded (nixmacs-faded-color))
-        (subtle (nixmacs-shade 0.07))
-        (strong (nixmacs-shade 0.16))
-        (salient (nixmacs-hex-color (face-foreground 'link nil t) 'fg-link))
-        (popout (nixmacs-hex-color (face-foreground 'error nil t) 'err))
-        (background (nixmacs-hex-color (face-background 'default nil t) 'bg-main))
+  (let ((text (deus-hex-color (face-foreground 'default nil t) 'fg-main))
+        (faded (deus-faded-color))
+        (subtle (deus-shade 0.07))
+        (strong (deus-shade 0.16))
+        (salient (deus-hex-color (face-foreground 'link nil t) 'fg-link))
+        (popout (deus-hex-color (face-foreground 'error nil t) 'err))
+        (background (deus-hex-color (face-background 'default nil t) 'bg-main))
         (selection (and (fboundp 'modus-themes-get-color-value)
                         (modus-themes-get-color-value 'bg-completion)))
         (border (and (fboundp 'modus-themes-get-color-value)
                      (modus-themes-get-color-value 'border))))
     (when (and (stringp text) (stringp faded) (stringp subtle) (stringp salient))
-      (clrhash nixmacs-label-cache)
-      (set-face-attribute 'nixmacs-faded nil :inherit nil :foreground faded)
-      (nixmacs-set-face 'vertico-current :inherit nil :background selection :extend t)
-      (nixmacs-set-face 'vertico-group-title :inherit 'nixmacs-faded :slant 'normal)
-      (nixmacs-set-face 'vertico-group-separator :inherit 'nixmacs-faded :strike-through t)
+      (clrhash deus-label-cache)
+      (set-face-attribute 'deus-faded nil :inherit nil :foreground faded)
+      (deus-set-face 'vertico-current :inherit nil :background selection :extend t)
+      (deus-set-face 'vertico-group-title :inherit 'deus-faded :slant 'normal)
+      (deus-set-face 'vertico-group-separator :inherit 'deus-faded :strike-through t)
       (dolist (face '(orderless-match-face-0 orderless-match-face-1 orderless-match-face-2
                       orderless-match-face-3 completions-common-part))
-        (nixmacs-set-face face :inherit nil :background 'unspecified
+        (deus-set-face face :inherit nil :background 'unspecified
                            :foreground salient :weight 'bold))
       (dolist (face (face-list))
         (when (and (string-prefix-p "marginalia-" (symbol-name face))
                    (not (eq face 'marginalia-key)))
-          (set-face-attribute face nil :inherit 'nixmacs-faded :foreground 'unspecified
+          (set-face-attribute face nil :inherit 'deus-faded :foreground 'unspecified
                               :background 'unspecified :weight 'normal :slant 'normal)))
-      (nixmacs-set-face 'marginalia-key :inherit nil :foreground text :weight 'semibold)
+      (deus-set-face 'marginalia-key :inherit nil :foreground text :weight 'semibold)
       (let ((bg-main (or (modus-themes-get-color-value 'bg-main) background))
-            (bg-dim (or (modus-themes-get-color-value 'bg-dim) subtle)))
-        (nixmacs-set-face 'corfu-default :background bg-main :foreground text)
-        (nixmacs-set-face 'corfu-popupinfo :inherit 'corfu-default :background bg-dim :foreground text)
-        (nixmacs-set-face 'child-frame-border :background border)
-        (nixmacs-set-face 'nixmacs-tty-border :foreground border))
-      (nixmacs-set-face 'corfu-current :inherit nil :background selection
-                         :foreground text :weight 'semibold)
-      (nixmacs-set-face 'corfu-border :background border)
-      (nixmacs-set-face 'corfu-bar :background salient)
-      (nixmacs-set-face 'completion-preview :inherit 'nixmacs-faded :foreground 'unspecified)
-      (nixmacs-set-face 'completion-preview-common :inherit 'nixmacs-faded
+            (bg-dim (or (modus-themes-get-color-value 'bg-dim) subtle))
+            (bg-inactive (or (modus-themes-get-color-value 'bg-inactive) subtle))
+            (fg-dim (or (modus-themes-get-color-value 'fg-dim) faded))
+            (annot (or (modus-themes-get-color-value 'blue-warmer) salient))
+            (blue-cooler (or (modus-themes-get-color-value 'blue-cooler) salient))
+            (blue-warmer (or (modus-themes-get-color-value 'blue-warmer) salient))
+            (yellow-warmer (or (modus-themes-get-color-value 'yellow-warmer) popout))
+            (cyan-cooler (or (modus-themes-get-color-value 'cyan-cooler) salient))
+            (magenta-warmer (or (modus-themes-get-color-value 'magenta-warmer) popout))
+            (bg-blue-intense (or (modus-themes-get-color-value 'bg-blue-intense) selection))
+            (bg-blue-subtle (or (modus-themes-get-color-value 'bg-blue-subtle) selection))
+            (bg-hover (or (modus-themes-get-color-value 'bg-hover) selection)))
+        (deus-set-face 'fill-column-indicator :foreground bg-inactive :background 'unspecified)
+        (deus-set-face 'corfu-default :background bg-dim :foreground text)
+        (deus-set-face 'corfu-popupinfo :inherit 'corfu-default :background bg-dim :foreground text)
+        (deus-set-face 'corfu-bar :background fg-dim)
+        (deus-set-face 'corfu-annotations :inherit nil :foreground annot :slant 'normal)
+        (deus-set-face 'child-frame-border :background border)
+        (deus-set-face 'deus-tty-border :foreground border)
+        (deus-set-face 'which-key-key-face :inherit nil :foreground salient :weight 'bold)
+        (deus-set-face 'which-key-separator-face :inherit 'deus-faded)
+        (deus-set-face 'which-key-group-description-face :inherit 'deus-strong)
+        (deus-set-face 'which-key-command-description-face :inherit nil :foreground text)
+        (deus-set-face 'which-key-note-face :inherit 'deus-faded)
+        (deus-set-face 'which-key-special-key-face :inherit 'deus-faded)
+        (deus-set-face 'which-key-posframe :background bg-dim :foreground text)
+        (deus-set-face 'which-key-posframe-border :background border)
+        (deus-set-face 'vertico-posframe :background bg-dim :foreground text)
+        (deus-set-face 'meow-normal-cursor :background text)
+        (deus-set-face 'meow-unknown-cursor :background text)
+        (deus-set-face 'meow-insert-cursor :background blue-cooler)
+        (deus-set-face 'meow-beacon-cursor :background yellow-warmer)
+        (deus-set-face 'meow-motion-cursor :background cyan-cooler)
+        (deus-set-face 'meow-keypad-cursor :background magenta-warmer)
+        (deus-set-face 'meow-beacon-fake-cursor :inherit nil :background yellow-warmer
+                          :foreground bg-main :weight 'bold :extend nil)
+        (deus-set-face 'meow-beacon-fake-selection :inherit nil :background selection
+                          :foreground text)
+        (dolist (face '(meow-position-highlight-number
+                        meow-position-highlight-number-1
+                        meow-position-highlight-reverse-number-1))
+          (deus-set-face face :inherit nil :background blue-cooler
+                            :foreground bg-main :weight 'bold))
+        (dolist (face '(meow-position-highlight-number-2
+                        meow-position-highlight-reverse-number-2))
+          (deus-set-face face :inherit nil :background blue-warmer
+                            :foreground bg-main :weight 'bold))
+        (dolist (face '(meow-position-highlight-number-3
+                        meow-position-highlight-reverse-number-3))
+          (deus-set-face face :inherit nil :background selection
+                            :foreground text :weight 'bold))
+        (deus-set-face 'meow-region-cursor-1 :inherit nil :background bg-blue-intense
+                          :foreground text)
+        (deus-set-face 'meow-region-cursor-2 :inherit nil :background selection
+                          :foreground text)
+        (deus-set-face 'meow-region-cursor-3 :inherit nil :background bg-blue-subtle
+                          :foreground text)
+        (deus-set-face 'meow-search-highlight :inherit nil :background bg-hover
+                          :foreground text :weight 'bold)
+        (deus-set-face 'meow-search-indicator :inherit nil :foreground cyan-cooler
+                          :weight 'bold)
+        (deus-set-face 'meow-cheatsheet-highlight :inherit 'meow-cheatsheet-command
+                          :foreground blue-cooler :weight 'bold)
+        (deus-set-face 'meow-keypad-cannot-display :inherit 'deus-faded
+                          :foreground 'unspecified)
+        (deus-set-face 'dirvish-hl-line :inherit nil :background selection :extend t)
+        (deus-set-face 'dirvish-hl-line-inactive :inherit nil :background bg-dim :extend t)
+        (dolist (face '(dirvish-file-size dirvish-file-time dirvish-subtree-state
+                        dirvish-subtree-guide dirvish-collapse-dir-face
+                        dirvish-collapse-empty-dir-face dirvish-inactive))
+          (deus-set-face face :inherit 'deus-faded :foreground 'unspecified))
+        (deus-set-face 'dirvish-free-space :inherit 'deus-salient :foreground 'unspecified)
+        (deus-set-face 'dirvish-media-info-heading :inherit 'deus-strong :foreground 'unspecified)
+        (deus-set-face 'dirvish-media-info-property-key
+                          :inherit 'deus-faded :foreground 'unspecified
+                          :family deus-italic-font :weight 'medium :slant 'italic))
+      (deus-set-face 'corfu-current :inherit nil :background selection
+                         :foreground text :weight 'bold)
+      (deus-set-face 'corfu-border :background border)
+      (deus-set-face 'completion-preview :inherit 'deus-faded :foreground 'unspecified)
+      (deus-set-face 'completion-preview-common :inherit 'deus-faded
                          :foreground 'unspecified :underline nil)
-      (nixmacs-set-face 'completion-preview-exact :inherit 'nixmacs-faded
+      (deus-set-face 'completion-preview-exact :inherit 'deus-faded
                          :foreground 'unspecified :underline t)
-      (nixmacs-set-face 'corfu-annotations :inherit 'nixmacs-faded :foreground 'unspecified)
-      (nixmacs-set-face 'corfu-deprecated :inherit 'nixmacs-faded :foreground 'unspecified
+      (deus-set-face 'corfu-deprecated :inherit 'deus-faded :foreground 'unspecified
                          :strike-through t)
-      (set-face-attribute 'nixmacs-salient nil :inherit nil :foreground salient)
-      (set-face-attribute 'nixmacs-popout nil :inherit nil :foreground popout)
-      (set-face-attribute 'nixmacs-strong nil :inherit nil :foreground text
+      (set-face-attribute 'deus-salient nil :inherit nil :foreground salient)
+      (set-face-attribute 'deus-popout nil :inherit nil :foreground popout)
+      (set-face-attribute 'deus-strong nil :inherit nil :foreground text
                           :weight 'semibold)
-      (set-face-attribute 'nixmacs-subtle nil :inherit nil :background subtle)
-      (nixmacs-reset-face 'bold 'nixmacs-strong)
-      (nixmacs-set-face 'bold :weight 'medium)
-      (nixmacs-reset-face 'bold-italic 'nixmacs-strong)
-      (nixmacs-set-face 'bold-italic :family nixmacs-italic-font :weight 'semibold :slant 'italic)
-      (nixmacs-reset-face 'italic 'nixmacs-faded)
-      (nixmacs-set-face 'italic :family nixmacs-italic-font :weight 'medium :slant 'italic)
+      (set-face-attribute 'deus-subtle nil :inherit nil :background subtle)
+      (deus-reset-face 'bold 'deus-strong)
+      (deus-set-face 'bold :weight 'medium)
+      (deus-reset-face 'bold-italic 'deus-strong)
+      (deus-set-face 'bold-italic :family deus-italic-font :weight 'semibold :slant 'italic)
+      (deus-reset-face 'italic 'deus-faded)
+      (deus-set-face 'italic :family deus-italic-font :weight 'medium :slant 'italic)
       (dolist (face (face-list))
         (when (and (eq (face-attribute face :slant nil) 'italic)
                    (eq (face-attribute face :family nil) 'unspecified))
-          (set-face-attribute face nil :family nixmacs-italic-font)
+          (set-face-attribute face nil :family deus-italic-font)
           (when (eq (face-attribute face :weight nil) 'unspecified)
             (set-face-attribute face nil :weight 'medium))))
       (dolist (face '(mode-line mode-line-active mode-line-inactive))
@@ -412,22 +487,22 @@ a cropped edge."
                        'face-override-spec))
       (face-spec-set 'eglot-code-action-indicator-face `((t :foreground ,faded))
                      'face-override-spec)
-      (set-face-attribute 'nixmacs-pulse nil :background strong :extend t)
+      (set-face-attribute 'deus-pulse nil :background strong :extend t)
       (face-spec-set 'line-number-current-line
                      `((t :inherit line-number :foreground ,text :background unspecified
                           :weight bold))
                      'face-override-spec)
-      (nixmacs-set-face 'nano-modeline-active :inherit nil :foreground text
+      (deus-set-face 'nano-modeline-active :inherit nil :foreground text
                          :background 'unspecified :box nil)
-      (nixmacs-set-face 'nano-modeline-inactive :inherit nil :foreground faded
+      (deus-set-face 'nano-modeline-inactive :inherit nil :foreground faded
                          :background 'unspecified :box nil)
-      (nixmacs-set-face 'nano-modeline-status :inherit 'bold :foreground
+      (deus-set-face 'nano-modeline-status :inherit 'bold :foreground
                          (face-background 'default nil t) :background faded)
-      (nixmacs-set-face 'minibuffer-prompt :inherit 'nixmacs-faded :foreground 'unspecified
+      (deus-set-face 'minibuffer-prompt :inherit 'deus-faded :foreground 'unspecified
                          :weight 'normal))))
 
-(add-hook 'enable-theme-functions #'nixmacs-quiet-faces 90)
-(defun nixmacs-theme-faces ()
+(add-hook 'enable-theme-functions #'deus-quiet-faces 90)
+(defun deus-theme-faces ()
   "Derive faces again in a frame that can resolve the theme's colors.
 That is a graphical frame when there is one.  A terminal frame shows the
 terminal's own background, so it gets the theme's for the derivation."
@@ -436,29 +511,29 @@ terminal's own background, so it gets the theme's for the derivation."
         (run-hook-with-args 'enable-theme-functions (car custom-enabled-themes)))
     (set-face-background 'default (modus-themes-get-color-value 'bg-main) (selected-frame))
     (run-hook-with-args 'enable-theme-functions (car custom-enabled-themes))
-    (nixmacs-transparent-background)))
+    (deus-transparent-background)))
 
-(add-hook 'server-after-make-frame-hook #'nixmacs-theme-faces)
-(add-hook 'after-init-hook #'nixmacs-quiet-faces 90)
-(add-hook 'tty-setup-hook #'nixmacs-theme-faces)
+(add-hook 'server-after-make-frame-hook #'deus-theme-faces)
+(add-hook 'after-init-hook #'deus-quiet-faces 90)
+(add-hook 'tty-setup-hook #'deus-theme-faces)
 (add-hook 'after-make-frame-functions
           (lambda (frame)
             (unless (display-graphic-p frame)
               (with-selected-frame frame
-                (nixmacs-theme-faces)))))
+                (deus-theme-faces)))))
 
 (setq modus-themes-headings '((0 . (semibold 1.4)) (1 . (semibold 1.3)) (2 . (semibold 1.15)) (t . (semibold 1.0))))
 (load-theme 'modus-vivendi t)
 
 
-(defun nixmacs-transparent-background (&rest _)
+(defun deus-transparent-background (&rest _)
   "Let a terminal's own translucency show through in text frames."
   (dolist (frame (frame-list))
     (unless (display-graphic-p frame)
       (set-face-background 'default "unspecified-bg" frame))))
 
-(add-hook 'enable-theme-functions #'nixmacs-transparent-background 90)
-(add-hook 'after-make-frame-functions #'nixmacs-transparent-background 90)
+(add-hook 'enable-theme-functions #'deus-transparent-background 90)
+(add-hook 'after-make-frame-functions #'deus-transparent-background 90)
 
 (xterm-mouse-mode 1)
 (setq xterm-extra-capabilities '(modifyOtherKeys getSelection setSelection)
@@ -470,7 +545,7 @@ terminal's own background, so it gets the theme's for the derivation."
   (setq standard-display-table (make-display-table)))
 (standard-display-unicode-special-glyphs)
 
-(defface nixmacs-tty-border
+(defface deus-tty-border
   `((t :foreground ,(modus-themes-get-color-value 'border)))
   "Face of window dividers and child frame borders in a terminal.")
 
@@ -478,7 +553,7 @@ terminal's own background, so it gets the theme's for the derivation."
                 box-down-left box-up-right box-up-left))
   (set-display-table-slot standard-display-table slot
                           (make-glyph-code (glyph-char (display-table-slot standard-display-table slot))
-                                           'nixmacs-tty-border)))
+                                           'deus-tty-border)))
 (set-display-table-slot standard-display-table 'truncation (make-glyph-code ?…))
 (set-display-table-slot standard-display-table 'wrap (make-glyph-code ?↩))
 
@@ -487,13 +562,18 @@ terminal's own background, so it gets the theme's for the derivation."
   :config
   (global-kkp-mode 1))
 
-(defun nixmacs-delete-focused-child-frame (hide &optional frame &rest args)
-  "Call HIDE on FRAME with ARGS, or delete FRAME when it is a focused child."
-  (let ((frame (or frame (selected-frame))))
-    (if-let* (((frame-live-p frame))
-              (parent (frame-parent frame))
-              ((or (eq frame (selected-frame))
-                   (eq (frame-focus-state frame) t))))
+(setq x-gtk-resize-child-frames 'resize-mode)
+
+(defun deus-delete-focused-child-frame (hide &optional frame &rest args)
+  "Call HIDE on FRAME with ARGS, keeping Wayland focus on the parent frame."
+  (let* ((frame (or frame (selected-frame)))
+         (parent (and (frame-live-p frame) (frame-parent frame)))
+         (focused (and parent (or (eq frame (selected-frame))
+                                  (eq (frame-focus-state frame) t)))))
+    (if (and focused
+             (not (frame-parameter frame 'deusframes-backing))
+             (not (memq frame (list (bound-and-true-p corfu--frame)
+                                    (bound-and-true-p corfu-popupinfo--frame)))))
         (let ((selected (eq frame (selected-frame)))
               (global-hooks (default-value 'delete-frame-functions)))
           (save-current-buffer
@@ -504,78 +584,80 @@ terminal's own background, so it gets the theme's for the derivation."
               (set-default 'delete-frame-functions global-hooks))
             (when (and selected (frame-live-p parent))
               (select-frame parent))))
-      (apply hide frame args))))
-(advice-add 'make-frame-invisible :around #'nixmacs-delete-focused-child-frame)
+      (apply hide frame args)
+      (when (and focused (frame-live-p parent))
+        (select-frame-set-input-focus parent)))))
+(advice-add 'make-frame-invisible :around #'deus-delete-focused-child-frame)
 
-(defface nixmacs-label
+(defface deus-label
   '((t :height 0.8 :width condensed :weight semibold :slant normal
        :inverse-video t))
   "Base face for keyword labels, drawn like Org's todo labels.")
 
-(defface nixmacs-label-todo
-  '((t :inherit (font-lock-function-name-face nixmacs-label)))
+(defface deus-label-todo
+  '((t :inherit (font-lock-function-name-face deus-label)))
   "Label for work still to do.")
 
-(defface nixmacs-label-next
-  '((t :inherit (font-lock-string-face nixmacs-label)))
+(defface deus-label-next
+  '((t :inherit (font-lock-string-face deus-label)))
   "Label for work in progress.")
 
-(defface nixmacs-label-wait
-  '((t :inherit (font-lock-keyword-face nixmacs-label)))
+(defface deus-label-wait
+  '((t :inherit (font-lock-keyword-face deus-label)))
   "Label for work on hold.")
 
-(defface nixmacs-label-fix
-  '((t :inherit (error nixmacs-label)))
+(defface deus-label-fix
+  '((t :inherit (error deus-label)))
   "Label for something broken.")
 
-(defface nixmacs-label-hack
-  '((t :inherit (warning nixmacs-label)))
+(defface deus-label-hack
+  '((t :inherit (warning deus-label)))
   "Label for a workaround.")
 
-(defface nixmacs-label-note
-  '((t :inherit (shadow nixmacs-label)))
+(defface deus-label-note
+  '((t :inherit (shadow deus-label)))
   "Label for a remark or finished work.")
 
 (use-package hl-todo
   :hook (prog-mode . hl-todo-mode)
   :custom
   (hl-todo-keyword-faces
-   '(("TODO" . nixmacs-label-todo)
-     ("NEXT" . nixmacs-label-next)
-     ("PROG" . nixmacs-label-next)
-     ("WIP" . nixmacs-label-next)
-     ("HOLD" . nixmacs-label-wait)
-     ("WAIT" . nixmacs-label-wait)
-     ("MAYBE" . nixmacs-label-wait)
-     ("TEMP" . nixmacs-label-wait)
-     ("FIXME" . nixmacs-label-fix)
-     ("BUG" . nixmacs-label-fix)
-     ("FAIL" . nixmacs-label-fix)
-     ("DEBUG" . nixmacs-label-fix)
-     ("DONT" . nixmacs-label-fix)
-     ("XXXX*" . nixmacs-label-fix)
-     ("HACK" . nixmacs-label-hack)
-     ("KLUDGE" . nixmacs-label-hack)
-     ("NOTE" . nixmacs-label-note)
-     ("OKAY" . nixmacs-label-note)
-     ("DONE" . nixmacs-label-note))))
+   '(("TODO" . deus-label-todo)
+     ("NEXT" . deus-label-next)
+     ("PROG" . deus-label-next)
+     ("WIP" . deus-label-next)
+     ("HOLD" . deus-label-wait)
+     ("WAIT" . deus-label-wait)
+     ("MAYBE" . deus-label-wait)
+     ("TEMP" . deus-label-wait)
+     ("FIXME" . deus-label-fix)
+     ("BUG" . deus-label-fix)
+     ("FAIL" . deus-label-fix)
+     ("DEBUG" . deus-label-fix)
+     ("DONT" . deus-label-fix)
+     ("XXXX*" . deus-label-fix)
+     ("HACK" . deus-label-hack)
+     ("KLUDGE" . deus-label-hack)
+     ("NOTE" . deus-label-note)
+     ("OKAY" . deus-label-note)
+     ("DONE" . deus-label-note))))
 
-(defun nixmacs-keyword-tag (keyword)
+(defun deus-keyword-tag (keyword)
   "Return the tag for KEYWORD, colored by its `hl-todo' face."
   (let* ((entry (seq-find (lambda (entry)
                             (string-match-p (concat "\\`" (car entry) "\\'") keyword))
                           hl-todo-keyword-faces))
-         (face (or (cdr entry) 'nixmacs-label-note)))
-    (nixmacs-svg-tag keyword (face-foreground face nil t)
-                     (memq face '(nixmacs-label-todo nixmacs-label-next nixmacs-label-fix)))))
+         (face (or (cdr entry) 'deus-label-note)))
+    (deus-svg-tag keyword (face-foreground face nil t)
+                     (memq face '(deus-label-todo deus-label-next deus-label-fix)))))
 
-(defun nixmacs-comment-keyword-tag (keyword)
+(defun deus-comment-keyword-tag (keyword)
   "Return the tag for comment KEYWORD, or nil outside a comment."
   (when (and (display-graphic-p)
              (save-match-data (save-excursion (nth 4 (syntax-ppss (match-beginning 1))))))
-    (nixmacs-keyword-tag keyword)))
+    (deus-keyword-tag keyword)))
 
-(defun nixmacs-svg-tags (tags)
+(defun deus-svg-tags (tags)
   "Draw TAGS in this buffer with `svg-tag-mode'."
   (setq-local svg-tag-tags tags)
   (svg-tag-mode 1))
@@ -589,9 +671,10 @@ terminal's own background, so it gets the theme's for the derivation."
 
 (add-hook 'prog-mode-hook
           (lambda ()
-            (nixmacs-svg-tags
+            (require 'hl-todo)
+            (deus-svg-tags
              `((,(concat "\\_<\\(" (mapconcat #'car hl-todo-keyword-faces "\\|") "\\)\\_>")
-                nixmacs-comment-keyword-tag)))))
+                deus-comment-keyword-tag)))))
 
 (unless standard-display-table
   (setq standard-display-table (make-display-table)))
@@ -611,12 +694,14 @@ terminal's own background, so it gets the theme's for the derivation."
   (indent-bars-no-stipple-char ?│)
   (indent-bars-width-frac 0.15)
   (indent-bars-color '(shadow :face-bg nil :blend 0.4))
-  (indent-bars-highlight-current-depth '(:face font-lock-function-name-face :blend 0.45)))
+  (indent-bars-highlight-current-depth '(:face font-lock-function-name-face :blend 0.45))
+  :config
+  (require 'indent-bars-ts))
 
 (use-package breadcrumb
   :commands breadcrumb-imenu-crumbs)
 
-(defvar nixmacs-popup-buffers
+(defvar deus-popup-buffers
   '("\\`\\*compilation" "\\`\\*Help\\*" "\\`\\*helpful" "\\`\\*grep\\*" "\\`\\*xref\\*"
     "\\`\\*Occur\\*" "\\`\\*Flymake diagnostics" "\\`\\*eldoc" "\\`\\*Messages\\*"
     "\\`\\*Warnings\\*" "\\`\\*Backtrace\\*" "\\`\\*Compile-Log\\*" "\\`\\*Apropos\\*"
@@ -624,13 +709,13 @@ terminal's own background, so it gets the theme's for the derivation."
     "\\`\\*Embark \\(?:Export\\|Collect\\)" "\\`\\*vc-diff\\*" "\\`\\*Man ")
   "Buffers shown in the bottom popup instead of a normal window.")
 
-(defun nixmacs-popup-buffer-p (buffer &optional _action)
+(defun deus-popup-buffer-p (buffer &optional _action)
   "Return non-nil when BUFFER belongs in the bottom popup."
   (let ((name (if (bufferp buffer) (buffer-name buffer) buffer)))
-    (seq-some (lambda (regexp) (string-match-p regexp name)) nixmacs-popup-buffers)))
+    (seq-some (lambda (regexp) (string-match-p regexp name)) deus-popup-buffers)))
 
 (add-to-list 'display-buffer-alist
-             '(nixmacs-popup-buffer-p
+             '(deus-popup-buffer-p
                (display-buffer-reuse-window display-buffer-in-side-window)
                (side . bottom) (slot . 0) (window-height . 0.3)))
 
@@ -638,7 +723,7 @@ terminal's own background, so it gets the theme's for the derivation."
       switch-to-buffer-obey-display-actions t
       help-window-select t)
 
-(defun nixmacs-close-popups ()
+(defun deus-close-popups ()
   "Close the bottom popup; return non-nil when one was open."
   (let ((popups (seq-filter (lambda (window) (eq (window-parameter window 'window-side) 'bottom))
                             (window-list nil 'never))))
@@ -651,11 +736,11 @@ terminal's own background, so it gets the theme's for the derivation."
   (pulsar-pulse t)
   (pulsar-delay 0.04)
   (pulsar-iterations 8)
-  (pulsar-face 'nixmacs-pulse)
+  (pulsar-face 'deus-pulse)
   :config
   (dolist (command '(ace-window avy-goto-char-timer avy-goto-line
                      windmove-left windmove-right windmove-up windmove-down
-                     other-window nixmacs-window-previous
+                     other-window deus-window-previous
                      xref-find-definitions xref-go-back consult-line
                      consult-imenu consult-ripgrep))
     (add-to-list 'pulsar-pulse-functions command))
@@ -680,12 +765,12 @@ terminal's own background, so it gets the theme's for the derivation."
       scroll-conservatively 101
       scroll-preserve-screen-position t)
 
-(defun nixmacs-free-scroll ()
+(defun deus-free-scroll ()
   "Let point reach every line of this buffer's window."
   (setq-local scroll-margin 0))
 
 (dolist (hook '(ghostel-mode-hook minibuffer-setup-hook))
-  (add-hook hook #'nixmacs-free-scroll))
+  (add-hook hook #'deus-free-scroll))
 
 (use-package ultra-scroll
   :demand t

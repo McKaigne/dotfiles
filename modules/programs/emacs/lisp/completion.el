@@ -16,12 +16,12 @@
   (keymap-set vertico-map "<escape>" #'abort-minibuffers)
   (vertico-mode 1))
 
-(defun nixmacs-prompt-marker ()
+(defun deus-prompt-marker ()
   "Put an accent marker before the minibuffer prompt."
   (overlay-put (make-overlay (point-min) (point-min)) 'before-string
-               (propertize "› " 'face 'nixmacs-salient)))
+               (propertize "› " 'face 'deus-salient)))
 
-(add-hook 'minibuffer-setup-hook #'nixmacs-prompt-marker)
+(add-hook 'minibuffer-setup-hook #'deus-prompt-marker)
 
 (use-package vertico-directory
   :after vertico
@@ -87,16 +87,21 @@
   (corfu-auto t)
   (corfu-auto-delay 0.2)
   (corfu-auto-prefix 2)
+  (corfu-count 12)
+  (corfu-scroll-margin 4)
   (corfu-cycle t)
   (corfu-preselect 'valid)
-  (corfu-left-margin-width 1.0)
-  (corfu-right-margin-width 1.0)
-  (corfu-bar-width 0.3)
-  (corfu-min-width 24)
-  (corfu-max-width 80)
+  (corfu-left-margin-width 0.6)
+  (corfu-right-margin-width 0.8)
+  (corfu-bar-width 0.35)
+  (corfu-min-width 28)
+  (corfu-max-width 60)
   :config
-  (keymap-set corfu-map "<escape>" #'nixmacs-escape-insert)
-  (add-to-list 'corfu--frame-parameters '(alpha-background . 92))
+  (keymap-set corfu-map "<escape>" #'deus-escape-insert)
+  (setq corfu--gtk-resize-child-frames 'resize-mode)
+  (setf (alist-get 'inhibit-double-buffering corfu--frame-parameters) nil
+        (alist-get 'alpha-background corfu--frame-parameters) deus-glass
+        (alist-get 'child-frame-border-width corfu--frame-parameters) 0)
   (global-corfu-mode 1))
 
 (use-package corfu-popupinfo
@@ -105,9 +110,10 @@
   :custom
   (corfu-popupinfo-delay '(0.15 . 0.05))
   (corfu-popupinfo-direction '(right left vertical))
-  (corfu-popupinfo-min-width 24)
-  (corfu-popupinfo-max-width 70)
-  (corfu-popupinfo-max-height 16)
+  (corfu-popupinfo-margin-width 2)
+  (corfu-popupinfo-min-width 32)
+  (corfu-popupinfo-max-width 68)
+  (corfu-popupinfo-max-height 14)
   (corfu-popupinfo-hide nil)
   :bind (:map corfu-popupinfo-map
          ("M-n" . corfu-popupinfo-scroll-up)
@@ -121,37 +127,7 @@
   :after corfu
   :demand t
   :config
-  (add-to-list 'corfu-margin-formatters #'nixmacs-corfu-badge-formatter))
-
-(defun nixmacs-face-color (face)
-  "Return the foreground color FACE gives, following anonymous faces and inheritance."
-  (cond ((null face) nil)
-        ((symbolp face) (face-foreground face nil t))
-        ((keywordp (car face))
-         (or (plist-get face :foreground) (nixmacs-face-color (plist-get face :inherit))))
-        (t (seq-some #'nixmacs-face-color face))))
-
-(defun nixmacs-corfu-badge-formatter (metadata)
-  "Draw `nerd-icons-corfu' kind icons for METADATA on a tinted badge."
-  (require 'color)
-  (when-let* ((format (nerd-icons-corfu-formatter metadata)))
-    (lambda (candidate)
-      (let* ((icon (funcall format candidate))
-             (color (seq-some (lambda (i)
-                                (nixmacs-face-color (get-text-property i 'face icon)))
-                              (number-sequence 0 (max 0 (1- (length icon)))))))
-        (let* ((bg (or (color-name-to-rgb (face-background 'corfu-default nil t))
-                       (color-name-to-rgb (modus-themes-get-color-value 'bg-main))))
-               (fg (color-name-to-rgb color)))
-          (if (not (and fg bg))
-              icon
-            (let ((icon (copy-sequence icon))
-                  (tint (apply #'color-rgb-to-hex
-                               (append (cl-mapcar (lambda (a b) (+ (* 0.22 a) (* 0.78 b)))
-                                                  fg bg)
-                                       '(2)))))
-              (add-face-text-property 0 (length icon) `(:background ,tint) t icon)
-              icon)))))))
+  (add-to-list 'corfu-margin-formatters #'nerd-icons-corfu-formatter))
 
 (use-package completion-preview
   :hook ((prog-mode text-mode) . completion-preview-mode)
@@ -169,7 +145,7 @@
   :config
   (yas-global-mode 1))
 
-(defun nixmacs-posframe-top-center (info)
+(defun deus-posframe-top-center (info)
   "Place the prompt near the top, centered, as INFO describes.
 That is 64 pixels down in a graphical frame and 2 rows down in a terminal."
   (cons (/ (- (plist-get info :parent-frame-width)
@@ -177,17 +153,19 @@ That is 64 pixels down in a graphical frame and 2 rows down in a terminal."
            2)
         (if (display-graphic-p) 64 2)))
 
-(defun nixmacs-posframe-size (_buffer)
+(defun deus-posframe-size (_buffer)
   "Size the prompt 60% of the frame wide, up to `vertico-count' rows tall."
   (let ((width (round (* (frame-width) 0.6))))
     (list :width width :min-width width
           :min-height 1 :max-height (1+ vertico-count))))
 
-(defun nixmacs-posframe-fringe (frame)
-  "Paint the side fringes of the prompt FRAME in its own background."
+(defun deus-posframe-fringe (frame)
+  "Paint the side fringes of the popup FRAME in its own background."
   (when (frame-live-p frame)
-    (let ((background (face-background 'vertico-posframe nil t)))
-      (unless (equal (face-background 'fringe frame) background)
+    (let ((background (or (frame-parameter frame 'background-color)
+                          (face-background 'vertico-posframe nil t))))
+      (when (and (stringp background)
+                 (not (equal (face-background 'fringe frame) background)))
         (set-face-background 'fringe background frame))))
   frame)
 
@@ -195,17 +173,17 @@ That is 64 pixels down in a graphical frame and 2 rows down in a terminal."
   :after vertico
   :demand t
   :custom
-  (vertico-posframe-poshandler #'nixmacs-posframe-top-center)
-  (vertico-posframe-size-function #'nixmacs-posframe-size)
-  (vertico-posframe-border-width 1)
-  (vertico-posframe-parameters '((left-fringe . 12) (right-fringe . 12)
-                                 (alpha-background . 92)))
+  (vertico-posframe-poshandler #'deus-posframe-top-center)
+  (vertico-posframe-size-function #'deus-posframe-size)
+  (vertico-posframe-border-width 0)
+  (vertico-posframe-parameters `((left-fringe . 12) (right-fringe . 12)
+                                 (alpha-background . ,deus-glass)))
   :config
   (face-spec-set 'vertico-posframe
-                 `((t :background ,(modus-themes-get-color-value 'bg-main)))
+                 `((t :background ,(modus-themes-get-color-value 'bg-dim)))
                  'face-override-spec)
   (face-spec-set 'vertico-posframe-border
                  `((t :background ,(modus-themes-get-color-value 'border)))
                  'face-override-spec)
-  (advice-add 'vertico-posframe--show :filter-return #'nixmacs-posframe-fringe)
+  (advice-add 'vertico-posframe--show :filter-return #'deus-posframe-fringe)
   (vertico-posframe-mode 1))

@@ -24,6 +24,7 @@
       clippy
       rustfmt
       rust-analyzer
+      rustlings
       llvmPackages_23.lldb
       neocmakelsp
 
@@ -45,6 +46,11 @@
       yaml-language-server
       taplo
       marksman
+      dockerfile-language-server
+      docker-compose-language-service
+      hadolint
     ];
+
+    home.sessionVariables.RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
   };
 }
