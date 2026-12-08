@@ -19,7 +19,7 @@ in {
       librewolf
       helium
       noctalia
-      noctalia-plymouth
+      miku-plymouth
       noctalia-greeter-package
       media-tools
       pcmanfm

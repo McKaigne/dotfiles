@@ -1,34 +1,25 @@
-{
-  nixos.base = {lib, ...}: let
-    m = import ../appearance/_modus.nix;
-    hex = m.bare;
-    palette = colors: lib.concatMapStringsSep ";" hex colors;
-  in {
-    # Limine rather than systemd-boot, because its menu can be styled: Modus
-    # Vivendi on pure black. The selected entry is drawn in reverse (white bar,
-    # black text); Limine has no setting for that.
-    boot.loader.limine = {
+{inputs, ...}: {
+  nixos.base = {
+    lib,
+    pkgs,
+    ...
+  }: {
+    # GRUB for Thang1191's Miku Dating Sim theme: each entry is one
+    # full-screen picture chosen by its class, so NixOS (class nixos) gets the
+    # theme's Linux art and a Windows found by os-prober gets the Windows art.
+    # Other entries, such as the generations submenu, draw black.
+    boot.loader.grub = {
       enable = true;
-      enableEditor = false;
-      maxGenerations = 10;
-      style = {
-        wallpapers = [];
-        backdrop = hex m.bg-main;
-        interface = {
-          branding = "NixOS";
-          brandingColor = hex m.accent;
-          helpColor = hex m.fg-dim;
-          helpColorBright = hex m.accent;
-        };
-        graphicalTerminal = {
-          foreground = hex m.fg-main;
-          background = "00${hex m.bg-main}";
-          brightForeground = hex m.fg-main;
-          brightBackground = hex m.bg-dim;
-          palette = palette (lib.take 8 m.ansi);
-          brightPalette = palette (lib.drop 8 m.ansi);
-        };
-      };
+      efiSupport = true;
+      device = "nodev";
+      useOSProber = true;
+      configurationLimit = 10;
+      gfxmodeEfi = "1920x1080";
+      theme = pkgs.runCommand "miku-dating-sim-grub" {} ''
+        cp -r ${inputs.miku-grub}/Miku-Dating-Sim $out
+        chmod -R u+w $out
+        cp $out/icons/arch.png $out/icons/nixos.png
+      '';
     };
     boot.loader.efi.canTouchEfiVariables = true;
 

@@ -29,9 +29,14 @@
     # (programs/noctalia/default.nix).
     noctalia.url = "github:noctalia-dev/noctalia";
 
-    noctalia-plymouth = {
-      url = "github:VuiMuich/noctalia-plymouth-theme";
+    miku-plymouth = {
+      url = "github:Thang1191/MikuPlymouth";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    miku-grub = {
+      url = "github:Thang1191/Miku-Dating-Sim-GRUB-Theme";
+      flake = false;
     };
 
     umbriel = {
