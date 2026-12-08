@@ -1,13 +1,7 @@
 {inputs, ...}: {
-  nixos.base = {
-    lib,
-    pkgs,
-    ...
-  }: {
-    # GRUB for Thang1191's Miku Dating Sim theme: each entry is one
-    # full-screen picture chosen by its class, so NixOS (class nixos) gets the
-    # theme's Linux art and a Windows found by os-prober gets the Windows art.
-    # Other entries, such as the generations submenu, draw black.
+  nixos.base = {lib, ...}: {
+    # GRUB for callmenoodles' Space Isolation theme (the Alien: Isolation
+    # main menu), in its 1920x1080 variant; os-prober adds a future Windows.
     boot.loader.grub = {
       enable = true;
       efiSupport = true;
@@ -15,11 +9,7 @@
       useOSProber = true;
       configurationLimit = 10;
       gfxmodeEfi = "1920x1080";
-      theme = pkgs.runCommand "miku-dating-sim-grub" {} ''
-        cp -r ${inputs.miku-grub}/Miku-Dating-Sim $out
-        chmod -R u+w $out
-        cp $out/icons/arch.png $out/icons/nixos.png
-      '';
+      theme = "${inputs.space-isolation}/1920x1080";
     };
     boot.loader.efi.canTouchEfiVariables = lib.mkDefault true;
 

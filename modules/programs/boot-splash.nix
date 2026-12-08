@@ -1,12 +1,10 @@
-{inputs, ...}: {
-  flake.modules.nixos."miku-plymouth" = {pkgs, ...}: {
-    # Thang1191's MikuPlymouth: ten animation clips (art by @x_cast_x),
-    # shuffled every boot. Each clip adds about 4 MB to the initrd.
-    nixpkgs.overlays = [inputs.miku-plymouth.overlays.default];
+{
+  flake.modules.nixos."boot-splash" = {pkgs, ...}: {
+    # adi1090x's spinner_alt, alone out of the whole collection.
     boot.plymouth = {
       enable = true;
-      theme = "MikuPlymouth";
-      themePackages = [pkgs.mikuPlymouth];
+      theme = "spinner_alt";
+      themePackages = [(pkgs.adi1090x-plymouth-themes.override {selected_themes = ["spinner_alt"];})];
     };
 
     # Quiet boot: only the splash, no kernel or systemd status lines (systemd

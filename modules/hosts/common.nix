@@ -19,7 +19,7 @@ in {
       librewolf
       helium
       noctalia
-      miku-plymouth
+      boot-splash
       noctalia-greeter-package
       media-tools
       pcmanfm

@@ -29,13 +29,8 @@
     # (programs/noctalia/default.nix).
     noctalia.url = "github:noctalia-dev/noctalia";
 
-    miku-plymouth = {
-      url = "github:Thang1191/MikuPlymouth";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    miku-grub = {
-      url = "github:Thang1191/Miku-Dating-Sim-GRUB-Theme";
+    space-isolation = {
+      url = "github:callmenoodles/space-isolation";
       flake = false;
     };
 
