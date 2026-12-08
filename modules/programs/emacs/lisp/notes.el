@@ -108,6 +108,8 @@
 
 (defun nixmacs-org-setup-buffer ()
   "Keep tables and progress cookies tidy when saving an Org buffer."
+  (setq-local line-spacing 0.1)
+  (visual-wrap-prefix-mode 1)
   (add-hook 'before-save-hook #'nixmacs-org-format-buffer nil t))
 
 (defun nixmacs-org-format-buffer ()
@@ -122,9 +124,13 @@
   :hook ((org-mode . org-modern-mode)
          (org-agenda-finalize . org-modern-agenda))
   :custom
-  (org-modern-star 'replace)
-  (org-modern-replace-stars '(""))
-  (org-modern-hide-stars "")
+  (org-modern-star 'fold)
+  (org-modern-fold-stars
+   '(("◉" . "◯")
+     ("│" . "└")
+     (" │" . " └")
+     (" │" . " └")))
+  (org-modern-hide-stars "  ")
   (org-modern-todo nil)
   (org-modern-tag nil)
   (org-modern-priority nil)
@@ -138,78 +144,66 @@
   (org-modern-checkbox nil)
   (org-modern-list '((?- . "•") (?+ . "◦") (?* . "▹"))))
 
-(defface nixmacs-prose
-  '((t :family "Roboto Slab"))
-  "Face for prose in Org buffers, as NANO writer's body text.")
-
-(defconst nixmacs-org-heading-font "Roboto"
-  "Font of Org titles and headings, as in NANO writer.")
-
-(defun nixmacs-org-writer-faces (&rest _)
-  "Style the Org title and headings as NANO writer does, in Modus colors."
-  (let ((text (face-foreground 'default nil t))
-        (faded (nixmacs-faded-color))
-        (rule (nixmacs-shade 0.16)))
-    (when (seq-every-p (lambda (color) (and (stringp color) (string-prefix-p "#" color)))
-                       (list text faded rule))
+(defun nixmacs-org-heading-faces (&rest _)
+  "Keep Org titles and headings in fixed-pitch monospace with subtle level scaling."
+  (let ((text (nixmacs-hex-color (face-foreground 'default nil t) 'fg-main))
+        (faded (nixmacs-faded-color)))
+    (when (and (stringp text) (string-prefix-p "#" text))
       (pcase-dolist (`(,face . ,spec)
-                     `((org-document-title :height 1.8 :weight semibold :foreground ,text)
-                       (org-level-1 :height 1.45 :weight semibold :foreground ,text
-                                    :overline ,rule)
-                       (org-level-2 :height 1.2 :weight semibold :foreground ,faded)
-                       (org-level-3 :height 1.1 :weight semibold :foreground ,text)
-                       (org-level-4 :weight semibold :foreground ,text)
-                       (org-level-5 :weight semibold :foreground ,text)
-                       (org-level-6 :weight semibold :foreground ,text)
-                       (org-level-7 :weight semibold :foreground ,text)
-                       (org-level-8 :weight semibold :foreground ,text)))
-        (face-spec-set face `((t :inherit nil :family ,nixmacs-org-heading-font ,@spec
-                                 :background unspecified :slant normal :box nil))
+                     `((org-document-title :weight bold :height 1.5)
+                       (org-level-1 :weight bold :height 1.2)
+                       (org-level-2 :weight bold :height 1.2)
+                       (org-level-3 :weight semibold :height 1.2)
+                       (org-level-4 :weight semibold :height 1.2)
+                       (org-level-5 :weight normal :height 1.2)
+                       (org-level-6 :weight normal :height 1.2)
+                       (org-level-7 :weight normal :height 1.2)
+                       (org-level-8 :weight normal :height 1.2)))
+        (face-spec-set face `((t :inherit fixed-pitch ,@spec :foreground ,text
+                                 :background unspecified :slant normal
+                                 :overline nil :underline nil :box nil))
+                       'face-override-spec))
+      (when (and (stringp faded) (string-prefix-p "#" faded))
+        (face-spec-set 'org-ellipsis
+                       `((t :inherit nil :foreground ,faded :underline nil))
                        'face-override-spec))
       (face-spec-set 'olivetti-fringe
-                     `((t :background ,(face-background 'default nil t)))
+                     `((t :background ,(or (modus-themes-get-color-value 'bg-main)
+                                           (face-background 'default nil t))))
                      'face-override-spec))))
 
-(add-hook 'enable-theme-functions #'nixmacs-org-writer-faces 96)
+(add-hook 'enable-theme-functions #'nixmacs-org-heading-faces 96)
 (with-eval-after-load 'org
-  (nixmacs-org-writer-faces)
+  (nixmacs-org-heading-faces)
   (setq org-hidden-keywords '(title author date)
-        org-hide-leading-stars nil
+        org-ellipsis "..."
         org-startup-indented nil
-        org-num-skip-unnumbered t
-        org-num-skip-footnotes t
-        org-num-skip-commented t
-        org-num-format-function #'nixmacs-org-num-format))
+        org-hide-leading-stars nil
+        org-adapt-indentation nil)
+  (add-hook 'org-tab-first-hook #'nixmacs-org-cycle-only-current-subtree))
 
-(defun nixmacs-org-num-format (numbering)
-  "Number a heading as NANO writer does: \"1 | \" on level 1, \"1.1 — \" below."
-  (let ((level (length numbering)))
-    (propertize (concat (mapconcat #'number-to-string numbering ".")
-                        (if (= level 1) " | " " — "))
-                'face `(:inherit ,(nth (1- (min level 8)) org-level-faces)
-                        :foreground ,(nixmacs-faded-color)))))
-
-(use-package mixed-pitch
-  :commands mixed-pitch-mode
-  :custom
-  (mixed-pitch-face 'nixmacs-prose)
-  (mixed-pitch-set-height nil)
-  :config
-  (dolist (face '(org-checkbox org-modern-symbol org-modern-label org-modern-block-name org-num-face
-                  org-modern-horizontal-rule org-drawer org-property-value org-special-keyword
-                  nixmacs-faded))
-    (add-to-list 'mixed-pitch-fixed-pitch-faces face)))
-
-(defun nixmacs-org-writer ()
-  "Lay out an Org buffer as NANO writer: prose font, centered measure,
-numbered headings outside novels."
-  (mixed-pitch-mode 1)
-  (setq-local olivetti-body-width 72)
-  (olivetti-mode 1)
-  (unless (nixmacs-novel-root)
-    (org-num-mode 1)))
-
-(add-hook 'org-mode-hook #'nixmacs-org-writer)
+(defun nixmacs-org-cycle-only-current-subtree (&optional arg)
+  "Toggle the local fold at point without cycling recursively deeper.
+Use `S-TAB' for global cycling."
+  (interactive "P")
+  (unless (or (eq this-command 'org-shifttab)
+              (and (bound-and-true-p org-cdlatex-mode)
+                   (or (org-inside-LaTeX-fragment-p)
+                       (org-inside-latex-macro-p))))
+    (save-excursion
+      (org-beginning-of-line)
+      (let (invisible-p)
+        (when (and (org-at-heading-p)
+                   (or org-cycle-open-archived-trees
+                       (not (member org-archive-tag (org-get-tags))))
+                   (or (not arg)
+                       (setq invisible-p
+                             (memq (get-char-property (line-end-position) 'invisible)
+                                   '(outline org-fold-outline)))))
+          (unless invisible-p
+            (setq org-cycle-subtree-status 'subtree))
+          (org-cycle-internal-local)
+          t)))))
 
 (defun nixmacs-org-dwim-at-point ()
   "Act on the Org element at point, as Doom's RET does in normal state."
@@ -261,66 +255,6 @@ numbered headings outside novels."
 
 (with-eval-after-load 'org
   (keymap-set org-mode-map "RET" #'nixmacs-org-return))
-
-(defun nixmacs-org-progress-tag (cookie)
-  "Return a progress bar for the statistics COOKIE, like [2/5] or [40%]."
-  (when (display-graphic-p)
-    (let* ((text (substring cookie 1 -1))
-           (value (if (string-suffix-p "%" text)
-                      (/ (string-to-number text) 100.0)
-                    (pcase-let ((`(,done ,total) (split-string text "/")))
-                      (/ (float (string-to-number done)) (max 1 (string-to-number total)))))))
-      (nixmacs-svg-progress text value
-                            (face-foreground (if (>= value 1) 'nixmacs-faded 'nixmacs-salient)
-                                             nil t)))))
-
-(defun nixmacs-org-date-tag (date)
-  "Return the tag for the timestamp DATE, outlined, faded when inactive."
-  (when (display-graphic-p)
-    (nixmacs-svg-tag (substring date 1 -1)
-                     (face-foreground (if (string-prefix-p "<" date) 'nixmacs-salient 'nixmacs-faded)
-                                      nil t))))
-
-(defun nixmacs-org-priority-tag (cookie)
-  "Return the tag for the priority COOKIE, like [#A]."
-  (when (display-graphic-p)
-    (let ((priority (substring cookie 2 -1)))
-      (nixmacs-svg-tag priority
-                       (face-foreground (pcase priority
-                                          ("A" 'nixmacs-popout)
-                                          ("B" 'nixmacs-salient)
-                                          (_ 'nixmacs-faded))
-                                        nil t)))))
-
-(defun nixmacs-org-todo-tag (keyword)
-  "Return the tag for the heading's todo KEYWORD."
-  (when (display-graphic-p)
-    (nixmacs-keyword-tag keyword)))
-
-(defun nixmacs-org-heading-tag (tag)
-  "Return the tag for TAG, one of `:tag' or `:tag:', when it ends a heading."
-  (when (and (display-graphic-p)
-             (save-match-data
-               (save-excursion
-                 (goto-char (match-beginning 1))
-                 (and (org-at-heading-p)
-                      (looking-at-p ":\\(?:[[:alnum:]_@#%]+:\\)+[ \t]*$")))))
-    (nixmacs-svg-tag (string-trim tag ":" ":")
-                     (face-foreground 'nixmacs-popout nil t))))
-
-(defun nixmacs-org-svg-tags ()
-  "Draw todo keywords, priorities, progress, dates and tags as svg tags."
-  (nixmacs-svg-tags
-   '(("\\(:[[:alnum:]_@#%]+\\)" nixmacs-org-heading-tag)
-     ("\\(:[[:alnum:]_@#%]+:\\)[ \t]*$" nixmacs-org-heading-tag)
-     ("\\(<[0-9]\\{4\\}-[0-9]\\{2\\}-[0-9]\\{2\\}[^>\n]*>\\)" nixmacs-org-date-tag)
-     ("\\(\\[[0-9]\\{4\\}-[0-9]\\{2\\}-[0-9]\\{2\\}[^]\n]*\\]\\)" nixmacs-org-date-tag)
-     ("\\(\\[#[A-Z0-9]\\]\\)" nixmacs-org-priority-tag)
-     ("\\(\\[[0-9]+/[0-9]+\\]\\)" nixmacs-org-progress-tag)
-     ("\\(\\[[0-9]\\{1,3\\}%\\]\\)" nixmacs-org-progress-tag)
-     ("^\\*+ \\(TODO\\|NEXT\\|WAIT\\|DONE\\|CANCELLED\\)\\_>" nixmacs-org-todo-tag))))
-
-(add-hook 'org-mode-hook #'nixmacs-org-svg-tags)
 
 (use-package org-appear
   :hook (org-mode . org-appear-mode)

@@ -57,22 +57,29 @@
 
 (defun nixmacs-flatten-frame (&rest _)
   "Give bars, fringes and dividers the theme's background, with no borders."
-  (when-let* ((background (face-background 'default (seq-find #'display-graphic-p
-                                                               (frame-list))
-                                           t))
-              ((string-match-p "\\`#[[:xdigit:]]\\{6\\}\\'" background)))
-    (dolist (face nixmacs-flat-faces)
-      (when (facep face)
-        (set-face-attribute face nil :background background :box nil
-                            :overline nil :underline nil)))
-    (dolist (face '(mode-line-highlight header-line-highlight))
-      (when (facep face)
-        (set-face-attribute face nil :box nil)))
-    (dolist (face '(fringe internal-border))
-      (set-face-attribute face nil :background background))
-    (dolist (face '(vertical-border window-divider window-divider-first-pixel
-                    window-divider-last-pixel))
-      (set-face-attribute face nil :foreground background :background background))))
+  (let ((background (or (let ((bg (face-background 'default (seq-find #'display-graphic-p
+                                                                     (frame-list))
+                                                   t)))
+                          (and (stringp bg) (string-match-p "\\`#[[:xdigit:]]\\{6\\}\\'" bg) bg))
+                        (and (fboundp 'modus-themes-get-color-value)
+                             (modus-themes-get-color-value 'bg-main))))
+        (border (and (fboundp 'modus-themes-get-color-value)
+                     (modus-themes-get-color-value 'border))))
+    (when (and (stringp background) (string-match-p "\\`#[[:xdigit:]]\\{6\\}\\'" background))
+      (dolist (face nixmacs-flat-faces)
+        (when (facep face)
+          (set-face-attribute face nil :background background :box nil
+                              :overline nil :underline nil)))
+      (dolist (face '(mode-line-highlight header-line-highlight))
+        (when (facep face)
+          (set-face-attribute face nil :box nil)))
+      (dolist (face '(fringe internal-border))
+        (set-face-attribute face nil :background background))
+      (set-face-attribute 'vertical-border nil
+                          :foreground (or border background)
+                          :background background)
+      (dolist (face '(window-divider window-divider-first-pixel window-divider-last-pixel))
+        (set-face-attribute face nil :foreground background :background background)))))
 
 (add-hook 'enable-theme-functions #'nixmacs-flatten-frame 85)
 (add-hook 'server-after-make-frame-hook #'nixmacs-flatten-frame)
@@ -92,6 +99,29 @@
   (when (bound-and-true-p meow--current-state)
     (upcase (symbol-name meow--current-state))))
 
+(defun nixmacs-tty-status (state status active)
+  "Return a styled two-part badge showing Meow STATE and buffer STATUS in TTY."
+  (let* ((bg-main (or (modus-themes-get-color-value 'bg-main) "#000000"))
+         (bg-dim (or (modus-themes-get-color-value 'bg-dim) "#1e1e1e"))
+         (bg-active (or (modus-themes-get-color-value 'bg-active) "#535353"))
+         (fg-main (or (modus-themes-get-color-value 'fg-main) "#ffffff"))
+         (fg-dim (or (modus-themes-get-color-value 'fg-dim) "#989898"))
+         (salient (or (face-foreground 'nixmacs-salient nil t) fg-main))
+         (popout (or (face-foreground 'nixmacs-popout nil t) fg-main))
+         (state-face
+          (cond ((not active) `(:background ,bg-dim :foreground ,fg-dim))
+                ((equal state "INSERT") `(:background ,salient :foreground ,bg-main :weight bold))
+                ((equal state "BEACON") `(:background ,popout :foreground ,bg-main :weight bold))
+                ((member state '("MOTION" "KEYPAD")) `(:background ,bg-active :foreground ,fg-main :weight bold))
+                (t `(:background ,fg-main :foreground ,bg-main :weight bold))))
+         (status-face
+          (cond ((equal status "**") '(:inherit nixmacs-popout :weight bold))
+                (t 'nixmacs-faded))))
+    (concat (propertize (format " %s " (or state status)) 'face state-face)
+            (if state
+                (propertize (format " %s " status) 'face status-face)
+              ""))))
+
 (defun nixmacs-modeline-status ()
   "Return the Meow state and the buffer status in one rounded svg pill."
   (let* ((state (nixmacs-meow-state))
@@ -100,7 +130,7 @@
          (color (if active (face-foreground 'default nil t) (nixmacs-faded-color)))
          (filled (and active (not buffer-read-only))))
     (cond ((not (and (display-graphic-p) (stringp color)))
-           (nano-modeline-buffer-status (or state status)))
+           (nixmacs-tty-status state status active))
           ((and state filled)
            (propertize (concat state status) 'display
                        (nixmacs-svg-joined state status color)))
@@ -152,7 +182,7 @@
              (nano-modeline-cursor-position)
              (nano-modeline-window-dedicated))))
 
-(setq-default mode-line-format "")
+(setq-default mode-line-format nil)
 
 (use-package nano-modeline
   :demand t
@@ -217,10 +247,19 @@
                           rgb under))
       color)))
 
+(defun nixmacs-hex-color (color fallback)
+  "Return COLOR when it is a #RRGGBB hex string, else modus palette FALLBACK."
+  (if (and (stringp color) (string-match-p "\\`#[[:xdigit:]]\\{6\\}\\'" color))
+      color
+    (and (fboundp 'modus-themes-get-color-value)
+         (modus-themes-get-color-value fallback))))
+
 (defun nixmacs-shade (amount)
   "Return the theme's text color mixed into its background by AMOUNT."
-  (nixmacs-mix-colors (face-foreground 'default nil t)
-                      (face-background 'default nil t) amount))
+  (nixmacs-mix-colors
+   (nixmacs-hex-color (face-foreground 'default nil t) 'fg-main)
+   (nixmacs-hex-color (face-background 'default nil t) 'bg-main)
+   amount))
 
 (defun nixmacs-faded-color ()
   "Return the theme's text color faded halfway into the background."
@@ -303,14 +342,17 @@ a cropped edge."
 
 (defun nixmacs-quiet-faces (&rest _)
   "Fade secondary text and keep highlights subtle."
-  (let ((text (face-foreground 'default nil t))
+  (let ((text (nixmacs-hex-color (face-foreground 'default nil t) 'fg-main))
         (faded (nixmacs-faded-color))
         (subtle (nixmacs-shade 0.07))
         (strong (nixmacs-shade 0.16))
-        (salient (face-foreground 'link nil t))
-        (background (face-background 'default nil t))
-        (selection (modus-themes-get-color-value 'bg-completion))
-        (border (modus-themes-get-color-value 'border)))
+        (salient (nixmacs-hex-color (face-foreground 'link nil t) 'fg-link))
+        (popout (nixmacs-hex-color (face-foreground 'error nil t) 'err))
+        (background (nixmacs-hex-color (face-background 'default nil t) 'bg-main))
+        (selection (and (fboundp 'modus-themes-get-color-value)
+                        (modus-themes-get-color-value 'bg-completion)))
+        (border (and (fboundp 'modus-themes-get-color-value)
+                     (modus-themes-get-color-value 'border))))
     (when (and (stringp text) (stringp faded) (stringp subtle) (stringp salient))
       (clrhash nixmacs-label-cache)
       (set-face-attribute 'nixmacs-faded nil :inherit nil :foreground faded)
@@ -327,7 +369,12 @@ a cropped edge."
           (set-face-attribute face nil :inherit 'nixmacs-faded :foreground 'unspecified
                               :background 'unspecified :weight 'normal :slant 'normal)))
       (nixmacs-set-face 'marginalia-key :inherit nil :foreground text :weight 'semibold)
-      (nixmacs-set-face 'corfu-default :background background :foreground text)
+      (let ((bg-main (or (modus-themes-get-color-value 'bg-main) background))
+            (bg-dim (or (modus-themes-get-color-value 'bg-dim) subtle)))
+        (nixmacs-set-face 'corfu-default :background bg-main :foreground text)
+        (nixmacs-set-face 'corfu-popupinfo :inherit 'corfu-default :background bg-dim :foreground text)
+        (nixmacs-set-face 'child-frame-border :background border)
+        (nixmacs-set-face 'nixmacs-tty-border :foreground border))
       (nixmacs-set-face 'corfu-current :inherit nil :background selection
                          :foreground text :weight 'semibold)
       (nixmacs-set-face 'corfu-border :background border)
@@ -341,8 +388,7 @@ a cropped edge."
       (nixmacs-set-face 'corfu-deprecated :inherit 'nixmacs-faded :foreground 'unspecified
                          :strike-through t)
       (set-face-attribute 'nixmacs-salient nil :inherit nil :foreground salient)
-      (set-face-attribute 'nixmacs-popout nil :inherit nil
-                          :foreground (face-foreground 'error nil t))
+      (set-face-attribute 'nixmacs-popout nil :inherit nil :foreground popout)
       (set-face-attribute 'nixmacs-strong nil :inherit nil :foreground text
                           :weight 'semibold)
       (set-face-attribute 'nixmacs-subtle nil :inherit nil :background subtle)
@@ -394,6 +440,12 @@ terminal's own background, so it gets the theme's for the derivation."
 
 (add-hook 'server-after-make-frame-hook #'nixmacs-theme-faces)
 (add-hook 'after-init-hook #'nixmacs-quiet-faces 90)
+(add-hook 'tty-setup-hook #'nixmacs-theme-faces)
+(add-hook 'after-make-frame-functions
+          (lambda (frame)
+            (unless (display-graphic-p frame)
+              (with-selected-frame frame
+                (nixmacs-theme-faces)))))
 
 (setq modus-themes-headings '((0 . (semibold 1.4)) (1 . (semibold 1.3)) (2 . (semibold 1.15)) (t . (semibold 1.0))))
 (load-theme 'modus-vivendi t)
@@ -409,6 +461,9 @@ terminal's own background, so it gets the theme's for the derivation."
 (add-hook 'after-make-frame-functions #'nixmacs-transparent-background 90)
 
 (xterm-mouse-mode 1)
+(setq xterm-extra-capabilities '(modifyOtherKeys getSelection setSelection)
+      mouse-wheel-scroll-amount '(3 ((shift) . 1))
+      mouse-wheel-progressive-speed nil)
 
 (require 'disp-table)
 (unless standard-display-table
@@ -482,7 +537,7 @@ terminal's own background, so it gets the theme's for the derivation."
   "Label for a remark or finished work.")
 
 (use-package hl-todo
-  :demand t
+  :hook (prog-mode . hl-todo-mode)
   :custom
   (hl-todo-keyword-faces
    '(("TODO" . nixmacs-label-todo)
@@ -553,6 +608,7 @@ terminal's own background, so it gets the theme's for the derivation."
   (indent-bars-treesit-support t)
   (indent-bars-no-descend-string t)
   (indent-bars-display-on-blank-lines t)
+  (indent-bars-no-stipple-char ?│)
   (indent-bars-width-frac 0.15)
   (indent-bars-color '(shadow :face-bg nil :blend 0.4))
   (indent-bars-highlight-current-depth '(:face font-lock-function-name-face :blend 0.45)))

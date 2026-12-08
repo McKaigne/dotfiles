@@ -203,7 +203,6 @@
           org
           org-appear
           org-modern
-          mixed-pitch
           nano-agenda
           vertico-posframe
           which-key-posframe

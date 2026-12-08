@@ -266,6 +266,18 @@
   (nixmacs-diff-hl-colors)
   (add-hook 'enable-theme-functions #'nixmacs-diff-hl-colors 90)
   (require 'diff-hl-flydiff)
+  (require 'diff-hl-margin)
+  (setq diff-hl-margin-symbols-alist
+        '((insert . "│") (delete . "▁") (change . "│") (unknown . "│") (ignored . "│")))
+  (defun nixmacs-diff-hl-sync (&optional frame)
+    "Use margin indicators in TTY frames (which lack fringes) and fringes in GUI."
+    (let* ((frame (if (framep frame) frame (selected-frame)))
+           (tty (and (frame-live-p frame) (not (display-graphic-p frame)))))
+      (diff-hl-margin-mode (if tty 1 -1))))
+  (add-hook 'after-make-frame-functions #'nixmacs-diff-hl-sync)
+  (add-hook 'server-after-make-frame-hook #'nixmacs-diff-hl-sync)
+  (add-hook 'window-selection-change-functions #'nixmacs-diff-hl-sync)
+  (nixmacs-diff-hl-sync)
   (global-diff-hl-mode 1)
   (diff-hl-flydiff-mode 1))
 

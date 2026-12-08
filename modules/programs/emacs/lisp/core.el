@@ -66,7 +66,14 @@
                                      :connection-type 'pipe :noquery t)))
           (process-send-string process text)
           (process-send-eof process))
-      (gui-select-text text))))
+      (if (and (not (display-graphic-p))
+               (terminal-live-p (frame-terminal))
+               (<= (string-bytes text) 74994))
+          (send-string-to-terminal
+           (format "\e]52;c;%s\a"
+                   (base64-encode-string (encode-coding-string text 'utf-8) t))
+           (frame-terminal))
+        (gui-select-text text)))))
 
 (defun nixmacs-paste-from-clipboard ()
   "Return the Wayland clipboard's text when another program set it."

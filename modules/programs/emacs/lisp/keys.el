@@ -22,6 +22,13 @@
   (eglot--read-execute-code-action (eglot-code-actions beg end)
                                    (eglot--current-server-or-lose)))
 
+(defun nixmacs-doc-at-point ()
+  "Show documentation at point in a floating box (GUI) or the bottom popup (TTY)."
+  (interactive)
+  (if (display-graphic-p)
+      (call-interactively #'eldoc-box-help-at-point)
+    (call-interactively #'eldoc-doc-buffer)))
+
 (defun nixmacs-lsp-start ()
   "Start a language server for this buffer, or reconnect the running one."
   (interactive)
@@ -334,7 +341,7 @@
   ("f" "format buffer" apheleia-format-buffer)
   ("i" "find implementations" eglot-find-implementation)
   ("j" "find workspace symbol" xref-find-apropos)
-  ("k" "documentation at point" eldoc-box-help-at-point)
+  ("k" "documentation at point" nixmacs-doc-at-point)
   ("l" "start or restart LSP" nixmacs-lsp-start)
   ("o" "organize imports" eglot-code-action-organize-imports)
   ("r" "rename" eglot-rename)
@@ -550,7 +557,7 @@
   '("M-k" "move up" move-text-up))
 
 (nixmacs-define-keys help-map
-  '("." "documentation at point" eldoc-box-help-at-point)
+  '("." "documentation at point" nixmacs-doc-at-point)
   '("C-f" "describe function" helpful-callable))
 
 (nixmacs-define-menu nixmacs-fold-map

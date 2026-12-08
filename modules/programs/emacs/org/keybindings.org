@@ -89,10 +89,10 @@ realigns a table, runs a code block, jumps between a footnote and its
 definition, follows a timestamp or updates a progress cookie. Anywhere else, and
 in insert state, it inserts a newline.
 
-Org files are laid out like NANO writer: prose in Roboto Slab, the title and
-headings in Roboto, code, tables and blocks in Roboto Mono, all in a column 72
-characters wide in the middle of the window. Headings are numbered ~1 |~ and
-~1.1 —~, except in a Binder novel's chapters.
+Org files use the same full-width monospace layout as code buffers, with
+~org-modern~ fold indicators (~◉~ / ~◯~ on level 1, ~│~ / ~└~ on nested
+headings) and ~...~ ellipses. ~TAB~ toggles the current subtree (~S-TAB~ cycles
+the whole file).
 
 ~SPC n c~ opens a month calendar below the current window with the selected
 day's agenda beside it; busier days are shaded. The arrow keys move by day, ~t~
@@ -267,7 +267,7 @@ Escape to the program. ~C-.~ stays with Nixmacs.
 | ~SPC l f~ | format buffer | ~apheleia-format-buffer~ |
 | ~SPC l i~ | find implementations | ~eglot-find-implementation~ |
 | ~SPC l j~ | find workspace symbol | ~xref-find-apropos~ |
-| ~SPC l k~ | documentation at point | ~eldoc-box-help-at-point~ |
+| ~SPC l k~ | documentation at point | ~nixmacs-doc-at-point~ |
 | ~SPC l l~ | start or restart LSP | ~nixmacs-lsp-start~ |
 | ~SPC l o~ | organize imports | ~eglot-code-action-organize-imports~ |
 | ~SPC l r~ | rename | ~eglot-rename~ |

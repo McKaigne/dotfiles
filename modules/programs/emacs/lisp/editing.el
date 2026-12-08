@@ -305,9 +305,45 @@ wrap in a tag, a function call or bold markup."
   (add-hook 'enable-theme-functions #'nixmacs-meow-faces))
 
 (defun nixmacs-meow-faces (&rest _)
-  "Recompute Meow's hint colors in a graphical frame, not the daemon's tty."
-  (when-let* ((frame (seq-find #'display-graphic-p (frame-list))))
+  "Recompute Meow's hint colors in a graphical frame when one exists, else the current frame."
+  (when-let* ((frame (or (seq-find #'display-graphic-p (frame-list))
+                         (selected-frame))))
     (with-selected-frame frame (meow--prepare-face))))
+
+(defun nixmacs-tty-cursor-sequence (buffer)
+  "Return the DECSCUSR escape sequence for BUFFER's current Meow state."
+  (with-current-buffer buffer
+    (cond ((bound-and-true-p meow-insert-mode) "\e[6 q") ; steady bar
+          ((bound-and-true-p meow-motion-mode) "\e[4 q") ; steady underline
+          (t "\e[2 q"))))                                ; steady block
+
+(defun nixmacs-tty-update-cursor (&optional frame)
+  "Sync the terminal cursor shape to Meow's state on TTY FRAME."
+  (let* ((frame (if (framep frame) frame (selected-frame)))
+         (tty (and (frame-live-p frame) (not (display-graphic-p frame)) (frame-terminal frame))))
+    (when (and tty (terminal-live-p tty))
+      (let ((seq (nixmacs-tty-cursor-sequence (window-buffer (frame-selected-window frame)))))
+        (unless (equal (terminal-parameter tty 'nixmacs-tty-cursor) seq)
+          (set-terminal-parameter tty 'nixmacs-tty-cursor seq)
+          (send-string-to-terminal seq tty))))))
+
+(defun nixmacs-tty-reset-cursor (&optional frame)
+  "Restore the terminal's default cursor shape when closing a TTY FRAME."
+  (let* ((frame (if (framep frame) frame (selected-frame)))
+         (tty (and (frame-live-p frame) (not (display-graphic-p frame)) (frame-terminal frame))))
+    (when (and tty (terminal-live-p tty))
+      (set-terminal-parameter tty 'nixmacs-tty-cursor nil)
+      (send-string-to-terminal "\e[0 q" tty))))
+
+(dolist (hook '(meow-insert-enter-hook meow-insert-exit-hook
+                meow-normal-mode-hook meow-motion-mode-hook
+                meow-keypad-mode-hook meow-beacon-mode-hook))
+  (add-hook hook #'nixmacs-tty-update-cursor))
+(add-hook 'window-selection-change-functions #'nixmacs-tty-update-cursor)
+(add-hook 'window-buffer-change-functions #'nixmacs-tty-update-cursor)
+(add-hook 'after-make-frame-functions #'nixmacs-tty-update-cursor)
+(add-hook 'delete-frame-functions #'nixmacs-tty-reset-cursor)
+(add-hook 'kill-emacs-hook #'nixmacs-tty-reset-cursor)
 
 (electric-pair-mode 1)
 (delete-selection-mode 1)

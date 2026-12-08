@@ -88,7 +88,7 @@
   (corfu-auto-delay 0.2)
   (corfu-auto-prefix 2)
   (corfu-cycle t)
-  (corfu-preselect 'prompt)
+  (corfu-preselect 'valid)
   (corfu-left-margin-width 1.0)
   (corfu-right-margin-width 1.0)
   (corfu-bar-width 0.3)
@@ -102,6 +102,18 @@
 (use-package corfu-popupinfo
   :after corfu
   :demand t
+  :custom
+  (corfu-popupinfo-delay '(0.15 . 0.05))
+  (corfu-popupinfo-direction '(right left vertical))
+  (corfu-popupinfo-min-width 24)
+  (corfu-popupinfo-max-width 70)
+  (corfu-popupinfo-max-height 16)
+  (corfu-popupinfo-hide nil)
+  :bind (:map corfu-popupinfo-map
+         ("M-n" . corfu-popupinfo-scroll-up)
+         ("M-p" . corfu-popupinfo-scroll-down)
+         ("M-d" . corfu-popupinfo-documentation)
+         ("M-t" . corfu-popupinfo-toggle))
   :config
   (corfu-popupinfo-mode 1))
 
@@ -128,17 +140,18 @@
              (color (seq-some (lambda (i)
                                 (nixmacs-face-color (get-text-property i 'face icon)))
                               (number-sequence 0 (max 0 (1- (length icon)))))))
-        (if (not (and color (color-defined-p color)))
-            icon
-          (let ((icon (copy-sequence icon))
-                (tint (apply #'color-rgb-to-hex
-                             (append (cl-mapcar (lambda (a b) (+ (* 0.22 a) (* 0.78 b)))
-                                                (color-name-to-rgb color)
-                                                (color-name-to-rgb
-                                                 (face-background 'corfu-default nil t)))
-                                     '(2)))))
-            (add-face-text-property 0 (length icon) `(:background ,tint) t icon)
-            icon))))))
+        (let* ((bg (or (color-name-to-rgb (face-background 'corfu-default nil t))
+                       (color-name-to-rgb (modus-themes-get-color-value 'bg-main))))
+               (fg (color-name-to-rgb color)))
+          (if (not (and fg bg))
+              icon
+            (let ((icon (copy-sequence icon))
+                  (tint (apply #'color-rgb-to-hex
+                               (append (cl-mapcar (lambda (a b) (+ (* 0.22 a) (* 0.78 b)))
+                                                  fg bg)
+                                       '(2)))))
+              (add-face-text-property 0 (length icon) `(:background ,tint) t icon)
+              icon)))))))
 
 (use-package completion-preview
   :hook ((prog-mode text-mode) . completion-preview-mode)
