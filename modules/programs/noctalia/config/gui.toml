@@ -80,13 +80,13 @@ widget_order = [ "lockscreen-login-box@DP-1", "lockscreen-login-box@eDP-1" ]
         show_weather = true
 
 [wallpaper.default]
-path = "/var/lib/wallpapers/isekaiJoucho.jpg"
+path = "/var/lib/wallpapers/Pretender.(Oberon).full.3921260.png"
 
 [wallpaper.last]
-path = "/var/lib/wallpapers/isekaiJoucho.jpg"
+path = "/var/lib/wallpapers/Pretender.(Oberon).full.3921260.png"
 
 [wallpaper.monitors.DP-1]
-path = "/var/lib/wallpapers/isekaiJoucho.jpg"
+path = "/var/lib/wallpapers/Pretender.(Oberon).full.3921260.png"
 
 [wallpaper.monitors.eDP-1]
-path = "/var/lib/wallpapers/isekaiJoucho.jpg"
+path = "/var/lib/wallpapers/Pretender.(Oberon).full.3921260.png"

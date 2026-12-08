@@ -3,14 +3,15 @@
     programs.fish = {
       shellAbbrs = {
         ncd = "z /etc/nixos";
-        # Rebuild (git add first: flakes ignore files git doesn't track).
+        # Rebuild: pull first so either machine builds the latest commit,
+        # then git add (flakes ignore files git doesn't track).
         # nrc builds castor's system here on hyde and activates it there;
         # nrh, from castor, builds and activates hyde on hyde.
-        nr = "git -C /etc/nixos add -A && nh os switch";
-        ntest = "git -C /etc/nixos add -A && nh os test";
-        nboot = "git -C /etc/nixos add -A && nh os boot";
-        nrc = "git -C /etc/nixos add -A && nh os switch --hostname castor --target-host root@castor";
-        nrh = "git -C /etc/nixos add -A && nh os switch --hostname hyde --build-host root@hyde --target-host root@hyde";
+        nr = "git -C /etc/nixos pull --rebase --autostash && git -C /etc/nixos add -A && nh os switch";
+        ntest = "git -C /etc/nixos pull --rebase --autostash && git -C /etc/nixos add -A && nh os test";
+        nboot = "git -C /etc/nixos pull --rebase --autostash && git -C /etc/nixos add -A && nh os boot";
+        nrc = "git -C /etc/nixos pull --rebase --autostash && git -C /etc/nixos add -A && nh os switch --hostname castor --target-host root@castor";
+        nrh = "git -C /etc/nixos pull --rebase --autostash && git -C /etc/nixos add -A && nh os switch --hostname hyde --build-host root@hyde --target-host root@hyde";
         # A package without installing it; the cursor lands after nixpkgs#.
         ntry = {
           expansion = "nix run nixpkgs#%";
