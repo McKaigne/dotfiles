@@ -247,9 +247,7 @@ Pick one of the splashes at random when none is chosen."
                     " \n")))
         (insert "\n"))
       (nixmacs-splash-insert-centered
-       (concat (nerd-icons-mdicon "nf-md-format_quote_open" :face 'nixmacs-faded)
-               (propertize (concat " " (nixmacs-splash-quote) " ") 'face 'nixmacs-faded)
-               (nerd-icons-mdicon "nf-md-format_quote_close" :face 'nixmacs-faded)))
+       (propertize (nixmacs-splash-quote) 'face 'nixmacs-faded))
       (insert "\n")
       (dolist (entry nixmacs-splash-menu)
         (unless (or spaced (eq entry (car nixmacs-splash-menu)))
