@@ -414,16 +414,24 @@ in {
             ff.enhancer-for-youtube
           ];
         };
-        # Brave Search by default, with its own index; @b picks it too.
+        # Google by default (@g); Brave stays available via @b.
         search = {
           force = true;
-          default = "brave";
-          privateDefault = "brave";
-          engines.brave = {
-            name = "Brave";
-            urls = [{template = "https://search.brave.com/search?q={searchTerms}";}];
-            icon = "https://search.brave.com/favicon.ico";
-            definedAliases = ["@b"];
+          default = "google";
+          privateDefault = "google";
+          engines = {
+            google = {
+              name = "Google";
+              urls = [{template = "https://www.google.com/search?q={searchTerms}";}];
+              icon = "https://www.google.com/favicon.ico";
+              definedAliases = ["@g"];
+            };
+            brave = {
+              name = "Brave";
+              urls = [{template = "https://search.brave.com/search?q={searchTerms}";}];
+              icon = "https://search.brave.com/favicon.ico";
+              definedAliases = ["@b"];
+            };
           };
         };
         # Written to user.js, so the toolbar resets to this on every start.
