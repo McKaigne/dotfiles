@@ -149,10 +149,10 @@ browser {
   border-radius: 4px !important;
 }
 
-/* The container pill keeps its container colour, with the same corners as
-   the chips above. */
+/* The container pill keeps its container colour, fully rounded. */
 #userContext-icons {
-  border-radius: 4px !important;
+  border-radius: 999px !important;
+  padding-inline: 8px !important;
 }
 
 .urlbarView-row[selected] > .urlbarView-row-inner,
