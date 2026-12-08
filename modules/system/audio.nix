@@ -160,6 +160,25 @@
       };
     };
 
+    # EasyEffects falls back to light Breeze unless its own config names a
+    # colour scheme, and keeps the spectrum's colours in graphrc; seed both
+    # with Modus Vivendi, leaving its other keys alone.
+    home.activation.easyeffectsModus = let
+      m = import ../appearance/_modus.nix;
+      write = file: group: key: value: "$DRY_RUN_CMD ${pkgs.kdePackages.kconfig}/bin/kwriteconfig6 --file ${file} --group ${group} --key ${key} -- ${lib.escapeShellArg value}";
+      graph = write "$HOME/.config/easyeffects/db/graphrc" "Graph";
+    in
+      lib.hm.dag.entryAfter ["writeBoundary"] ''
+        $DRY_RUN_CMD mkdir -p "$HOME/.config/easyeffects/db"
+        ${write "$HOME/.config/easyeffectsrc" "UiSettings" "ColorScheme" "ModusVivendi"}
+        ${graph "backgroundColor" (m.rgb m.bg-main)}
+        ${graph "plotAreaBackgroundColor" (m.rgb m.bg-main)}
+        ${graph "labelBackgroundColor" (m.rgb m.bg-main)}
+        ${graph "labelTextColor" (m.rgb m.fg-dim)}
+        ${graph "seriesColors" (m.rgb m.accent)}
+        ${graph "borderColors" (m.rgb m.accent)}
+      '';
+
     xdg.dataFile = {
       "easyeffects/input/Mic.json" = {
         text = micPreset;
