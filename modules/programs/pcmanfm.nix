@@ -198,11 +198,41 @@ in {
         border-radius: 6px;
       }
     '';
+    # Selected files and folders in grey rather than the shared dark blue.
+    # The user gtk.css outranks any theme, so a GTK module adds this one
+    # rule above it, then clears GTK3_MODULES so apps PCManFM opens skip it.
+    greySelection = pkgs.writeText "pcmanfm-selection.css" ''
+      treeview.view:selected, .view:selected, iconview:selected {
+        background-color: ${m.bg-active};
+        color: ${m.fg-main};
+      }
+    '';
+    selectionModule = pkgs.runCommandCC "pcmanfm-selection-module" {
+      nativeBuildInputs = [pkgs.pkg-config];
+      buildInputs = [pkgs.gtk3];
+    } ''
+      cat > module.c <<'EOF'
+      #include <gtk/gtk.h>
+      G_MODULE_EXPORT void gtk_module_init(gint *argc, gchar ***argv) {
+        g_unsetenv("GTK3_MODULES");
+        GtkCssProvider *css = gtk_css_provider_new();
+        gtk_css_provider_load_from_path(css, "${greySelection}", NULL);
+        gtk_style_context_add_provider_for_screen(gdk_screen_get_default(),
+          GTK_STYLE_PROVIDER(css), GTK_STYLE_PROVIDER_PRIORITY_USER + 1);
+      }
+      EOF
+      mkdir -p $out/lib
+      $CC -shared -fPIC module.c -o $out/lib/libpcmanfm-selection.so \
+        $(pkg-config --cflags --libs gtk+-3.0)
+    '';
     wrapped = pkgs.symlinkJoin {
       name = "pcmanfm-modus";
       paths = [pkgs.pcmanfm];
       nativeBuildInputs = [pkgs.makeWrapper];
-      postBuild = "wrapProgram $out/bin/pcmanfm --set GTK_THEME ${themeName}";
+      postBuild = ''
+        wrapProgram $out/bin/pcmanfm --set GTK_THEME ${themeName} \
+          --set GTK3_MODULES ${selectionModule}/lib/libpcmanfm-selection.so
+      '';
     };
     # libfm's thumbnailer for PDFs: the first page, through pdftoppm (which
     # adds .png to the name it's given).
