@@ -1,13 +1,13 @@
 # Sidebery's panel, settings page and popups in Modus greys, with the
-# active and selected tabs in Modus's dark-blue selection like the address
-# bar; the other extensions keep their own look.
+# active and selected tabs in Modus's bg-active grey, quieter than the
+# address bar's blue; the other extensions keep their own look.
 # Extension pages live at a random moz-extension://<uuid>/, so each block
 # matches on the page's path instead.
 m: let
   page = paths: ''moz-extension://[^/]+/(${paths})\\.html.*'';
 in ''
   /* Sidebery: the panel, its settings page and its popups in greys, with
-     the active and selected tabs in Modus's dark-blue selection. */
+     the active and selected tabs in Modus's bg-active grey. */
   @-moz-document regexp("${page "sidebar/sidebar|page\\\\.setup/setup|popup\\\\.[a-z-]+/[a-z-]+"}") {
     :root, body, #root, #root.root {
       --frame-fg: ${m.fg-main} !important;
@@ -16,17 +16,17 @@ in ''
       --popup-fg: ${m.fg-main} !important;
       --border: ${m.border} !important;
       --accent: ${m.accent} !important;
-      --active-el-bg: ${m.selected} !important;
-      --active-el-fg: ${m.on-selected} !important;
+      --active-el-bg: ${m.bg-active} !important;
+      --active-el-fg: ${m.fg-main} !important;
       --frame-el-bg: transparent !important;
       --frame-el-fg: ${m.fg-main} !important;
       --frame-el-overlay-hover-bg: ${m.hover} !important;
       --frame-el-overlay-clicked-bg: ${m.rgba m.fg-main 0.1} !important;
-      --frame-el-overlay-selected-bg: ${m.selected} !important;
+      --frame-el-overlay-selected-bg: ${m.bg-active} !important;
       --frame-el-overlay-selected-border: ${m.border} !important;
       --toolbar-el-overlay-hover-bg: ${m.hover} !important;
       --toolbar-el-overlay-clicked-bg: ${m.rgba m.fg-main 0.1} !important;
-      --toolbar-el-overlay-selected-bg: ${m.selected} !important;
+      --toolbar-el-overlay-selected-bg: ${m.bg-active} !important;
       --toolbar-el-overlay-selected-border: ${m.border} !important;
       --toolbar-el-overlay-active-bg: ${m.bg-active} !important;
       --toolbar-el-overlay-active-border: ${m.border} !important;

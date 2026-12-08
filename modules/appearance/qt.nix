@@ -111,6 +111,19 @@
       };
     };
     xdg.dataFile."color-schemes/ModusVivendi.colors".text = kdeColorsFile;
+    # Kirigami tints list selections faintly, which turns #2f447f into a
+    # purple-looking navy on black; EasyEffects selects in white,
+    # which the tint turns into a soft grey.
+    xdg.dataFile."color-schemes/ModusVivendiEasyEffects.colors".text = lib.generators.toINI {} (lib.recursiveUpdate kdeColors {
+      General = {
+        ColorScheme = "ModusVivendiEasyEffects";
+        Name = "Modus Vivendi (EasyEffects)";
+      };
+      "Colors:Selection" = {
+        BackgroundNormal = rgb m.fg-main;
+        BackgroundAlternate = rgb m.fg-main;
+      };
+    });
 
     home.activation.makeQtConfigsWritable =
       lib.hm.dag.entryAfter ["onFilesChange"]
