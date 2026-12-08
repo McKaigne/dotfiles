@@ -9,5 +9,7 @@
   a screenshot must be one the screenshot shows.
 - Mark each task done the moment it is, and update the task list before
   reporting progress, so it never shows finished work as open.
-- For design or UX decisions, ask about every open choice up front with
-  AskUserQuestion, each with options and your recommendation, before building.
+- For design/UX decisions or whenever presenting actionable options or
+  recommendations to choose from, ask in an interactive multiple-choice
+  question format (AskUserQuestion / ask_question), each with options and
+  your recommendation, before acting.
