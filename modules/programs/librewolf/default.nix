@@ -281,7 +281,8 @@ in {
         m.bg-active
         m.bg-inactive
         m.selected
-        m.hover
+        # Hover in neutral grey rather than Modus's teal-grey bg-hover.
+        m.bg-inactive
       ] (builtins.readFile file);
 
     # Dark Reader's whole theme with Modus's black and white for sites. An

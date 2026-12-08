@@ -126,9 +126,8 @@ browser {
   background-color: var(--theme-card) !important;
 }
 
-/* The selected suggestion in Modus's dark-blue selection and hover in its
-   teal-grey, like everywhere else; the search-mode chip and field buttons in
-   grey. */
+/* The selected suggestion in Modus's dark-blue selection and hover in a
+   neutral grey; the search-mode chip and field buttons in grey. */
 #urlbar {
   --urlbar-container-border-radius: 4px !important;
   --toolbarbutton-border-radius: 4px !important;
@@ -162,7 +161,7 @@ browser {
   color: var(--theme-fg) !important;
 }
 
-/* Menus: solid dim shade, teal-grey hover, 6px corners. */
+/* Menus: solid dim shade, grey hover, 6px corners. */
 menupopup, panel {
   --panel-border-radius: 6px !important;
 }

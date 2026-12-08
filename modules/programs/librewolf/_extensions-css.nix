@@ -20,11 +20,11 @@ in ''
       --active-el-fg: ${m.fg-main} !important;
       --frame-el-bg: transparent !important;
       --frame-el-fg: ${m.fg-main} !important;
-      --frame-el-overlay-hover-bg: ${m.hover} !important;
+      --frame-el-overlay-hover-bg: ${m.bg-inactive} !important;
       --frame-el-overlay-clicked-bg: ${m.rgba m.fg-main 0.1} !important;
       --frame-el-overlay-selected-bg: ${m.bg-active} !important;
       --frame-el-overlay-selected-border: ${m.border} !important;
-      --toolbar-el-overlay-hover-bg: ${m.hover} !important;
+      --toolbar-el-overlay-hover-bg: ${m.bg-inactive} !important;
       --toolbar-el-overlay-clicked-bg: ${m.rgba m.fg-main 0.1} !important;
       --toolbar-el-overlay-selected-bg: ${m.bg-active} !important;
       --toolbar-el-overlay-selected-border: ${m.border} !important;
