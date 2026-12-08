@@ -284,6 +284,7 @@ wrap in a tag, a function call or bold markup."
   (setq meow--kbd-raise-sexp #'raise-sexp
         meow--kbd-join-sexp #'ignore)
   (dolist (entry '((ghostel-mode . insert)
+                   (agent-shell-mode . insert)
                    (eshell-mode . insert)
                    (nixmacs-splash-mode . motion)
                    (dired-mode . motion)

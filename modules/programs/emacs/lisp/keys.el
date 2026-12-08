@@ -383,6 +383,19 @@
   ("s" "search notes" nixmacs-notes-search)
   ("w" "writing" nixmacs-novel-map))
 
+(nixmacs-define-menu nixmacs-agent-map
+  ("a" "antigravity" agent-shell)
+  ("A" "new antigravity shell" agent-shell-new-shell)
+  ("c" "compose prompt" agent-shell-prompt-compose)
+  ("d" "send context" agent-shell-send-dwim)
+  ("f" "send file" agent-shell-send-file)
+  ("k" "interrupt" agent-shell-interrupt)
+  ("m" "switch model" agent-shell-set-session-model)
+  ("M" "switch mode" agent-shell-set-session-mode)
+  ("r" "send region" agent-shell-send-region)
+  ("t" "toggle agent shell" agent-shell-toggle)
+  ("T" "thinking level" agent-shell-set-session-thought-level))
+
 (nixmacs-define-menu nixmacs-open-map
   ("-" "directory of this file" dired-jump)
   ("a" "agenda" nixmacs-agenda)
@@ -568,6 +581,7 @@
 
 (nixmacs-define-keys
  mode-specific-map
+ '("A" "agent" nixmacs-agent-map)
  '("b" "buffer" nixmacs-buffer-map)
  '("e" "errors" nixmacs-errors-map)
  '("f" "file" nixmacs-file-map)

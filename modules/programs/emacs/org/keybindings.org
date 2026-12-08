@@ -142,6 +142,7 @@ Escape to the program. ~C-.~ stays with Nixmacs.
 | ~SPC ?~ | meow cheatsheet | ~meow-cheatsheet~ |
 | ~SPC `~ | last buffer | ~meow-last-buffer~ |
 | ~SPC a~ | code actions | ~nixmacs-code-actions~ |
+| ~SPC A~ | +agent | |
 | ~SPC b~ | +buffer | |
 | ~SPC d~ | duplicate | ~duplicate-dwim~ |
 | ~SPC e~ | +errors | |
@@ -165,6 +166,22 @@ Escape to the program. ~C-.~ stays with Nixmacs.
 | ~SPC w~ | +window | |
 | ~SPC z~ | +folds | |
 | =SPC ~= | toggle side windows | ~window-toggle-side-windows~ |
+
+** ~SPC A~ agent
+
+| Key | Action | Command |
+|-----+--------+---------|
+| ~SPC A a~ | antigravity | ~agent-shell~ |
+| ~SPC A A~ | new antigravity shell | ~agent-shell-new-shell~ |
+| ~SPC A c~ | compose prompt | ~agent-shell-prompt-compose~ |
+| ~SPC A d~ | send context | ~agent-shell-send-dwim~ |
+| ~SPC A f~ | send file | ~agent-shell-send-file~ |
+| ~SPC A k~ | interrupt | ~agent-shell-interrupt~ |
+| ~SPC A m~ | switch model | ~agent-shell-set-session-model~ |
+| ~SPC A M~ | switch mode | ~agent-shell-set-session-mode~ |
+| ~SPC A r~ | send region | ~agent-shell-send-region~ |
+| ~SPC A t~ | toggle agent shell | ~agent-shell-toggle~ |
+| ~SPC A T~ | thinking level | ~agent-shell-set-session-thought-level~ |
 
 ** ~SPC b~ buffer
 

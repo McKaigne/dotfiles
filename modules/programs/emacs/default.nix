@@ -180,6 +180,7 @@
           diff-hl
           dashboard
           ghostel
+          agent-shell
           kkp
           dirvish
           nano-modeline

@@ -98,6 +98,31 @@ With HERE, open it in `default-directory' instead."
     (ghostel-project))
   (nixmacs-terminal-enter-insert))
 
+(defun nixmacs-agent-shell-dot-subdir (subdir)
+  "Keep `agent-shell' state under `nixmacs-state-directory', not inside repos."
+  (nixmacs-state-file (file-name-concat "agent-shell" subdir)))
+
+(use-package agent-shell
+  :commands (agent-shell
+             agent-shell-toggle
+             agent-shell-new-shell
+             agent-shell-send-dwim
+             agent-shell-send-region
+             agent-shell-send-file
+             agent-shell-prompt-compose
+             agent-shell-set-session-model
+             agent-shell-set-session-mode
+             agent-shell-set-session-thought-level
+             agent-shell-interrupt)
+  :custom
+  (agent-shell-antigravity-acp-command '("agy" "acp"))
+  (agent-shell-antigravity-authentication '((:none . t)))
+  (agent-shell-agent-configs
+   (list #'agent-shell-antigravity-make-agent-config))
+  (agent-shell-preferred-agent-config 'antigravity)
+  (agent-shell-dot-subdir-function #'nixmacs-agent-shell-dot-subdir)
+  (agent-shell-display-action '(display-buffer-reuse-window)))
+
 (defun nixmacs-dirvish-side-select-last ()
   "Select the window used last before the sidebar."
   (when-let* ((window (get-mru-window nil nil t)))
