@@ -10,16 +10,20 @@ in {
     pkgs,
     ...
   }: let
-    system = pkgs.stdenv.hostPlatform.system;
-    ff = inputs.firefox-addons.packages.${system};
+    ff = pkgs.firefox-addons;
 
     xpiPath = addon: "file://${addon}/share/mozilla/extensions/{ec8030f7-c20a-464f-9b0e-13a3a9e97384}/${addon.addonId}.xpi";
+    socialfocusXpi = pkgs.fetchurl {
+      url = "https://addons.mozilla.org/firefox/downloads/file/4947601/socialfocus-8.0.xpi";
+      hash = "sha256-XpRGk0Ku2MyJDisNmxgIBGg1cP/YZlVE58zeP86CET8=";
+    };
   in {
     home-manager.sharedModules = [
       flakeConfig.flake.modules.homeManager.librewolf
     ];
 
     nixpkgs.overlays = [
+      inputs.firefox-addons.overlays.default
       (_final: prev: {
         librewolf = prev.librewolf.override {
           nativeMessagingHosts = [
@@ -78,11 +82,11 @@ in {
           };
           "enhancerforyoutube@maximerf.addons.mozilla.org" = {
             installation_mode = "force_installed";
-            install_url = "https://addons.mozilla.org/firefox/downloads/latest/enhancer-for-youtube/latest.xpi";
+            install_url = xpiPath ff.enhancer-for-youtube;
           };
           "{26b4f076-089c-4c69-8497-44b7e5c9faef}" = {
             installation_mode = "force_installed";
-            install_url = "https://addons.mozilla.org/firefox/downloads/latest/socialfocus/latest.xpi";
+            install_url = "file://${socialfocusXpi}";
           };
           # Bonjourr, the old new tab page: uninstalled.
           "{4f391a9e-8717-4ba6-a5b1-488a34931fcb}".installation_mode = "blocked";
@@ -265,7 +269,7 @@ in {
     pkgs,
     ...
   }: let
-    ff = inputs.firefox-addons.packages.${pkgs.stdenv.hostPlatform.system};
+    ff = pkgs.firefox-addons;
     # The chrome sheets take their colors from Modus Vivendi and their glass
     # percentage from the shared style.
     m = import ../../appearance/_modus.nix;
@@ -407,6 +411,7 @@ in {
             ff.sidebery
             ff.darkreader
             ff.stylus
+            ff.enhancer-for-youtube
           ];
         };
         # Brave Search by default, with its own index; @b picks it too.

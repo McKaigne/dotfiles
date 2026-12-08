@@ -8,6 +8,8 @@
   in {
     systemd.services.nix-daemon.path = [pkgs.git];
 
+    nix.channel.enable = false;
+
     nix.settings = {
       experimental-features = [
         "nix-command"
