@@ -31,6 +31,7 @@
       appearance = {
         scheme = "Synced";
         password_style = "random";
+        hide_logo = true;
         font_family = (import ../appearance/_style.nix).font;
         # Modus Vivendi; a declared palette wins over the synced one.
         palette = {
