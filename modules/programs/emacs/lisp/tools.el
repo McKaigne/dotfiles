@@ -321,7 +321,7 @@ With HERE, open it in `default-directory' instead."
   :custom
   (dictionary-use-single-buffer t)
   :config
-  (face-spec-set 'dictionary-word-definition-face `((t :family ,deus-serif-font))
+  (face-spec-set 'dictionary-word-definition-face `((t :family ,deus-font))
                  'face-override-spec)
   (face-spec-set 'dictionary-word-entry-face '((t :inherit deus-strong))
                  'face-override-spec)

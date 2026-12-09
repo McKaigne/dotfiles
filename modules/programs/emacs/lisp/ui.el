@@ -141,12 +141,12 @@
          (fg-main (or (deus-hex-color (face-foreground 'default nil t) 'fg-main) "#ffffff"))
          (fg-dim (or (modus-themes-get-color-value 'fg-dim) "#989898"))
          (state-face (if active
-                         `(:family ,deus-condensed-font :background ,fg-main
+                         `(:family ,deus-font :background ,fg-main
                            :foreground ,bg-main :weight bold)
-                       `(:family ,deus-condensed-font :background ,bg-dim
+                       `(:family ,deus-font :background ,bg-dim
                          :foreground ,fg-dim)))
          (status-face (cond ((equal status "**") '(:inherit deus-popout :weight bold))
-                            (t `(:inherit deus-faded :family ,deus-condensed-font)))))
+                            (t `(:inherit deus-faded :family ,deus-font)))))
     (if state
         (concat (propertize (format " %s " state) 'face state-face)
                 " "
@@ -525,9 +525,9 @@ both halves stay hollow with a center divider and transparent background."
         (when (and (string-prefix-p "marginalia-" (symbol-name face))
                    (not (eq face 'marginalia-key)))
           (set-face-attribute face nil :inherit 'deus-faded
-                              :family deus-condensed-font :foreground 'unspecified
+                              :family deus-font :foreground 'unspecified
                               :background 'unspecified :weight 'normal :slant 'normal)))
-      (deus-set-face 'marginalia-key :family deus-condensed-font :inherit nil :foreground text :weight 'semibold)
+      (deus-set-face 'marginalia-key :family deus-font :inherit nil :foreground text :weight 'semibold)
       (let ((bg-main (or (modus-themes-get-color-value 'bg-main) background))
             (bg-dim (or (modus-themes-get-color-value 'bg-dim) subtle))
             (bg-inactive (or (modus-themes-get-color-value 'bg-inactive) subtle))
@@ -542,21 +542,21 @@ both halves stay hollow with a center divider and transparent background."
             (bg-blue-subtle (or (modus-themes-get-color-value 'bg-blue-subtle) selection))
             (bg-hover (or (modus-themes-get-color-value 'bg-hover) selection)))
         (deus-set-face 'fill-column-indicator :foreground bg-inactive :background 'unspecified)
-        (deus-set-face 'corfu-default :family deus-sans-font :slant 'normal
+        (deus-set-face 'corfu-default :family deus-font :slant 'normal
                        :background bg-dim :foreground text)
-        (deus-set-face 'corfu-popupinfo :inherit 'corfu-default :family deus-sans-font
+        (deus-set-face 'corfu-popupinfo :inherit 'corfu-default :family deus-font
                        :weight 'regular :slant 'normal :background bg-dim
                        :foreground text :height 0.92)
         (deus-set-face 'corfu-bar :background fg-dim)
-        (deus-set-face 'corfu-annotations :inherit nil :family deus-condensed-font
+        (deus-set-face 'corfu-annotations :inherit nil :family deus-font
                        :foreground annot :slant 'normal)
-        (deus-set-face 'eldoc-box-body :family deus-sans-font :weight 'regular :slant 'normal)
+        (deus-set-face 'eldoc-box-body :family deus-font :weight 'regular :slant 'normal)
         (deus-set-face 'child-frame-border :background border)
         (deus-set-face 'deus-tty-border :foreground border)
-        (deus-set-face 'which-key-key-face :family deus-condensed-font :inherit nil :foreground salient :weight 'bold)
+        (deus-set-face 'which-key-key-face :family deus-font :inherit nil :foreground salient :weight 'bold)
         (deus-set-face 'which-key-separator-face :inherit 'deus-faded)
-        (deus-set-face 'which-key-group-description-face :family deus-sans-font :inherit 'deus-strong)
-        (deus-set-face 'which-key-command-description-face :family deus-sans-font :inherit nil :foreground text)
+        (deus-set-face 'which-key-group-description-face :family deus-font :inherit 'deus-strong)
+        (deus-set-face 'which-key-command-description-face :family deus-font :inherit nil :foreground text)
         (deus-set-face 'which-key-note-face :inherit 'deus-faded)
         (deus-set-face 'which-key-special-key-face :inherit 'deus-faded)
         (setq pdf-view-midnight-colors (cons text bg-main))
@@ -604,7 +604,7 @@ both halves stay hollow with a center divider and transparent background."
         (deus-set-face 'dirvish-hl-line-inactive :inherit nil :background bg-dim :extend t)
         (dolist (face '(dirvish-file-size dirvish-file-time))
           (deus-set-face face :inherit 'deus-faded :foreground 'unspecified
-                         :family deus-condensed-font))
+                         :family deus-font))
         (dolist (face '(dirvish-subtree-state
                         dirvish-subtree-guide dirvish-collapse-dir-face
                         dirvish-collapse-empty-dir-face dirvish-inactive))
@@ -625,8 +625,8 @@ both halves stay hollow with a center divider and transparent background."
                        :foreground fg-dim)
         (deus-set-face 'dirvish-media-info-property-key
                           :inherit 'deus-faded :foreground 'unspecified
-                          :family deus-condensed-font :weight 'medium :slant 'normal))
-      (deus-set-face 'corfu-current :inherit nil :family deus-sans-font :slant 'normal
+                          :family deus-font :weight 'medium :slant 'normal))
+      (deus-set-face 'corfu-current :inherit nil :family deus-font :slant 'normal
                          :background selection :foreground text :weight 'bold)
       (deus-set-face 'corfu-border :background border)
       (deus-set-face 'completion-preview :inherit 'deus-faded :foreground 'unspecified)
@@ -653,13 +653,14 @@ both halves stay hollow with a center divider and transparent background."
         (deus-set-face face :family deus-italic-font :weight 'regular :slant 'italic))
       (dolist (face '(org-document-title
                       org-level-1 org-level-2 org-level-3 org-level-4
-                      org-level-5 org-level-6 org-level-7 org-level-8
-                      outline-1 outline-2 outline-3 outline-4
+                      org-level-5 org-level-6 org-level-7 org-level-8))
+        (deus-set-face face :family deus-sans-font))
+      (dolist (face '(outline-1 outline-2 outline-3 outline-4
                       outline-5 outline-6 outline-7 outline-8
                       markdown-header-face-1 markdown-header-face-2
                       markdown-header-face-3 markdown-header-face-4
                       markdown-header-face-5 markdown-header-face-6))
-        (deus-set-face face :family deus-serif-font))
+        (deus-set-face face :family deus-font))
       (dolist (face (face-list))
         (when (eq (face-attribute face :family nil) 'unspecified)
           (let* ((slant (face-attribute face :slant nil))
@@ -688,22 +689,14 @@ both halves stay hollow with a center divider and transparent background."
                           :foreground ,text :background unspecified
                           :weight bold))
                      'face-override-spec)
-      (deus-set-face 'nano-modeline-active :inherit nil :family deus-condensed-font
+      (deus-set-face 'nano-modeline-active :inherit nil :family deus-font
                          :foreground text :background 'unspecified :box nil)
-      (deus-set-face 'nano-modeline-inactive :inherit nil :family deus-condensed-font
+      (deus-set-face 'nano-modeline-inactive :inherit nil :family deus-font
                          :foreground faded :background 'unspecified :box nil)
-      (deus-set-face 'nano-modeline-status :inherit 'bold :family deus-condensed-font
+      (deus-set-face 'nano-modeline-status :inherit 'bold :family deus-font
                          :foreground (face-background 'default nil t) :background faded)
       (deus-set-face 'minibuffer-prompt :inherit 'deus-faded :foreground 'unspecified
                          :weight 'normal))))
-
-(defun deus-doc-buffer-font ()
-  "Render documentation buffers in IBM Plex Sans."
-  (face-remap-add-relative 'default :family deus-sans-font))
-
-(dolist (hook '(help-mode-hook helpful-mode-hook devdocs-mode-hook
-                Info-mode-hook Man-mode-hook eldoc-box-buffer-hook))
-  (add-hook hook #'deus-doc-buffer-font))
 
 (add-hook 'after-init-hook
           (lambda ()

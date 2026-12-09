@@ -3,6 +3,10 @@ let
 in {
   flake.modules.homeManager."noctalia" = {pkgs, ...}: {
     xdg.configFile."noctalia/10-shell.toml".source = (pkgs.formats.toml {}).generate "10-shell.toml" {
+      "accessibility" = {
+        "ui_scale" = 1.15;
+        "font_scale" = 1.05;
+      };
       "shell" = {
         "app_icon_color" = "on_surface";
         "avatar_path" = "${../../../../assets/avatar.jpg}";

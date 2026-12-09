@@ -81,7 +81,19 @@
     (dolist (face faces)
       (deus-reset-face face role)))
   (dolist (face '(org-block org-block-begin-line org-block-end-line))
-    (deus-set-face face :extend t)))
+    (deus-set-face face :extend t))
+  (dolist (face '(org-block org-block-begin-line org-block-end-line
+                  org-code org-verbatim org-table org-formula
+                  org-checkbox org-checkbox-statistics-todo
+                  org-checkbox-statistics-done org-meta-line
+                  org-document-info-keyword org-special-keyword
+                  org-property-value org-drawer org-date org-tag
+                  org-indent org-hide org-modern-symbol))
+    (deus-set-face face :family deus-font))
+  (dolist (face '(org-document-title
+                  org-level-1 org-level-2 org-level-3 org-level-4
+                  org-level-5 org-level-6 org-level-7 org-level-8))
+    (deus-set-face face :family deus-sans-font)))
 
 (add-hook 'enable-theme-functions #'deus-org-faces 95)
 
@@ -106,8 +118,12 @@
 (with-eval-after-load 'org-agenda
   (deus-org-faces))
 
+(with-eval-after-load 'org-modern
+  (deus-org-faces))
+
 (defun deus-org-setup-buffer ()
-  "Keep tables and progress cookies tidy when saving an Org buffer."
+  "Keep tables and progress cookies tidy and use Sans prose in Org buffers."
+  (variable-pitch-mode 1)
   (visual-wrap-prefix-mode 1)
   (add-hook 'before-save-hook #'deus-org-format-buffer nil t))
 

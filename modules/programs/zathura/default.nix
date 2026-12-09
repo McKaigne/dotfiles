@@ -14,7 +14,7 @@ in {
     programs.zathura = {
       enable = true;
       options = {
-        font = "${style.condensedFont} ${toString style.uiFontSize}";
+        font = "${style.sansFont} ${toString style.uiFontSize}";
         recolor = "true";
         recolor-keephue = "true";
         # Recolored pages take the glass background from the theme; pictures

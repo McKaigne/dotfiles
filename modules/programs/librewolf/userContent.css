@@ -1,18 +1,18 @@
 @-moz-document url-prefix("about:") {
   body {
-    font-family: "Maple Mono NF", monospace !important;
+    font-family: "@FONT@", sans-serif !important;
   }
 }
 
 @-moz-document url-prefix("moz-extension://") {
   body {
-    font-family: "Maple Mono NF", monospace !important;
-    font-size: 14px;
+    font-family: "@FONT@", sans-serif !important;
+    font-size: @UI_FONT_PX@px;
     /* Sidebery reads its font from this variable (default: system-ui). */
-    --general-font-family: "Maple Mono NF", monospace !important;
+    --general-font-family: "@FONT@", sans-serif !important;
   }
   #tridactyl-command-line, .TridactylCommandline, #tridactyl-input {
-    font-family: "Maple Mono NF", monospace !important;
+    font-family: "@MONO_FONT@", monospace !important;
   }
 }
 

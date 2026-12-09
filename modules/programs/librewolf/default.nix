@@ -290,8 +290,10 @@ in {
     m = import ../../appearance/_modus.nix;
     style = import ../../appearance/_style.nix;
     fillCss = file:
-      builtins.replaceStrings ["@FONT@" "@GLASS_PERCENT@" "@RADIUS@" "@BG@" "@FG@" "@CARD@" "@BORDER@" "@ACCENT@" "@ACTIVE@" "@INACTIVE@" "@SELECTED@" "@HOVER@"] [
+      builtins.replaceStrings ["@FONT@" "@MONO_FONT@" "@UI_FONT_PX@" "@GLASS_PERCENT@" "@RADIUS@" "@BG@" "@FG@" "@CARD@" "@BORDER@" "@ACCENT@" "@ACTIVE@" "@INACTIVE@" "@SELECTED@" "@HOVER@"] [
         style.sansFont
+        style.font
+        (toString (builtins.floor (style.uiFontSize * 96 / 72 + 0.5)))
         (toString (builtins.floor (style.opacity * 100)))
         (toString style.radius)
         m.bg-main
