@@ -15,6 +15,17 @@
   boldItalicFont = "Monaspace Krypton NF";
   iconFont = "Monaspace Neon NF";
 
+  # Font sizes (pt for native apps, px for web engines), matched to visual
+  # angles across hyde (31.5" 1080p @ 70cm, 96 DPI) and castor (15.6" 1080p @ 50cm, 141 DPI):
+  # - 10.5pt code/terminal: exact 14px grid on hyde, ~12.8-13.1' x-height (above 12' CPS)
+  # - 10pt UI chrome: compact menus/bars (~12.2-12.4' x-height, >16' ISO cap-height)
+  # - 16px web body / 15px web mono / 12px min: matches ISO ~21' sustained reading optimum
+  fontSize = 10.5;
+  uiFontSize = 10;
+  webFontSize = 16;
+  webMonoFontSize = 15;
+  webMinFontSize = 12;
+
   # Background translucency for the bar, panels, terminals and GTK apps. The
   # tint is Modus Vivendi Tinted's deep navy-black, so at 0.6 the wallpaper still shows as
   # a soft glow. Text and images stay opaque; the compositor blurs whatever

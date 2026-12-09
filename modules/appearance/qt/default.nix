@@ -45,8 +45,8 @@
       stylesheets=${qss}
 
       [Fonts]
-      fixed="${style.font},10,-1,5,50,0,0,0,0,0"
-      general="${style.sansFont},10,-1,5,50,0,0,0,0,0"
+      fixed="${style.font},${toString style.uiFontSize},-1,5,50,0,0,0,0,0"
+      general="${style.sansFont},${toString style.uiFontSize},-1,5,50,0,0,0,0,0"
     '';
 
     # KDE's color scheme, for Kirigami apps such as EasyEffects that read

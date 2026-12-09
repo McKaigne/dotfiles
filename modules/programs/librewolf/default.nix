@@ -260,6 +260,18 @@ in {
             Value = "monospace";
             Status = "locked";
           };
+          "font.size.variable.x-western" = {
+            Value = style.webFontSize;
+            Status = "locked";
+          };
+          "font.size.fixed.x-western" = {
+            Value = style.webMonoFontSize;
+            Status = "locked";
+          };
+          "font.minimum-size.x-western" = {
+            Value = style.webMinFontSize;
+            Status = "locked";
+          };
         };
       };
     };

@@ -8,10 +8,10 @@
       enable = true;
       settings = {
         main = {
-          font = "${style.font}:size=11:fontfeatures=${features}";
-          font-bold = "${style.boldFont}:weight=bold:size=11:fontfeatures=${features}";
-          font-italic = "${style.italicFont}:slant=italic:size=11:fontfeatures=${features}";
-          font-bold-italic = "${style.boldItalicFont}:weight=bold:slant=italic:size=11:fontfeatures=${features}";
+          font = "${style.font}:size=${toString style.fontSize}:fontfeatures=${features}";
+          font-bold = "${style.boldFont}:weight=bold:size=${toString style.fontSize}:fontfeatures=${features}";
+          font-italic = "${style.italicFont}:slant=italic:size=${toString style.fontSize}:fontfeatures=${features}";
+          font-bold-italic = "${style.boldItalicFont}:weight=bold:slant=italic:size=${toString style.fontSize}:fontfeatures=${features}";
           pad = "8x8";
           initial-color-theme = "dark";
         };

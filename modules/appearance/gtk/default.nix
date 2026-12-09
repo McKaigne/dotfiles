@@ -162,7 +162,7 @@
       };
       font = {
         name = style.font;
-        size = 10;
+        size = style.uiFontSize;
       };
       # libadwaita has no theme setting; its colors come from gtk.css below.
       gtk4.theme = null;

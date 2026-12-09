@@ -548,6 +548,7 @@
         (defvar deus-org-directory "${orgDir}/")
         (defvar deus-ghostel-module-directory "${ghostelDir}/")
         (defvar deus-font "${style.font}")
+        (defvar deus-font-size ${toString style.fontSize})
         (defvar deus-sans-font "${style.sansFont}")
         (defvar deus-serif-font "${style.serifFont}")
         (defvar deus-bold-font "${style.boldFont}")

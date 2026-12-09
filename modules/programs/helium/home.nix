@@ -11,8 +11,7 @@
         (oldAttrs.postFixup or "")
         + ''
           wrapProgram "$out/bin/helium" \
-            --add-flags "--enable-features=HeliumMiddleClickAutoscroll" \
-            --add-flags "--force-device-scale-factor=1.1"
+            --add-flags "--enable-features=HeliumMiddleClickAutoscroll"
         '';
     });
     widevine = "${pkgs.widevine-cdm}/share/google/chrome/WidevineCdm";

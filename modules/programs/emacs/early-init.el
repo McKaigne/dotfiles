@@ -20,5 +20,5 @@
 (menu-bar-mode -1)
 (tool-bar-mode -1)
 (scroll-bar-mode -1)
-(add-to-list 'default-frame-alist `(font . ,(format "%s-11" deus-font)))
+(add-to-list 'default-frame-alist `(font . ,(format "%s-%s" deus-font deus-font-size)))
 (setq-default mode-line-format nil)

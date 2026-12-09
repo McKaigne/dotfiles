@@ -324,9 +324,9 @@ unselected or read-only, the badge stays hollowed out with no background."
 (defun deus-svg-metrics ()
   "Return font metrics plist for status pills in the current window."
   (let* ((ch (+ (window-font-height) (or line-spacing 0)))
-         (pt (round (* (/ (face-attribute 'default :height nil t) 10.0)
-                       (/ (float (window-font-height)) (frame-char-height)))))
-         (info (font-info (format "%s-%d" deus-font pt)))
+         (pt (* (/ (face-attribute 'default :height nil t) 10.0)
+                (/ (float (window-font-height)) (frame-char-height))))
+         (info (font-info (format "%s-%.1f" deus-font pt)))
          (fsize (* (aref info 2) 0.78))
          (tcw (* (aref info 11) 0.84))
          (h (max 18 (round (* ch 0.96)))))
