@@ -153,6 +153,17 @@
                 (propertize status 'face status-face))
       (propertize (format " %s " status) 'face state-face))))
 
+(defun deus-modeline-badge (label)
+  "Return a single squircle SVG pill showing LABEL, matching `deus-modeline-status'."
+  (let* ((focused (not (eq (frame-focus-state) nil)))
+         (active (and focused (eq (get-buffer-window) nano-modeline--selected-window)))
+         (color (if active
+                    (or (deus-hex-color (face-foreground 'default nil t) 'fg-main) "#ffffff")
+                  (or (modus-themes-get-color-value 'fg-dim) "#989898"))))
+    (if (display-graphic-p)
+        (propertize label 'display (deus-svg-tag label color active))
+      (deus-tty-status nil label active))))
+
 (defun deus-modeline-status ()
   "Return the Meow state and buffer status (`RW', `**', `RO') in one squircle SVG pill.
 When this pane and frame are selected, the left half is solid white and the
@@ -261,6 +272,31 @@ right half stays transparent glass; when unselected, both halves stay hollow."
            '((nano-modeline-cursor-position)
              (nano-modeline-window-dedicated))))
 
+(defun deus-modeline-org-agenda ()
+  "Install the status line for `org-agenda-mode' with the squircle ORG pill."
+  (add-hook 'post-command-hook #'force-mode-line-update nil t)
+  (funcall nano-modeline-position
+           '((deus-modeline-badge "ORG") " "
+             (nano-modeline-buffer-name "Agenda"))
+           '((nano-modeline-org-agenda-date) " "
+             (nano-modeline-window-dedicated))))
+
+(defun deus-modeline-org-capture ()
+  "Install the status line for `org-capture-mode' with the squircle ORG pill."
+  (funcall nano-modeline-position
+           '((deus-modeline-badge "ORG") " "
+             (nano-modeline-buffer-name "Capture") " "
+             (nano-modeline-org-capture-description))
+           `((lambda () (propertize "C-c C-c save · C-c C-k cancel "
+                                    'face (nano-modeline-face 'secondary)))
+             (nano-modeline-window-dedicated))))
+
+(defun deus-nano-modeline-buffer-status (&optional status _padding)
+  "Render `nano-modeline-buffer-status' using the transparent squircle SVG pill."
+  (if status
+      (deus-modeline-badge status)
+    (deus-modeline-status)))
+
 (setq-default mode-line-format nil)
 
 (use-package nano-modeline
@@ -287,9 +323,10 @@ right half stays transparent glass; when unselected, both halves stay hollow."
          (org-mode . deus-modeline-org)
          (pdf-view-mode . deus-modeline-pdf)
          (deus-sheet-mode . deus-modeline-sheet)
-         (org-agenda-mode . nano-modeline-org-agenda-mode)
-         (org-capture-mode . nano-modeline-org-capture-mode))
+         (org-agenda-mode . deus-modeline-org-agenda)
+         (org-capture-mode . deus-modeline-org-capture))
   :config
+  (advice-add 'nano-modeline-buffer-status :override #'deus-nano-modeline-buffer-status)
   (deus-modeline-text t))
 
 (defface deus-faded
@@ -391,7 +428,7 @@ Optional FONT-FAMILY overrides `deus-font'.  ARGS are forwarded to `svg-lib-tag'
                 (fsize (plist-get m :fsize))
                 (tcw (plist-get m :tcw))
                 (w (max 28 (round (+ (* (length label) tcw) 14))))
-                (r 5)
+                (r 5.5)
                 (page (or (deus-hex-color (face-background 'default nil t) 'bg-main) "#0d0e1c"))
                 (svg (svg-create (* w 2) (* h 2)
                                  :viewBox (format "0 0 %d %d" w h))))
@@ -982,7 +1019,10 @@ terminal's own background, so it gets the theme's for the derivation."
 
 (setq scroll-margin 8
       scroll-conservatively 101
-      scroll-preserve-screen-position t)
+      scroll-preserve-screen-position t
+      auto-window-vscroll nil
+      fast-but-imprecise-scrolling t
+      redisplay-skip-fontification-on-input t)
 
 (defun deus-free-scroll ()
   "Let point reach every line of this buffer's window."

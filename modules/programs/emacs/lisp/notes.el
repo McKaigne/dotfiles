@@ -93,7 +93,13 @@
   (dolist (face '(org-document-title
                   org-level-1 org-level-2 org-level-3 org-level-4
                   org-level-5 org-level-6 org-level-7 org-level-8))
-    (deus-set-face face :family deus-sans-font)))
+    (deus-set-face face :family deus-sans-font))
+  (deus-set-face 'org-agenda-structure :inherit 'deus-strong :family deus-font
+                 :weight 'bold :height 1.12)
+  (dolist (face '(org-agenda-date org-agenda-date-today))
+    (deus-set-face face :family deus-font))
+  (deus-set-face 'org-super-agenda-header :inherit 'deus-strong :family deus-font
+                 :weight 'semibold :height 1.0))
 
 (add-hook 'enable-theme-functions #'deus-org-faces 95)
 
@@ -346,10 +352,26 @@ Use `S-TAB' for global cycling."
 (use-package org-appear
   :hook (org-mode . org-appear-mode)
   :custom
+  (org-appear-trigger 'manual)
   (org-appear-autolinks t)
   (org-appear-autoemphasis t)
   (org-appear-autoentities t)
-  (org-appear-inside-latex t))
+  (org-appear-inside-latex t)
+  :config
+  (defun deus-org-appear-meow-sync ()
+    "Enable `org-appear' auto-reveal only while editing in Meow insert state."
+    (if org-appear-mode
+        (progn
+          (add-hook 'meow-insert-enter-hook #'org-appear-manual-start nil t)
+          (add-hook 'meow-insert-exit-hook #'org-appear-manual-stop nil t))
+      (remove-hook 'meow-insert-enter-hook #'org-appear-manual-start t)
+      (remove-hook 'meow-insert-exit-hook #'org-appear-manual-stop t)))
+  (add-hook 'org-appear-mode-hook #'deus-org-appear-meow-sync)
+  ;; Sync any buffer whose `org-appear-mode' autoload triggered this `:config'.
+  (dolist (buf (buffer-list))
+    (with-current-buffer buf
+      (when (bound-and-true-p org-appear-mode)
+        (deus-org-appear-meow-sync)))))
 
 (use-package org-tidy
   :hook (org-mode . org-tidy-mode)
@@ -359,7 +381,7 @@ Use `S-TAB' for global cycling."
 
 (with-eval-after-load 'org-agenda
   (setq org-agenda-tags-column 0
-        org-agenda-block-separator ?─
+        org-agenda-block-separator (propertize (make-string 72 ?─) 'face 'deus-faded)
         org-agenda-start-with-log-mode nil
         org-agenda-skip-scheduled-if-done t
         org-agenda-skip-deadline-if-done t
@@ -386,7 +408,8 @@ Use `S-TAB' for global cycling."
   (org-super-agenda-header-prefix "  ")
   (org-super-agenda-groups nil)
   :config
-  (set-face-attribute 'org-super-agenda-header nil :inherit 'org-level-1)
+  (set-face-attribute 'org-super-agenda-header nil :inherit 'deus-strong
+                      :family deus-font :weight 'semibold :height 1.0)
   (org-super-agenda-mode 1))
 
 (defvar deus-agenda-inbox-block
