@@ -393,7 +393,9 @@ wrap in a tag, a function call or bold markup."
   (which-key-separator "  ·  ")
   (which-key-prefix-prefix "+ ")
   (which-key-show-prefix 'top)
-  (which-key-side-window-max-height 0.5)
+  (which-key-allow-imprecise-window-fit nil)
+  (which-key-side-window-max-height 0.35)
+  :hook (which-key-init-buffer . deus-dense-line-spacing)
   :config
   (add-to-list 'which-key-replacement-alist
                '((nil . "\\`meow-digit-argument\\'") . t))

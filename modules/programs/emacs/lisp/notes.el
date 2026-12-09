@@ -108,7 +108,6 @@
 
 (defun deus-org-setup-buffer ()
   "Keep tables and progress cookies tidy when saving an Org buffer."
-  (setq-local line-spacing 0.1)
   (visual-wrap-prefix-mode 1)
   (add-hook 'before-save-hook #'deus-org-format-buffer nil t))
 

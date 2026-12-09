@@ -1,5 +1,9 @@
 {
-  flake.modules.homeManager.foot = {lib, ...}: let
+  flake.modules.homeManager.foot = {
+    config,
+    lib,
+    ...
+  }: let
     style = import ../../appearance/_style.nix;
     m = import ../../appearance/_modus.nix;
     features = "calt,liga,ss01,ss02,ss03,ss04,ss05,ss06,ss07,ss08,ss09,ss10";
@@ -12,7 +16,15 @@
           font-bold = "${style.boldFont}:weight=bold:size=${toString style.fontSize}:fontfeatures=${features}";
           font-italic = "${style.italicFont}:slant=italic:size=${toString style.fontSize}:fontfeatures=${features}";
           font-bold-italic = "${style.boldItalicFont}:weight=bold:slant=italic:size=${toString style.fontSize}:fontfeatures=${features}";
-          pad = "8x8";
+          line-height = "14.2";
+          letter-spacing = 0;
+          box-drawings-uses-font-glyphs = "no";
+          dpi-aware =
+            if config.workstation.hostname == "castor"
+            then "yes"
+            else "no";
+          gamma-correct-blending = "yes";
+          pad = "12x12";
           initial-color-theme = "dark";
         };
         scrollback.lines = 10000;

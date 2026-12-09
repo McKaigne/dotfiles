@@ -5,7 +5,26 @@
 (defconst deus-popup-alpha 92
   "Background opacity percentage for floating popups and child frames.")
 (set-fringe-mode '(6 . 0))
-(setq-default line-spacing 0.12)
+(setq-default line-spacing 0.10)
+(setq x-underline-at-descent-line t
+      underline-minimum-offset 2)
+
+(defun deus-prose-line-spacing ()
+  "Use editorial leading (~1.52x em) in long-form prose and documentation."
+  (setq-local line-spacing 0.22))
+
+(dolist (hook '(org-mode-hook markdown-mode-hook nov-mode-hook
+                help-mode-hook helpful-mode-hook devdocs-mode-hook
+                Info-mode-hook Man-mode-hook))
+  (add-hook hook #'deus-prose-line-spacing))
+
+(defun deus-dense-line-spacing ()
+  "Use tighter leading (~1.32x em) in scannable lists, tables, and prompts."
+  (setq-local line-spacing 0.06))
+
+(dolist (hook '(dired-mode-hook csv-mode-hook deus-sheet-mode-hook
+                sqlite-mode-hook minibuffer-setup-hook))
+  (add-hook hook #'deus-dense-line-spacing))
 
 (set-face-attribute 'default nil :family deus-font :weight 'regular)
 (set-face-attribute 'fixed-pitch nil :family deus-font)
