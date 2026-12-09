@@ -177,12 +177,13 @@
     deusSplashes = pkgs.runCommand "deus-splashes" {} (''
       mkdir $out
     '' + lib.concatMapAttrsStringSep "\n" (name: hash: ''
-      ${pkgs.emacs-pgtk}/bin/emacs -Q --batch -l ${./_deus-splash.el} ${pkgs.fetchurl {
+      ${pkgs.python3}/bin/python3 ${./_deus-splash-loop.py} ${pkgs.fetchurl {
         url = "https://raw.githubusercontent.com/amansingh-afk/milli-splashes/fdc14c7908378262fc8ef1eef08e4d9d4b1367f9/splashes/${name}.lua";
         inherit hash;
-      }} '${modus.bg-active}' '${modus.fg-dim}' $out/${name}.eld
+      }} ${name}.looped.lua
+      ${pkgs.emacs-pgtk}/bin/emacs -Q --batch -l ${./_deus-splash.el} ${name}.looped.lua '${modus.bg-active}' '${modus.fg-dim}' $out/${name}.eld
     '') {
-      shader = "sha256-dmCjb6AuFV4Y76qpB6i1NaeFhmiYBZ1NFvpvCUz6JtU=";
+      lights = "sha256-F7VB4CwLVGBwTu/g23V1qpMkNsHQZthn1hPGckrYLrM=";
     });
   in {
     programs.emacs = {
