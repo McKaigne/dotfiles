@@ -81,12 +81,12 @@ in {
       functions.fish_user_key_bindings.body = builtins.readFile ./data/fish_user_key_bindings.fish;
     };
 
-    # Starship's Pure preset, unchanged: plain coloured text, no segment
+    # Starship's Jetpack preset, unchanged: plain coloured text, no segment
     # backgrounds, so it reads the same in foot and Emacs terminals.
     programs.starship = {
       enable = true;
       enableTransience = true;
-      settings = builtins.fromTOML (builtins.readFile ./data/pure.toml);
+      settings = builtins.fromTOML (builtins.readFile ./data/jetpack.toml);
     };
 
     # fish_variables must be writable; a nix-store symlink breaks universal var updates
