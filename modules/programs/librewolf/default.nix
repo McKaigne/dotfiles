@@ -269,7 +269,6 @@ in {
     pkgs,
     ...
   }: let
-    ff = pkgs.firefox-addons;
     # The chrome sheets take their colors from Modus Vivendi and their glass
     # percentage from the shared style.
     m = import ../../appearance/_modus.nix;
@@ -394,26 +393,36 @@ in {
     # Import once in Dark Reader: Settings, Manage settings, Import settings.
     xdg.configFile."darkreader/modus-vivendi.json".text = darkreaderSettings;
 
+    # Clean up stale .xpi.backup / .xpi.hm-backup files left behind when
+    # Home Manager previously forced XPI symlinks over auto-updated addons.
+    home.activation.librewolfRepairExtensions = lib.hm.dag.entryAfter ["linkGeneration"] ''
+      extDir="$HOME/.librewolf/default/extensions"
+      if [ -d "$extDir" ]; then
+        for bak in "$extDir"/*.xpi.backup; do
+          [ -e "$bak" ] || continue
+          target="''${bak%.backup}"
+          if [ ! -e "$target" ]; then
+            $DRY_RUN_CMD mv -f "$bak" "$target"
+          else
+            $DRY_RUN_CMD rm -f "$bak"
+          fi
+        done
+        for hmbak in "$extDir"/*.xpi.hm-backup; do
+          [ -e "$hmbak" ] || continue
+          $DRY_RUN_CMD rm -f "$hmbak"
+        done
+      fi
+    '';
+
     programs.librewolf = {
       enable = true;
       profiles.default = {
         id = 0;
         name = "default";
         isDefault = true;
-        extensions = {
-          force = true;
-          packages = [
-            ff.ublock-origin
-            ff.bitwarden
-            ff.mal-sync
-            ff.sponsorblock
-            ff.tridactyl
-            ff.sidebery
-            ff.darkreader
-            ff.stylus
-            ff.enhancer-for-youtube
-          ];
-        };
+        # Extensions are force-installed via NixOS policies.json
+        # (ExtensionSettings) so LibreWolf manages and updates .xpi files
+        # natively without Home Manager symlink version mismatches.
         # Google by default (@g); Brave stays available via @b.
         search = {
           force = true;
