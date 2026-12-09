@@ -53,6 +53,9 @@ in {
           "radius" = style.radius;
           "background_opacity" = style.opacity;
           "compositor_blur" = true;
+          # Match accessibility.ui_scale (1.15) and ~17px code/panel text cleanly.
+          "scale" = 1.15;
+          "thickness" = 38;
           "padding" = 18;
           "widget_spacing" = 10;
         };
