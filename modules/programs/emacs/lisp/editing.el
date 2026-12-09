@@ -299,6 +299,8 @@ wrap in a tag, a function call or bold markup."
   (meow-use-dynamic-face-color nil)
   (meow-cheatsheet-physical-layout meow-cheatsheet-physical-layout-ansi)
   (meow-expand-hint-remove-delay 1.5)
+  (meow-expand-hint-counts
+   '((word . 10) (line . 10) (block . 10) (find . 10) (till . 10) (symbol . 10)))
   (meow-keypad-describe-delay 0.4)
   :config
   (meow-setup)
@@ -306,7 +308,7 @@ wrap in a tag, a function call or bold markup."
         meow--kbd-join-sexp #'ignore
         meow-cursor-type-normal 'box
         meow-cursor-type-insert 'bar
-        meow-cursor-type-motion 'box
+        meow-cursor-type-motion 'hbar
         meow-cursor-type-keypad 'box
         meow-cursor-type-beacon 'box)
   (dolist (entry '((ghostel-mode . insert)
@@ -337,9 +339,9 @@ wrap in a tag, a function call or bold markup."
 (defun deus-tty-cursor-sequence (buffer)
   "Return the DECSCUSR escape sequence for BUFFER's current Meow state."
   (with-current-buffer buffer
-    (if (bound-and-true-p meow-insert-mode)
-        "\e[6 q"  ; steady bar
-      "\e[2 q"))) ; steady block
+    (cond ((bound-and-true-p meow-insert-mode) "\e[6 q") ; steady bar
+          ((bound-and-true-p meow-motion-mode) "\e[4 q") ; steady hbar
+          (t "\e[2 q"))))                                ; steady block
 
 (defun deus-tty-update-cursor (&optional frame)
   "Sync the terminal cursor shape to Meow's state on TTY FRAME."

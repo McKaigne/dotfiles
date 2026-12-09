@@ -123,31 +123,54 @@
   (spacious-padding-mode 1))
 
 (defun deus-meow-state ()
-  "Return the Meow state as a status label, or nil outside Meow."
-  (when (bound-and-true-p meow--current-state)
-    (upcase (symbol-name meow--current-state))))
+  "Return a 3-letter label for the active Meow state, or nil outside Meow."
+  (when-let* ((state (bound-and-true-p meow--current-state)))
+    (pcase state
+      ('normal "NOR")
+      ('insert "INS")
+      ('motion "MTN")
+      ('keypad "KPD")
+      ('beacon "BCN")
+      (_ (let ((name (symbol-name state)))
+           (upcase (substring name 0 (min 3 (length name)))))))))
 
-(defun deus-modeline-status ()
-  "Return the NANO buffer status badge (`RW', `**', `RO') for GUI and TTY.
-No mode name is shown here: cursor color and shape show the active Meow state.
-When this pane and frame are selected, editable buffers are filled; when
-unselected or read-only, the badge stays hollowed out with no background."
-  (let* ((status (cond (buffer-read-only "RO") ((buffer-modified-p) "**") (t "RW")))
-         (focused (not (eq (frame-focus-state) nil)))
-         (active (and focused (eq (get-buffer-window) nano-modeline--selected-window)))
-         (bg-main (or (deus-hex-color (face-background 'default nil t) 'bg-main) "#0d0e1c"))
+(defun deus-tty-status (state status active)
+  "Return a plain-text fallback badge for STATE and STATUS in TTY frames."
+  (let* ((bg-main (or (deus-hex-color (face-background 'default nil t) 'bg-main) "#0d0e1c"))
+         (bg-dim (or (modus-themes-get-color-value 'bg-dim) "#1d2235"))
          (fg-main (or (deus-hex-color (face-foreground 'default nil t) 'fg-main) "#ffffff"))
          (fg-dim (or (modus-themes-get-color-value 'fg-dim) "#989898"))
-         (face (cond ((and active (not buffer-read-only))
-                      `(:family ,deus-condensed-font :background ,fg-main
-                        :foreground ,bg-main :weight bold))
-                     (active
-                      `(:family ,deus-condensed-font :background unspecified
-                        :foreground ,fg-main :weight semibold))
-                     (t
-                      `(:family ,deus-condensed-font :background unspecified
-                        :foreground ,fg-dim :weight semibold)))))
-    (propertize (format " %s " status) 'face face)))
+         (state-face (if active
+                         `(:family ,deus-condensed-font :background ,fg-main
+                           :foreground ,bg-main :weight bold)
+                       `(:family ,deus-condensed-font :background ,bg-dim
+                         :foreground ,fg-dim)))
+         (status-face (cond ((equal status "**") '(:inherit deus-popout :weight bold))
+                            (t `(:inherit deus-faded :family ,deus-condensed-font)))))
+    (if state
+        (concat (propertize (format " %s " state) 'face state-face)
+                " "
+                (propertize status 'face status-face))
+      (propertize (format " %s " status) 'face state-face))))
+
+(defun deus-modeline-status ()
+  "Return the Meow state and buffer status (`RW', `**', `RO') in one squircle SVG pill.
+When this pane and frame are selected, the left half is solid white and the
+right half stays transparent glass; when unselected, both halves stay hollow."
+  (let* ((state (deus-meow-state))
+         (status (cond (buffer-read-only "RO") ((buffer-modified-p) "**") (t "RW")))
+         (focused (not (eq (frame-focus-state) nil)))
+         (active (and focused (eq (get-buffer-window) nano-modeline--selected-window)))
+         (color (if active
+                    (or (deus-hex-color (face-foreground 'default nil t) 'fg-main) "#ffffff")
+                  (or (modus-themes-get-color-value 'fg-dim) "#989898"))))
+    (cond ((not (display-graphic-p))
+           (deus-tty-status state status active))
+          (state
+           (propertize (concat state status) 'display
+                       (deus-svg-joined state status color active)))
+          (t
+           (propertize status 'display (deus-svg-tag status color active))))))
 
 (defun deus-refresh-header-on-focus ()
   "Redraw header-line status pills when frame focus changes."
@@ -349,7 +372,7 @@ unselected or read-only, the badge stays hollowed out with no background."
          (info (font-info (format "%s-%.1f" deus-condensed-font pt)))
          (fsize (* (aref info 2) 0.78))
          (tcw (* (aref info 11) 0.84))
-         (h (max 18 (round (* ch 0.96)))))
+         (h (max 19 (round (* ch 0.96)))))
     (list :h h :fsize fsize :tcw tcw)))
 
 (defun deus-svg-tag (label color &optional filled font-family &rest args)
@@ -368,8 +391,8 @@ Optional FONT-FAMILY overrides `deus-condensed-font'.  ARGS are forwarded to `sv
                 (fsize (plist-get m :fsize))
                 (tcw (plist-get m :tcw))
                 (w (max 28 (round (+ (* (length label) tcw) 14))))
-                (r 4)
-                (page (deus-hex-color (face-background 'default nil t) 'bg-main))
+                (r 5)
+                (page (or (deus-hex-color (face-background 'default nil t) 'bg-main) "#0d0e1c"))
                 (svg (svg-create w h)))
            (if filled
                (svg-rectangle svg 0 0 w h :fill color :rx r)
@@ -385,7 +408,7 @@ Optional FONT-FAMILY overrides `deus-condensed-font'.  ARGS are forwarded to `sv
                      :dominant-baseline "central"
                      :fill (if filled page color)
                      :x (/ w 2.0) :y (+ (/ h 2.0) 0.5))
-           (svg-image svg :ascent 'center)))))))
+           (svg-image svg :ascent 'center :mask 'heuristic)))))))
 
 (defun deus-svg-dom (image)
   "Return the svg document of IMAGE."
@@ -394,9 +417,9 @@ Optional FONT-FAMILY overrides `deus-condensed-font'.  ARGS are forwarded to `sv
     (car (xml-parse-region (point-min) (point-max)))))
 
 (defun deus-svg-joined (left right color &optional left-filled)
-  "Return one pill in COLOR, transparent-hollow or filled on LEFT.
+  "Return one squircle pill in COLOR, transparent-hollow or filled on LEFT.
 When LEFT-FILLED is non-nil, LEFT is filled and RIGHT is hollow; when nil,
-both halves are hollow with a center divider and no background behind."
+both halves stay hollow with a center divider and transparent background."
   (deus-svg-cached
    (list 'joined left right color (and left-filled t))
    (lambda ()
@@ -405,13 +428,14 @@ both halves are hollow with a center divider and no background behind."
             (h (plist-get m :h))
             (fsize (plist-get m :fsize))
             (tcw (plist-get m :tcw))
-            (left-w (max 34 (round (+ (* (length left) tcw) 16))))
+            (left-w (max 34 (round (+ (* (length left) tcw) 14))))
             (right-w (max 28 (round (+ (* (length right) tcw) 14))))
             (total-w (+ left-w right-w))
-            (r 4)
-            (page (deus-hex-color (face-background 'default nil t) 'bg-main))
+            (r 5.5)
+            (page (or (deus-hex-color (face-background 'default nil t) 'bg-main) "#0d0e1c"))
             (stroke-color (if left-filled color
                             (or (modus-themes-get-color-value 'border) color)))
+            (stroke-alpha (if left-filled "0.85" "0.55"))
             (svg (svg-create total-w h)))
        (when left-filled
          (dom-append-child
@@ -423,11 +447,11 @@ both halves are hollow with a center divider and no background behind."
                       (stroke . "none")))))
        (svg-rectangle svg 0.5 0.5 (- total-w 1.0) (- h 1.0)
                       :fill "none" :stroke stroke-color :stroke-width 1
-                      :stroke-opacity (if left-filled "0.75" "0.85")
+                      :stroke-opacity stroke-alpha
                       :rx (- r 0.5))
        (unless left-filled
          (svg-line svg (+ left-w 0.5) 0.5 (+ left-w 0.5) (- h 0.5)
-                   :stroke stroke-color :stroke-width 1 :stroke-opacity "0.85"))
+                   :stroke stroke-color :stroke-width 1 :stroke-opacity stroke-alpha))
        (svg-text svg left
                  :font-family deus-condensed-font
                  :font-weight (if left-filled 700 600)
@@ -446,7 +470,7 @@ both halves are hollow with a center divider and no background behind."
                  :dominant-baseline "central"
                  :fill color
                  :x (+ left-w (/ right-w 2.0)) :y (+ (/ h 2.0) 0.5))
-       (svg-image svg :ascent 'center)))))
+       (svg-image svg :ascent 'center :mask 'heuristic)))))
 
 (defun deus-svg-progress (text value color)
   "Return a progress bar filled to VALUE joined to a tag showing TEXT, in COLOR."
@@ -550,16 +574,22 @@ both halves are hollow with a center divider and no background behind."
         (dolist (face '(meow-position-highlight-number
                         meow-position-highlight-number-1
                         meow-position-highlight-reverse-number-1))
-          (deus-set-face face :inherit nil :background blue-cooler
-                            :foreground bg-main :weight 'bold))
+          (deus-set-face face :inherit nil :family deus-condensed-font
+                            :background bg-dim :foreground text :weight 'semibold
+                            :height 0.92
+                            :box (list :line-width '(-1 . -1) :color blue-cooler)))
         (dolist (face '(meow-position-highlight-number-2
                         meow-position-highlight-reverse-number-2))
-          (deus-set-face face :inherit nil :background blue-warmer
-                            :foreground bg-main :weight 'bold))
+          (deus-set-face face :inherit nil :family deus-condensed-font
+                            :background bg-dim :foreground blue-warmer :weight 'semibold
+                            :height 0.92
+                            :box (list :line-width '(-1 . -1) :color (or border subtle))))
         (dolist (face '(meow-position-highlight-number-3
                         meow-position-highlight-reverse-number-3))
-          (deus-set-face face :inherit nil :background selection
-                            :foreground text :weight 'bold))
+          (deus-set-face face :inherit nil :family deus-condensed-font
+                            :background bg-dim :foreground fg-dim :weight 'regular
+                            :height 0.92
+                            :box (list :line-width '(-1 . -1) :color (or border subtle))))
         (deus-set-face 'meow-region-cursor-1 :inherit nil :background bg-blue-intense
                           :foreground text)
         (deus-set-face 'meow-region-cursor-2 :inherit nil :background selection

@@ -3,10 +3,50 @@
 (setq ghostel-module-directory deus-ghostel-module-directory
       ghostel-module-auto-install nil)
 
+(defvar deus--ghostel-syncing nil
+  "Non-nil while syncing Ghostel input mode and Meow state.")
+
+(defun deus-ghostel-on-insert-enter ()
+  "Switch Ghostel to live terminal input and bar cursor in Meow insert state."
+  (when (and (not deus--ghostel-syncing) (derived-mode-p 'ghostel-mode))
+    (let ((deus--ghostel-syncing t))
+      (when (fboundp 'ghostel--terminal-input-mode-p)
+        (unless (ghostel--terminal-input-mode-p)
+          (ghostel-semi-char-mode)))
+      (when (fboundp 'meow--update-cursor)
+        (meow--update-cursor)))))
+
+(defun deus-ghostel-on-insert-exit ()
+  "Switch Ghostel to read-only Emacs mode outside Meow insert state."
+  (when (and (not deus--ghostel-syncing) (derived-mode-p 'ghostel-mode))
+    (let ((deus--ghostel-syncing t))
+      (when (fboundp 'ghostel--terminal-input-mode-p)
+        (when (ghostel--terminal-input-mode-p)
+          (ghostel-emacs-mode)))
+      (when (fboundp 'meow--update-cursor)
+        (meow--update-cursor)))))
+
+(defun deus-ghostel-on-readonly-enter ()
+  "Exit Meow insert state if Ghostel enters read-only mode externally."
+  (when (and (not deus--ghostel-syncing)
+             (derived-mode-p 'ghostel-mode)
+             (bound-and-true-p meow-insert-mode))
+    (let ((deus--ghostel-syncing t))
+      (meow--switch-state 'normal))))
+
+(defun deus-ghostel-sync-cursor (&rest _)
+  "Keep Meow's state-derived cursor shape authoritative inside Ghostel."
+  (when (and (derived-mode-p 'ghostel-mode)
+             (bound-and-true-p meow-mode)
+             (fboundp 'meow--update-cursor))
+    (meow--update-cursor)))
+
 (use-package ghostel
   :commands (ghostel ghostel-project ghostel-create)
   :custom
   (ghostel-ignore-cursor-change t)
+  (ghostel-readonly-fast-exit nil)
+  (ghostel-readonly-default-mode 'emacs)
   (ghostel-keymap-exceptions
    '("C-c" "C-x" "C-u" "C-h" "M-x" "M-:" "C-\\"
      "C-." "M-SPC" "M-<up>" "M-<down>" "M-<left>" "M-<right>"))
@@ -15,12 +55,15 @@
   (add-hook 'ghostel-mode-hook
             (lambda ()
               (setq-local line-spacing 0)
+              (add-hook 'meow-insert-enter-hook #'deus-ghostel-on-insert-enter nil t)
+              (add-hook 'meow-insert-exit-hook #'deus-ghostel-on-insert-exit nil t)
               (when (bound-and-true-p meow-mode)
-                (meow--update-cursor))))
-  (advice-add 'ghostel--leave-readonly-state :after
-              (lambda (&rest _)
-                (when (bound-and-true-p meow-mode)
-                  (meow--update-cursor))))
+                (if (bound-and-true-p meow-insert-mode)
+                    (deus-ghostel-on-insert-enter)
+                  (deus-ghostel-on-insert-exit)))))
+  (add-hook 'ghostel-readonly-enter-hook #'deus-ghostel-on-readonly-enter)
+  (advice-add 'ghostel--enter-readonly-state :after #'deus-ghostel-sync-cursor)
+  (advice-add 'ghostel--leave-readonly-state :after #'deus-ghostel-sync-cursor)
   (add-hook 'ghostel-exit-functions #'deus-terminal-popup-exit))
 
 (defvar-local deus-terminal-popup nil)
