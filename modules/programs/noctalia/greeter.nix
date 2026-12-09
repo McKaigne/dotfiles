@@ -5,8 +5,8 @@
     lib,
     ...
   }: let
-    desktops = import ../desktops/_metadata.nix;
-    m = import ../appearance/_modus.nix;
+    desktops = import ../../desktops/_metadata.nix;
+    m = import ../../appearance/_modus.nix;
     greeterSession = desktops.greeterSession config.workstation.desktop;
 
     noctaliaGreeter = pkgs.noctalia-greeter.overrideAttrs (old: {
@@ -32,7 +32,7 @@
         scheme = "Synced";
         password_style = "random";
         hide_logo = true;
-        font_family = (import ../appearance/_style.nix).font;
+        font_family = (import ../../appearance/_style.nix).font;
         # Modus Vivendi; a declared palette wins over the synced one.
         palette = {
           primary = m.accent;

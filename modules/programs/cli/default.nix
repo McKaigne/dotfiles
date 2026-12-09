@@ -34,7 +34,7 @@ in {
     pkgs,
     ...
   }: let
-    m = import ../appearance/_modus.nix;
+    m = import ../../appearance/_modus.nix;
     # A TextMate theme for bat with modus-vivendi's code colors.
     scope = name: scope: settings: {inherit name scope settings;};
     batTheme = lib.generators.toPlist {escape = true;} {

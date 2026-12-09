@@ -1,6 +1,6 @@
 {
   flake.modules.homeManager.imv = let
-    m = import ../appearance/_modus.nix;
+    m = import ../../appearance/_modus.nix;
   in {
     programs.imv = {
       enable = true;

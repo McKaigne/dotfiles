@@ -4,7 +4,7 @@
     lib,
     ...
   }: let
-    keys = import ./_deploy_keys.nix;
+    keys = import ./_keys.nix;
     tailscaleCidr = "100.64.0.0/10,fd7a:115c:a1e0::/48";
     deployKeyLines =
       lib.mapAttrsToList (
@@ -15,7 +15,7 @@
     assertions = [
       {
         assertion = !lib.hasInfix "AAAA..." (builtins.toJSON keys);
-        message = "Deploy keys in _deploy_keys.nix must contain real keys, not placeholders.";
+        message = "Deploy keys in deploy/_keys.nix must contain real keys, not placeholders.";
       }
       {
         assertion = !config.services.openssh.openFirewall;

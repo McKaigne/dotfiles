@@ -5,7 +5,7 @@
     config,
     ...
   }: let
-    m = import ../appearance/_modus.nix;
+    m = import ../../appearance/_modus.nix;
     gradient = name: start: mid: end: ''
       theme[${name}_start]="${start}"
       theme[${name}_mid]="${mid}"

@@ -1,7 +1,7 @@
 {
   flake.modules.homeManager.foot = {lib, ...}: let
-    style = import ../appearance/_style.nix;
-    m = import ../appearance/_modus.nix;
+    style = import ../../appearance/_style.nix;
+    m = import ../../appearance/_modus.nix;
   in {
     programs.foot = {
       enable = true;

@@ -8,7 +8,7 @@ in {
     services.locate.enable = true;
   };
   flake.modules.homeManager.user-workstation = {config, ...}: let
-    avatar = ../../../avatar.jpg;
+    avatar = ../../../assets/avatar.jpg;
   in {
     imports = with m.homeManager; [
       emacs

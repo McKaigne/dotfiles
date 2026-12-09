@@ -156,7 +156,7 @@ in {
         })
         types);
     pcmanfm = "pcmanfm.desktop";
-    m = import ../appearance/_modus.nix;
+    m = import ../../appearance/_modus.nix;
     # A little clearer than foot's style.opacity (0.6): its big empty panes
     # read as more solid than a terminal's text at the same tint.
     glass = m.rgba m.bg-main 0.45;

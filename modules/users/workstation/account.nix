@@ -1,7 +1,7 @@
 {
   flake.modules.nixos."user-workstation" = {config, ...}: let
     user = config.workstation.username;
-    avatar = ../../../avatar.jpg;
+    avatar = ../../../assets/avatar.jpg;
   in {
     users.groups.i2c = {};
 

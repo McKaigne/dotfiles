@@ -13,7 +13,7 @@ in {
   # theme is selected by file, not id). titlebar=system drops OnlyOffice's own
   # window buttons; Umbriel draws no title bar, so the window has none.
   flake.modules.homeManager.onlyoffice = {lib, ...}: let
-    m = import ../appearance/_modus.nix;
+    m = import ../../appearance/_modus.nix;
     roles = {
       primary = m.accent;
       on_primary = m.on-accent;
@@ -56,7 +56,7 @@ in {
       roles);
     theme =
       builtins.replaceStrings (map (f: f.from) fills) (map (f: f.to) fills)
-      (builtins.readFile ./onlyoffice-uitheme.json);
+      (builtins.readFile ./uitheme.json);
   in {
     xdg.configFile."onlyoffice/DesktopEditors.conf" = {
       text = ''
@@ -68,7 +68,7 @@ in {
     };
 
     xdg.dataFile."onlyoffice/desktopeditors/uithemes/modus-vivendi.json".text =
-      assert lib.assertMsg (!lib.hasInfix "{{" theme) "onlyoffice-uitheme.json has an unfilled color";
+      assert lib.assertMsg (!lib.hasInfix "{{" theme) "uitheme.json has an unfilled color";
         theme;
   };
 }

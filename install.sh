@@ -191,5 +191,5 @@ cat <<EOF
   - sudo tailscale up            join the tailnet (ssh and Syncthing ride on it)
   - cd /etc/nixos && git diff    review the regenerated hardware.nix, then commit
   - this machine has a new SSH host key and Syncthing ID: update
-    modules/system/_deploy_keys.nix and modules/system/syncthing.nix
+    modules/system/deploy/_keys.nix and modules/system/syncthing.nix
 EOF

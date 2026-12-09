@@ -46,7 +46,7 @@
         core.pager = "delta";
         interactive.diffFilter = "delta --color-only";
         delta = let
-          m = import ../appearance/_modus.nix;
+          m = import ../../appearance/_modus.nix;
         in {
           navigate = true;
           line-numbers = true;

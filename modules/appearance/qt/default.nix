@@ -14,7 +14,7 @@
     pkgs,
     ...
   }: let
-    m = import ./_modus.nix;
+    m = import ../_modus.nix;
     # qt5ct/qt6ct palette, in QPalette's role order: windowText, button,
     # light, midlight, dark, mid, text, brightText, buttonText, base, window,
     # shadow, highlight, highlightedText, link, linkVisited, alternateBase,
@@ -31,7 +31,7 @@
       inactive_colors=${qtPalette m.fg-main}
       disabled_colors=${qtPalette m.fg-dim}
     '';
-    qss = pkgs.writeText "modus-vivendi.qss" (import ./_qss.nix);
+    qss = pkgs.writeText "modus-vivendi.qss" (import ../_qss.nix);
     mkQtConf = ''
       [Appearance]
       color_scheme_path=${qtColors}

@@ -5,8 +5,8 @@
     environment.systemPackages = [pkgs.gnome-themes-extra];
   };
   flake.modules.homeManager."gtk" = {pkgs, ...}: let
-    style = import ./_style.nix;
-    m = import ./_modus.nix;
+    style = import ../_style.nix;
+    m = import ../_modus.nix;
     # Backgrounds take the shared glass opacity; text, icons and selections
     # stay solid.
     glass = color: m.rgba color style.opacity;

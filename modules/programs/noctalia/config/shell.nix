@@ -5,7 +5,7 @@ in {
     xdg.configFile."noctalia/10-shell.toml".source = (pkgs.formats.toml {}).generate "10-shell.toml" {
       "shell" = {
         "app_icon_color" = "on_surface";
-        "avatar_path" = "${../../../../avatar.jpg}";
+        "avatar_path" = "${../../../../assets/avatar.jpg}";
         "button_borders" = false;
         "card_borders" = false;
         "circular_avatar" = false;

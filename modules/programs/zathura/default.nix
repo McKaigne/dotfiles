@@ -6,8 +6,8 @@ in {
   };
 
   flake.modules.homeManager.zathura = let
-    m = import ../appearance/_modus.nix;
-    glass = color: m.rgba color (import ../appearance/_style.nix).opacity;
+    m = import ../../appearance/_modus.nix;
+    glass = color: m.rgba color (import ../../appearance/_style.nix).opacity;
     clear = color: m.rgba color 0;
   in {
     programs.zathura = {

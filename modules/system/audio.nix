@@ -162,7 +162,7 @@
 
     # EasyEffects falls back to light Breeze unless its own config names a
     # colour scheme, and keeps the spectrum's colours in graphrc; seed both
-    # with Modus Vivendi (its own variant, see qt.nix), leaving its other
+    # with Modus Vivendi (its own variant, see appearance/qt), leaving its other
     # keys alone.
     home.activation.easyeffectsModus = let
       m = import ../appearance/_modus.nix;

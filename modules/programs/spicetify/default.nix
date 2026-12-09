@@ -1,6 +1,6 @@
 {inputs, ...}: {
   flake.modules.homeManager.spicetify = {pkgs, ...}: let
-    m = import ../appearance/_modus.nix;
+    m = import ../../appearance/_modus.nix;
     spicePkgs = inputs.spicetify-nix.legacyPackages.${pkgs.stdenv.hostPlatform.system};
     # Hazy, served from the store rather than its CDN: the playing song's
     # cover, blurred, behind translucent panels.

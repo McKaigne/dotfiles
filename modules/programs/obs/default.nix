@@ -18,7 +18,7 @@ in {
     pkgs,
     ...
   }: let
-    m = import ../appearance/_modus.nix;
+    m = import ../../appearance/_modus.nix;
     # Modus Vivendi for OBS's own widgets.
     theme = ''
       OBSTheme {
@@ -70,7 +70,7 @@ in {
         border-radius: 4px;
         color: ${m.fg-main};
       }
-      ${import ../appearance/_qss.nix}
+      ${import ../../appearance/_qss.nix}
       QScrollBar:vertical {
         background: ${m.bg-dim};
         width: 8px;
