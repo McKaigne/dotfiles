@@ -83,9 +83,10 @@
   (TeX-source-correlate-mode t)
   (TeX-source-correlate-method 'synctex)
   (TeX-source-correlate-start-server t)
-  (TeX-view-program-selection '((output-pdf "Zathura")))
+  (TeX-view-program-selection '((output-pdf "PDF Tools")))
   (reftex-plug-into-AUCTeX t)
   :config
+  (add-hook 'TeX-after-compilation-finished-functions #'TeX-revert-document-buffer)
   (with-eval-after-load 'eglot
     (add-to-list 'eglot-server-programs '((LaTeX-mode latex-mode tex-mode) . ("texlab")))))
 

@@ -180,6 +180,44 @@ unselected or read-only, the badge stays hollowed out with no background."
              (nano-modeline-cursor-position)
              (nano-modeline-window-dedicated))))
 
+(defun deus-modeline-pdf-page ()
+  "Return the current and total page count for `pdf-view-mode'."
+  (if-let* ((cur (ignore-errors (pdf-view-current-page)))
+            (total (ignore-errors (pdf-cache-number-of-pages))))
+      (propertize (format "Page %d/%d  " cur total)
+                  'face (nano-modeline-face 'secondary))
+    ""))
+
+(defun deus-modeline-pdf ()
+  "Install the status line for `pdf-view-mode' buffers."
+  (funcall nano-modeline-position
+           '((deus-modeline-status) " "
+             (deus-modeline-icon)
+             (nano-modeline-buffer-name))
+           '((deus-modeline-pdf-page)
+             (nano-modeline-window-dedicated))))
+
+(defun deus-modeline-sheet-info ()
+  "Return the active sheet name and workbook index for `deus-sheet-mode'."
+  (if (bound-and-true-p deus-sheet-current)
+      (let* ((names (bound-and-true-p deus-sheet-names))
+             (idx (and names (cl-position deus-sheet-current names :test #'equal)))
+             (label (if (and idx (> (length names) 1))
+                        (format "%s [%d/%d]" deus-sheet-current (1+ idx) (length names))
+                      deus-sheet-current)))
+        (propertize label 'face (nano-modeline-face 'secondary)))
+    ""))
+
+(defun deus-modeline-sheet ()
+  "Install the status line for `deus-sheet-mode' buffers."
+  (funcall nano-modeline-position
+           '((deus-modeline-status) " "
+             (deus-modeline-icon)
+             (nano-modeline-buffer-name) "  "
+             (deus-modeline-sheet-info))
+           '((nano-modeline-cursor-position)
+             (nano-modeline-window-dedicated))))
+
 (setq-default mode-line-format nil)
 
 (use-package nano-modeline
@@ -204,6 +242,8 @@ unselected or read-only, the badge stays hollowed out with no background."
   :hook ((prog-mode . deus-modeline-prog)
          (text-mode . deus-modeline-text)
          (org-mode . deus-modeline-org)
+         (pdf-view-mode . deus-modeline-pdf)
+         (deus-sheet-mode . deus-modeline-sheet)
          (org-agenda-mode . nano-modeline-org-agenda-mode)
          (org-capture-mode . nano-modeline-org-capture-mode))
   :config
@@ -466,6 +506,8 @@ both halves are hollow with a center divider and no background behind."
         (deus-set-face 'which-key-command-description-face :family deus-sans-font :inherit nil :foreground text)
         (deus-set-face 'which-key-note-face :inherit 'deus-faded)
         (deus-set-face 'which-key-special-key-face :inherit 'deus-faded)
+        (setq pdf-view-midnight-colors (cons text bg-main))
+        (deus-set-face 'csv-separator-face :foreground fg-dim)
         (deus-set-face 'cursor :background text)
         (dolist (cursor-face '(meow-normal-cursor
                                meow-unknown-cursor
@@ -873,7 +915,8 @@ terminal's own background, so it gets the theme's for the derivation."
   "Let point reach every line of this buffer's window."
   (setq-local scroll-margin 0))
 
-(dolist (hook '(ghostel-mode-hook minibuffer-setup-hook))
+(dolist (hook '(ghostel-mode-hook minibuffer-setup-hook
+                pdf-view-mode-hook nov-mode-hook sqlite-mode-hook))
   (add-hook hook #'deus-free-scroll))
 
 (use-package ultra-scroll
