@@ -2,6 +2,8 @@
 
 (add-to-list 'default-frame-alist `(alpha-background . ,deus-glass))
 (add-to-list 'default-frame-alist '(borders-respect-alpha-background . t))
+(defconst deus-popup-alpha 92
+  "Background opacity percentage for floating popups and child frames.")
 (set-fringe-mode '(6 . 0))
 
 (set-face-attribute 'default nil :family deus-font :weight 'regular)
@@ -128,21 +130,20 @@
          (status (cond (buffer-read-only "RO") ((buffer-modified-p) "**") (t "RW")))
          (focused (not (eq (frame-focus-state) nil)))
          (active (and focused (eq (get-buffer-window) nano-modeline--selected-window)))
-         (accent (cond ((not active) (deus-faded-color))
+         (accent (cond ((not active) (modus-themes-get-color-value 'fg-dim))
                        ((equal state "INSERT")
                         (modus-themes-get-color-value 'blue-cooler))
                        ((equal state "BEACON")
                         (modus-themes-get-color-value 'yellow-warmer))
                        (t (face-foreground 'default nil t))))
-         (color (or accent (face-foreground 'default nil t)))
-         (filled (and active (not buffer-read-only))))
+         (color (or accent (face-foreground 'default nil t))))
     (cond ((not (and (display-graphic-p) (stringp color)))
            (deus-tty-status state status active))
           (state
            (propertize (concat state status) 'display
-                       (deus-svg-joined state status color filled)))
+                       (deus-svg-joined state status color active)))
           (t
-           (propertize status 'display (deus-svg-tag status color filled))))))
+           (propertize status 'display (deus-svg-tag status color active))))))
 
 (defun deus-refresh-header-on-focus ()
   "Redraw header-line status pills when frame focus changes."
@@ -300,16 +301,14 @@
 
 (defun deus-svg-metrics ()
   "Return font metrics plist for status pills in the current window."
-  (let* ((cw (window-font-width))
-         (ch (+ (window-font-height) (or line-spacing 0)))
+  (let* ((ch (+ (window-font-height) (or line-spacing 0)))
          (pt (round (* (/ (face-attribute 'default :height nil t) 10.0)
                        (/ (float (window-font-height)) (frame-char-height)))))
          (info (font-info (format "%s-%d" deus-font pt)))
-         (fsize (aref info 2))
-         (ascent (aref info 8))
-         (tcw (aref info 11))
-         (h (round (* ch 0.9))))
-    (list :cw cw :h h :fsize fsize :ascent ascent :tcw tcw)))
+         (fsize (* (aref info 2) 0.78))
+         (tcw (* (aref info 11) 0.84))
+         (h (max 18 (round (* ch 0.96)))))
+    (list :h h :fsize fsize :tcw tcw)))
 
 (defun deus-svg-tag (label color &optional filled &rest args)
   "Return an svg tag showing LABEL in COLOR, FILLED or hollow (transparent).
@@ -320,23 +319,27 @@ ARGS are forwarded to `svg-lib-tag' when non-nil."
      (if args
          (apply #'svg-lib-tag label nil (append args (deus-svg-style color filled)))
        (let* ((m (deus-svg-metrics))
-              (cw (plist-get m :cw))
               (h (plist-get m :h))
               (fsize (plist-get m :fsize))
-              (ascent (plist-get m :ascent))
               (tcw (plist-get m :tcw))
-              (w (* (+ (length label) 1) cw))
+              (w (max 28 (round (+ (* (length label) tcw) 14))))
               (r 4)
               (page (deus-hex-color (face-background 'default nil t) 'bg-main))
               (svg (svg-create w h)))
          (if filled
              (svg-rectangle svg 0 0 w h :fill color :rx r)
            (svg-rectangle svg 0.5 0.5 (- w 1.0) (- h 1.0)
-                          :fill "none" :stroke color :stroke-width 1 :rx (- r 0.5)))
+                          :fill "none" :stroke color :stroke-width 1
+                          :stroke-opacity "0.75" :rx (- r 0.5)))
          (svg-text svg label
-                   :font-family deus-font :font-weight 500 :font-size fsize
+                   :font-family deus-font
+                   :font-weight (if filled 700 600)
+                   :font-size (format "%.2f" fsize)
+                   :letter-spacing "0.06em"
+                   :text-anchor "middle"
+                   :dominant-baseline "central"
                    :fill (if filled page color)
-                   :x (/ (- w (* (length label) tcw)) 2.0) :y ascent)
+                   :x (/ w 2.0) :y (+ (/ h 2.0) 0.5))
          (svg-image svg :ascent 'center))))))
 
 (defun deus-svg-dom (image)
@@ -353,16 +356,16 @@ both halves are hollow with a center divider and no background behind."
    (list 'joined left right color (and left-filled t))
    (lambda ()
      (let* ((m (deus-svg-metrics))
-            (cw (plist-get m :cw))
             (h (plist-get m :h))
             (fsize (plist-get m :fsize))
-            (ascent (plist-get m :ascent))
             (tcw (plist-get m :tcw))
-            (left-w (* (+ (length left) 1) cw))
-            (right-w (* (+ (length right) 1) cw))
+            (left-w (max 34 (round (+ (* (length left) tcw) 16))))
+            (right-w (max 28 (round (+ (* (length right) tcw) 14))))
             (total-w (+ left-w right-w))
             (r 4)
             (page (deus-hex-color (face-background 'default nil t) 'bg-main))
+            (stroke-color (if left-filled color
+                            (or (modus-themes-get-color-value 'border) color)))
             (svg (svg-create total-w h)))
        (when left-filled
          (dom-append-child
@@ -373,17 +376,30 @@ both halves are hollow with a center divider and no background behind."
                       (fill . ,color)
                       (stroke . "none")))))
        (svg-rectangle svg 0.5 0.5 (- total-w 1.0) (- h 1.0)
-                      :fill "none" :stroke color :stroke-width 1 :rx (- r 0.5))
+                      :fill "none" :stroke stroke-color :stroke-width 1
+                      :stroke-opacity (if left-filled "0.75" "0.85")
+                      :rx (- r 0.5))
        (unless left-filled
-         (svg-line svg left-w 0.5 left-w (- h 0.5) :stroke color :stroke-width 1))
+         (svg-line svg (+ left-w 0.5) 0.5 (+ left-w 0.5) (- h 0.5)
+                   :stroke stroke-color :stroke-width 1 :stroke-opacity "0.85"))
        (svg-text svg left
-                 :font-family deus-font :font-weight 500 :font-size fsize
+                 :font-family deus-font
+                 :font-weight (if left-filled 700 600)
+                 :font-size (format "%.2f" fsize)
+                 :letter-spacing "0.06em"
+                 :text-anchor "middle"
+                 :dominant-baseline "central"
                  :fill (if left-filled page color)
-                 :x (/ (- left-w (* (length left) tcw)) 2.0) :y ascent)
+                 :x (/ left-w 2.0) :y (+ (/ h 2.0) 0.5))
        (svg-text svg right
-                 :font-family deus-font :font-weight 500 :font-size fsize
+                 :font-family deus-font
+                 :font-weight 600
+                 :font-size (format "%.2f" fsize)
+                 :letter-spacing "0.06em"
+                 :text-anchor "middle"
+                 :dominant-baseline "central"
                  :fill color
-                 :x (+ left-w (/ (- right-w (* (length right) tcw)) 2.0)) :y ascent)
+                 :x (+ left-w (/ right-w 2.0)) :y (+ (/ h 2.0) 0.5))
        (svg-image svg :ascent 'center)))))
 
 (defun deus-svg-progress (text value color)
@@ -468,6 +484,7 @@ both halves are hollow with a center divider and no background behind."
         (deus-set-face 'which-key-posframe :background bg-dim :foreground text)
         (deus-set-face 'which-key-posframe-border :background border)
         (deus-set-face 'vertico-posframe :background bg-dim :foreground text)
+        (deus-set-face 'cursor :background text)
         (deus-set-face 'meow-normal-cursor :background text)
         (deus-set-face 'meow-unknown-cursor :background text)
         (deus-set-face 'meow-insert-cursor :background blue-cooler)

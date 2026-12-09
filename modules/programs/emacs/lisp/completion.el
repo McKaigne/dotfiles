@@ -94,7 +94,7 @@
   (corfu-preselect 'valid)
   (corfu-preview-current nil)
   (corfu-on-exact-match nil)
-  (corfu-border-width 0)
+  (corfu-border-width 1)
   (global-corfu-modes '((not erc-mode circe-mode help-mode gud-mode) t))
   :config
   (keymap-set corfu-map "<escape>" #'deus-escape-insert)
@@ -111,11 +111,11 @@
   (add-hook 'before-save-hook #'corfu-quit)
   (setq corfu--gtk-resize-child-frames 'resize-mode)
   (setf (alist-get 'inhibit-double-buffering corfu--frame-parameters) nil
-        (alist-get 'alpha-background corfu--frame-parameters) deus-glass
+        (alist-get 'alpha-background corfu--frame-parameters) deus-popup-alpha
         (alist-get 'left-fringe corfu--frame-parameters) 0
         (alist-get 'right-fringe corfu--frame-parameters) 0
-        (alist-get 'internal-border-width corfu--frame-parameters) 0
-        (alist-get 'child-frame-border-width corfu--frame-parameters) 0)
+        (alist-get 'internal-border-width corfu--frame-parameters) 1
+        (alist-get 'child-frame-border-width corfu--frame-parameters) 1)
   (global-corfu-mode 1))
 
 (use-package corfu-history
@@ -187,11 +187,11 @@ That is 64 pixels down in a graphical frame and 2 rows down in a terminal."
   :custom
   (vertico-posframe-poshandler #'deus-posframe-top-center)
   (vertico-posframe-size-function #'deus-posframe-size)
-  (vertico-posframe-border-width 0)
+  (vertico-posframe-border-width 1)
   (vertico-posframe-parameters `((left-fringe . 0) (right-fringe . 0)
-                                 (internal-border-width . 0)
-                                 (child-frame-border-width . 0)
-                                 (alpha-background . ,deus-glass)))
+                                 (internal-border-width . 1)
+                                 (child-frame-border-width . 1)
+                                 (alpha-background . ,deus-popup-alpha)))
   :config
   (face-spec-set 'vertico-posframe
                  `((t :background ,(modus-themes-get-color-value 'bg-dim)))
