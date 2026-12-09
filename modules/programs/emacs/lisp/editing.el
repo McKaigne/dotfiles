@@ -413,15 +413,17 @@ That is 64 pixels up in a graphical frame and 2 rows up in a terminal."
         (insert "\n")
         (goto-char (point-max))
         (unless (bolp) (insert "\n")))))
-  (funcall orig-fn (cons (+ (car act-popup-dim) 2) (cdr act-popup-dim))))
+  (funcall orig-fn (cons (+ (car act-popup-dim) 2) (+ (cdr act-popup-dim) 2))))
 
 (use-package which-key-posframe
   :after which-key
   :demand t
   :custom
   (which-key-posframe-poshandler #'deus-posframe-bottom-center)
-  (which-key-posframe-border-width 1)
-  (which-key-posframe-parameters `((left-fringe . 18) (right-fringe . 18)
+  (which-key-posframe-border-width 0)
+  (which-key-posframe-parameters `((left-fringe . 0) (right-fringe . 0)
+                                   (internal-border-width . 0)
+                                   (child-frame-border-width . 0)
                                    (alpha-background . ,deus-glass)))
   :config
   (face-spec-set 'which-key-posframe
@@ -434,7 +436,7 @@ That is 64 pixels up in a graphical frame and 2 rows up in a terminal."
   (setq which-key-custom-popup-max-dimensions-function
         #'deus-which-key-posframe-size)
   (advice-add 'which-key-posframe--show-buffer :around #'deus-which-key-posframe-pad)
-  (advice-add 'which-key-posframe--show-buffer :filter-return #'deus-posframe-fringe))
+  (advice-add 'which-key-posframe--show-buffer :filter-return #'deus-posframe-clean))
 
 (defun deus-escape-quits-read (char)
   "Quit when CHAR, a key just read, is Esc; otherwise return CHAR."

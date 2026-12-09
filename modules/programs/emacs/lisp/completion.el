@@ -94,6 +94,7 @@
   (corfu-preselect 'valid)
   (corfu-preview-current nil)
   (corfu-on-exact-match nil)
+  (corfu-border-width 0)
   (global-corfu-modes '((not erc-mode circe-mode help-mode gud-mode) t))
   :config
   (keymap-set corfu-map "<escape>" #'deus-escape-insert)
@@ -111,7 +112,10 @@
   (setq corfu--gtk-resize-child-frames 'resize-mode)
   (setf (alist-get 'inhibit-double-buffering corfu--frame-parameters) nil
         (alist-get 'alpha-background corfu--frame-parameters) deus-glass
-        (alist-get 'child-frame-border-width corfu--frame-parameters) 1)
+        (alist-get 'left-fringe corfu--frame-parameters) 0
+        (alist-get 'right-fringe corfu--frame-parameters) 0
+        (alist-get 'internal-border-width corfu--frame-parameters) 0
+        (alist-get 'child-frame-border-width corfu--frame-parameters) 0)
   (global-corfu-mode 1))
 
 (use-package corfu-history
@@ -177,24 +181,16 @@ That is 64 pixels down in a graphical frame and 2 rows down in a terminal."
     (list :width width :min-width width
           :min-height 1 :max-height (1+ vertico-count))))
 
-(defun deus-posframe-fringe (frame)
-  "Paint the side fringes of the popup FRAME in its own background."
-  (when (frame-live-p frame)
-    (let ((background (or (frame-parameter frame 'background-color)
-                          (face-background 'vertico-posframe nil t))))
-      (when (and (stringp background)
-                 (not (equal (face-background 'fringe frame) background)))
-        (set-face-background 'fringe background frame))))
-  frame)
-
 (use-package vertico-posframe
   :after vertico
   :demand t
   :custom
   (vertico-posframe-poshandler #'deus-posframe-top-center)
   (vertico-posframe-size-function #'deus-posframe-size)
-  (vertico-posframe-border-width 1)
-  (vertico-posframe-parameters `((left-fringe . 12) (right-fringe . 12)
+  (vertico-posframe-border-width 0)
+  (vertico-posframe-parameters `((left-fringe . 0) (right-fringe . 0)
+                                 (internal-border-width . 0)
+                                 (child-frame-border-width . 0)
                                  (alpha-background . ,deus-glass)))
   :config
   (face-spec-set 'vertico-posframe
@@ -203,5 +199,5 @@ That is 64 pixels down in a graphical frame and 2 rows down in a terminal."
   (face-spec-set 'vertico-posframe-border
                  `((t :background ,(modus-themes-get-color-value 'border)))
                  'face-override-spec)
-  (advice-add 'vertico-posframe--show :filter-return #'deus-posframe-fringe)
+  (advice-add 'vertico-posframe--show :filter-return #'deus-posframe-clean)
   (vertico-posframe-mode 1))

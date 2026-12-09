@@ -126,7 +126,8 @@
   "Return the Meow state and the buffer status in one rounded svg pill."
   (let* ((state (deus-meow-state))
          (status (cond (buffer-read-only "RO") ((buffer-modified-p) "**") (t "RW")))
-         (active (eq (get-buffer-window) nano-modeline--selected-window))
+         (focused (not (eq (frame-focus-state) nil)))
+         (active (and focused (eq (get-buffer-window) nano-modeline--selected-window)))
          (accent (cond ((not active) (deus-faded-color))
                        ((equal state "INSERT")
                         (modus-themes-get-color-value 'blue-cooler))
@@ -137,11 +138,17 @@
          (filled (and active (not buffer-read-only))))
     (cond ((not (and (display-graphic-p) (stringp color)))
            (deus-tty-status state status active))
-          ((and state filled)
+          (state
            (propertize (concat state status) 'display
-                       (deus-svg-joined state status color)))
-          (t (let ((label (if state (concat state "│" status) status)))
-               (propertize label 'display (deus-svg-tag label color filled)))))))
+                       (deus-svg-joined state status color filled)))
+          (t
+           (propertize status 'display (deus-svg-tag status color filled))))))
+
+(defun deus-refresh-header-on-focus ()
+  "Redraw header-line status pills when frame focus changes."
+  (force-mode-line-update t))
+
+(add-function :after after-focus-change-function #'deus-refresh-header-on-focus)
 
 (defun deus-modeline-icon ()
   "Return the buffer's file-type icon and a space."
@@ -279,6 +286,8 @@
 
 (use-package svg-lib
   :demand t)
+(require 'svg)
+(require 'dom)
 
 (defun deus-svg-style (color filled)
   "Return `svg-lib' style elements for a tag in COLOR, FILLED or outlined."
@@ -289,13 +298,46 @@
           :font-size (round (* (/ (face-attribute 'default :height nil t) 10.0)
                                (/ (float (window-font-height)) (frame-char-height)))))))
 
+(defun deus-svg-metrics ()
+  "Return font metrics plist for status pills in the current window."
+  (let* ((cw (window-font-width))
+         (ch (+ (window-font-height) (or line-spacing 0)))
+         (pt (round (* (/ (face-attribute 'default :height nil t) 10.0)
+                       (/ (float (window-font-height)) (frame-char-height)))))
+         (info (font-info (format "%s-%d" deus-font pt)))
+         (fsize (aref info 2))
+         (ascent (aref info 8))
+         (tcw (aref info 11))
+         (h (round (* ch 0.9))))
+    (list :cw cw :h h :fsize fsize :ascent ascent :tcw tcw)))
+
 (defun deus-svg-tag (label color &optional filled &rest args)
-  "Return an `svg-lib' tag showing LABEL in COLOR, FILLED or outlined.
-ARGS are more `svg-lib-tag' style elements, such as :crop-left."
-  (deus-svg-cached (list 'tag label color filled args)
-                      (lambda ()
-                        (apply #'svg-lib-tag label nil
-                               (append args (deus-svg-style color filled))))))
+  "Return an svg tag showing LABEL in COLOR, FILLED or hollow (transparent).
+ARGS are forwarded to `svg-lib-tag' when non-nil."
+  (deus-svg-cached
+   (list 'tag label color filled args)
+   (lambda ()
+     (if args
+         (apply #'svg-lib-tag label nil (append args (deus-svg-style color filled)))
+       (let* ((m (deus-svg-metrics))
+              (cw (plist-get m :cw))
+              (h (plist-get m :h))
+              (fsize (plist-get m :fsize))
+              (ascent (plist-get m :ascent))
+              (tcw (plist-get m :tcw))
+              (w (* (+ (length label) 1) cw))
+              (r 4)
+              (page (deus-hex-color (face-background 'default nil t) 'bg-main))
+              (svg (svg-create w h)))
+         (if filled
+             (svg-rectangle svg 0 0 w h :fill color :rx r)
+           (svg-rectangle svg 0.5 0.5 (- w 1.0) (- h 1.0)
+                          :fill "none" :stroke color :stroke-width 1 :rx (- r 0.5)))
+         (svg-text svg label
+                   :font-family deus-font :font-weight 500 :font-size fsize
+                   :fill (if filled page color)
+                   :x (/ (- w (* (length label) tcw)) 2.0) :y ascent)
+         (svg-image svg :ascent 'center))))))
 
 (defun deus-svg-dom (image)
   "Return the svg document of IMAGE."
@@ -303,23 +345,45 @@ ARGS are more `svg-lib-tag' style elements, such as :crop-left."
     (insert (plist-get (cdr image) :data))
     (car (xml-parse-region (point-min) (point-max)))))
 
-(defun deus-svg-joined (left right color)
-  "Return one pill in COLOR, filled behind LEFT and outlined around RIGHT.
-Each half is nested as its own svg, which clips what `svg-lib' draws past
-a cropped edge."
+(defun deus-svg-joined (left right color &optional left-filled)
+  "Return one pill in COLOR, transparent-hollow or filled on LEFT.
+When LEFT-FILLED is non-nil, LEFT is filled and RIGHT is hollow; when nil,
+both halves are hollow with a center divider and no background behind."
   (deus-svg-cached
-   (list 'joined left right color)
+   (list 'joined left right color (and left-filled t))
    (lambda ()
-     (let* ((filled (deus-svg-dom (apply #'svg-lib-tag left nil :crop-right t
-                                            (deus-svg-style color t))))
-            (outlined (deus-svg-dom (apply #'svg-lib-tag right nil :crop-left t
-                                              (deus-svg-style color nil))))
-            (width (string-to-number (dom-attr filled 'width)))
-            (svg (svg-create (+ width (string-to-number (dom-attr outlined 'width)))
-                             (string-to-number (dom-attr filled 'height)))))
-       (dom-set-attribute outlined 'x (number-to-string width))
-       (dom-append-child svg filled)
-       (dom-append-child svg outlined)
+     (let* ((m (deus-svg-metrics))
+            (cw (plist-get m :cw))
+            (h (plist-get m :h))
+            (fsize (plist-get m :fsize))
+            (ascent (plist-get m :ascent))
+            (tcw (plist-get m :tcw))
+            (left-w (* (+ (length left) 1) cw))
+            (right-w (* (+ (length right) 1) cw))
+            (total-w (+ left-w right-w))
+            (r 4)
+            (page (deus-hex-color (face-background 'default nil t) 'bg-main))
+            (svg (svg-create total-w h)))
+       (when left-filled
+         (dom-append-child
+          svg
+          (dom-node 'path
+                    `((d . ,(format "M %g 0 H %g V %g H %g A %g %g 0 0 1 0 %g V %g A %g %g 0 0 1 %g 0 Z"
+                                    r left-w h r r r (- h r) r r r r))
+                      (fill . ,color)
+                      (stroke . "none")))))
+       (svg-rectangle svg 0.5 0.5 (- total-w 1.0) (- h 1.0)
+                      :fill "none" :stroke color :stroke-width 1 :rx (- r 0.5))
+       (unless left-filled
+         (svg-line svg left-w 0.5 left-w (- h 0.5) :stroke color :stroke-width 1))
+       (svg-text svg left
+                 :font-family deus-font :font-weight 500 :font-size fsize
+                 :fill (if left-filled page color)
+                 :x (/ (- left-w (* (length left) tcw)) 2.0) :y ascent)
+       (svg-text svg right
+                 :font-family deus-font :font-weight 500 :font-size fsize
+                 :fill color
+                 :x (+ left-w (/ (- right-w (* (length right) tcw)) 2.0)) :y ascent)
        (svg-image svg :ascent 'center)))))
 
 (defun deus-svg-progress (text value color)
@@ -589,6 +653,14 @@ terminal's own background, so it gets the theme's for the derivation."
       (when (and focused (frame-live-p parent))
         (select-frame-set-input-focus parent)))))
 (advice-add 'make-frame-invisible :around #'deus-delete-focused-child-frame)
+
+(defun deus-posframe-clean (frame)
+  "Give popup FRAME clean window margins with no fringes or truncation arrows."
+  (when (frame-live-p frame)
+    (when-let* ((win (frame-root-window frame)))
+      (set-window-fringes win 0 0)
+      (set-window-margins win 1 1)))
+  frame)
 
 (defface deus-label
   '((t :height 0.8 :width condensed :weight semibold :slant normal

@@ -129,15 +129,22 @@
 
 (use-package eldoc-box
   :commands eldoc-box-help-at-point
+  :hook (eldoc-box-buffer . (lambda ()
+                              (setq-local left-margin-width 1
+                                          right-margin-width 1
+                                          left-fringe-width 0
+                                          right-fringe-width 0)))
   :config
   (setf (alist-get 'alpha-background eldoc-box-frame-parameters) deus-glass
-        (alist-get 'child-frame-border-width eldoc-box-frame-parameters) 1
-        (alist-get 'internal-border-width eldoc-box-frame-parameters) 8)
+        (alist-get 'left-fringe eldoc-box-frame-parameters) 0
+        (alist-get 'right-fringe eldoc-box-frame-parameters) 0
+        (alist-get 'child-frame-border-width eldoc-box-frame-parameters) 0
+        (alist-get 'internal-border-width eldoc-box-frame-parameters) 0)
   (face-spec-set 'eldoc-box-body
                  `((t :background ,(modus-themes-get-color-value 'bg-dim)))
                  'face-override-spec)
   (face-spec-set 'eldoc-box-border
-                 `((t :background ,(modus-themes-get-color-value 'border)))
+                 `((t :background ,(modus-themes-get-color-value 'bg-dim)))
                  'face-override-spec))
 
 (use-package flymake
