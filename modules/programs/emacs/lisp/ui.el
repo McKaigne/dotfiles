@@ -101,9 +101,9 @@
 
 (defun deus-tty-status (state status active)
   "Return a styled two-part badge showing Meow STATE and buffer STATUS in TTY."
-  (let* ((bg-main (or (modus-themes-get-color-value 'bg-main) "#000000"))
-         (bg-dim (or (modus-themes-get-color-value 'bg-dim) "#1e1e1e"))
-         (bg-active (or (modus-themes-get-color-value 'bg-active) "#535353"))
+  (let* ((bg-main (or (modus-themes-get-color-value 'bg-main) "#0d0e1c"))
+         (bg-dim (or (modus-themes-get-color-value 'bg-dim) "#1d2235"))
+         (bg-active (or (modus-themes-get-color-value 'bg-active) "#4a4f69"))
          (fg-main (or (modus-themes-get-color-value 'fg-main) "#ffffff"))
          (fg-dim (or (modus-themes-get-color-value 'fg-dim) "#989898"))
          (salient (or (face-foreground 'deus-salient nil t) fg-main))
@@ -523,7 +523,7 @@ terminal's own background, so it gets the theme's for the derivation."
                 (deus-theme-faces)))))
 
 (setq modus-themes-headings '((0 . (semibold 1.4)) (1 . (semibold 1.3)) (2 . (semibold 1.15)) (t . (semibold 1.0))))
-(load-theme 'modus-vivendi t)
+(load-theme 'modus-vivendi-tinted t)
 
 
 (defun deus-transparent-background (&rest _)

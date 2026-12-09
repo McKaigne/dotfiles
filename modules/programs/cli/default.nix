@@ -35,10 +35,10 @@ in {
     ...
   }: let
     m = import ../../appearance/_modus.nix;
-    # A TextMate theme for bat with modus-vivendi's code colors.
+    # A TextMate theme for bat with modus-vivendi-tinted's code colors.
     scope = name: scope: settings: {inherit name scope settings;};
     batTheme = lib.generators.toPlist {escape = true;} {
-      name = "Modus Vivendi";
+      name = "Modus Vivendi Tinted";
       settings = [
         {
           settings = {
@@ -154,8 +154,8 @@ in {
 
       bat = {
         enable = true;
-        config.theme = "modus-vivendi";
-        themes.modus-vivendi.src = pkgs.writeText "modus-vivendi.tmTheme" batTheme;
+        config.theme = "modus-vivendi-tinted";
+        themes.modus-vivendi-tinted.src = pkgs.writeText "modus-vivendi-tinted.tmTheme" batTheme;
       };
     };
 

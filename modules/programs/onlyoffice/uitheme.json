@@ -1,6 +1,6 @@
 {
-  "id": "theme-modus-vivendi",
-  "name": "Modus Vivendi",
+  "id": "theme-modus-vivendi-tinted",
+  "name": "Modus Vivendi Tinted",
   "type": "dark",
   "colors": {
     "toolbar-header-document": "{{colors.surface.default.hex}}",

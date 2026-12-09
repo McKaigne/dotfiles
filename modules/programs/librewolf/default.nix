@@ -391,7 +391,7 @@ in {
     xdg.configFile."tridactyl/themes/modus.css".text = import ./_tridactyl-theme.nix m;
 
     # Import once in Dark Reader: Settings, Manage settings, Import settings.
-    xdg.configFile."darkreader/modus-vivendi.json".text = darkreaderSettings;
+    xdg.configFile."darkreader/modus-vivendi-tinted.json".text = darkreaderSettings;
 
     # Clean up stale .xpi.backup / .xpi.hm-backup files left behind when
     # Home Manager previously forced XPI symlinks over auto-updated addons.

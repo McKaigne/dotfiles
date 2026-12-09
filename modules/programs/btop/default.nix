@@ -14,8 +14,8 @@
   in {
     home.packages = [pkgs.btop];
 
-    # Modus Vivendi: meters run cool to warm, temperatures green to red.
-    xdg.configFile."btop/themes/modus-vivendi.theme".text =
+    # Modus Vivendi Tinted: meters run cool to warm, temperatures green to red.
+    xdg.configFile."btop/themes/modus-vivendi-tinted.theme".text =
       ''
         theme[main_bg]="${m.bg-main}"
         theme[main_fg]="${m.fg-main}"
@@ -50,7 +50,7 @@
       if [ -z "''${DRY_RUN_CMD:-}" ]; then
         ${pkgs.coreutils}/bin/mkdir -p "$(dirname "$conf")"
         touch "$conf"
-        for setting in 'color_theme = "modus-vivendi"' 'theme_background = False'; do
+        for setting in 'color_theme = "modus-vivendi-tinted"' 'theme_background = False'; do
           key=''${setting%% =*}
           if ${pkgs.gnugrep}/bin/grep -q "^$key =" "$conf"; then
             ${pkgs.gnused}/bin/sed -i "s|^$key =.*|$setting|" "$conf"

@@ -162,8 +162,8 @@
 
     # EasyEffects falls back to light Breeze unless its own config names a
     # colour scheme, and keeps the spectrum's colours in graphrc; seed both
-    # with Modus Vivendi (its own variant, see appearance/qt), leaving its other
-    # keys alone.
+    # with Modus Vivendi Tinted (its own variant, see appearance/qt), leaving
+    # its other keys alone.
     home.activation.easyeffectsModus = let
       m = import ../appearance/_modus.nix;
       write = file: group: key: value: "$DRY_RUN_CMD ${pkgs.kdePackages.kconfig}/bin/kwriteconfig6 --file ${file} --group ${group} --key ${key} -- ${lib.escapeShellArg value}";
@@ -171,7 +171,7 @@
     in
       lib.hm.dag.entryAfter ["writeBoundary"] ''
         $DRY_RUN_CMD mkdir -p "$HOME/.config/easyeffects/db"
-        ${write "$HOME/.config/easyeffectsrc" "UiSettings" "ColorScheme" "ModusVivendiEasyEffects"}
+        ${write "$HOME/.config/easyeffectsrc" "UiSettings" "ColorScheme" "ModusVivendiTintedEasyEffects"}
         ${graph "backgroundColor" (m.rgb m.bg-main)}
         ${graph "plotAreaBackgroundColor" (m.rgb m.bg-main)}
         ${graph "labelBackgroundColor" (m.rgb m.bg-main)}
@@ -191,7 +191,7 @@
       };
     };
 
-    # Modus Vivendi: bars rise through the three accents, teal to purple.
+    # Modus Vivendi Tinted: bars rise through the three accents.
     xdg.configFile."cava/config" = {
       force = true;
       text = let

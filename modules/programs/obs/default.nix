@@ -19,7 +19,7 @@ in {
     ...
   }: let
     m = import ../../appearance/_modus.nix;
-    # Modus Vivendi for OBS's own widgets.
+    # Modus Vivendi Tinted for OBS's own widgets.
     theme = ''
       OBSTheme {
         window: ${m.bg-main};
@@ -81,7 +81,7 @@ in {
       }
     '';
   in {
-    xdg.configFile."obs-studio/themes/ModusVivendi.qss".text = theme;
+    xdg.configFile."obs-studio/themes/ModusVivendiTinted.qss".text = theme;
 
     # OBS rewrites global.ini itself, so select the theme rather than owning it.
     home.activation.obsTheme = lib.hm.dag.entryAfter ["writeBoundary"] ''
@@ -89,13 +89,13 @@ in {
       if [ -z "''${DRY_RUN_CMD:-}" ]; then
         ${pkgs.coreutils}/bin/mkdir -p "$(dirname "$ini")"
         if [ ! -e "$ini" ]; then
-          printf '[Appearance]\nTheme=ModusVivendi\n' > "$ini"
+          printf '[Appearance]\nTheme=ModusVivendiTinted\n' > "$ini"
         elif ${pkgs.gnugrep}/bin/grep -q '^Theme=' "$ini"; then
-          ${pkgs.gnused}/bin/sed -i 's/^Theme=.*/Theme=ModusVivendi/' "$ini"
+          ${pkgs.gnused}/bin/sed -i 's/^Theme=.*/Theme=ModusVivendiTinted/' "$ini"
         elif ${pkgs.gnugrep}/bin/grep -q '^\[Appearance\]' "$ini"; then
-          ${pkgs.gnused}/bin/sed -i '/^\[Appearance\]/a Theme=ModusVivendi' "$ini"
+          ${pkgs.gnused}/bin/sed -i '/^\[Appearance\]/a Theme=ModusVivendiTinted' "$ini"
         else
-          printf '\n[Appearance]\nTheme=ModusVivendi\n' >> "$ini"
+          printf '\n[Appearance]\nTheme=ModusVivendiTinted\n' >> "$ini"
         fi
       fi
     '';

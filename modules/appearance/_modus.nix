@@ -1,6 +1,6 @@
-# Modus Vivendi, the one color theme for the whole desktop: the same values as
-# Emacs's built-in modus-vivendi (modus-themes 5), so every app matches Emacs.
-# Ignored by import-tree (leading _).
+# Modus Vivendi Tinted, the one color theme for the whole desktop: the same
+# values as Emacs's built-in modus-vivendi-tinted (modus-themes 5), so every
+# app matches Emacs. Ignored by import-tree (leading _).
 let
   hexDigits = {
     "0" = 0; "1" = 1; "2" = 2; "3" = 3; "4" = 4; "5" = 5; "6" = 6; "7" = 7;
@@ -8,17 +8,17 @@ let
   };
   byte = s: i: hexDigits.${builtins.substring i 1 s} * 16 + hexDigits.${builtins.substring (i + 1) 1 s};
 in rec {
-  bg-main = "#000000";
-  bg-dim = "#1e1e1e";
-  bg-inactive = "#303030";
-  bg-active = "#535353";
-  border = "#646464";
+  bg-main = "#0d0e1c";
+  bg-dim = "#1d2235";
+  bg-inactive = "#2b3045";
+  bg-active = "#4a4f69";
+  border = "#61647a";
   fg-main = "#ffffff";
   fg-dim = "#989898";
   fg-alt = "#c6daff";
 
-  bg-region = "#5a5a5a";
-  bg-completion = "#2f447f";
+  bg-region = "#555a66";
+  bg-completion = "#483d8a";
   bg-hover = "#45605e";
 
   red = "#ff5f59";
@@ -29,14 +29,14 @@ in rec {
   cyan = "#00d3d0";
 
   red-warmer = "#ff6b55";
-  green-warmer = "#70b900";
+  green-warmer = "#75c13e";
   yellow-warmer = "#fec43f";
   blue-warmer = "#79a8ff";
   magenta-warmer = "#f78fe7";
   cyan-warmer = "#4ae2f0";
 
   red-cooler = "#ff7f86";
-  green-cooler = "#00c06f";
+  green-cooler = "#11c777";
   yellow-cooler = "#dfaf7a";
   blue-cooler = "#00bcff";
   magenta-cooler = "#b6a0ff";
@@ -54,36 +54,37 @@ in rec {
   bg-blue-subtle = "#242679";
   bg-red-nuanced = "#3a0c14";
 
+  red-faint = "#ef8386";
   cyan-faint = "#9ac8e0";
   yellow-faint = "#d2b580";
-  bg-added = "#00381f";
+  bg-added = "#003a2f";
   fg-added = "#a0e0a0";
-  bg-removed = "#4f1119";
+  bg-removed = "#4f1127";
   fg-removed = "#ffbfbf";
   bg-changed = "#363300";
   fg-changed = "#efef80";
 
-  # Code colors, as modus-vivendi assigns them in Emacs.
+  # Code colors, as modus-vivendi-tinted assigns them in Emacs.
   syntax = {
-    keyword = magenta-cooler;
-    string = blue-warmer;
-    comment = fg-dim;
+    keyword = blue-warmer;
+    string = blue;
+    comment = red-faint;
     docstring = cyan-faint;
-    fnname = magenta;
-    type = cyan-cooler;
-    constant = blue-cooler;
-    variable = cyan;
-    builtin = magenta-warmer;
+    fnname = magenta-warmer;
+    type = green-cooler;
+    constant = magenta-cooler;
+    variable = cyan-warmer;
+    builtin = magenta;
     preprocessor = red-cooler;
-    property = cyan;
+    property = cyan-warmer;
     regexp = green-cooler;
     identifier = yellow-faint;
   };
 
   # Modus's own accents (accent-0, -1, -2): focus, links and indicators.
-  accent = blue-cooler;
-  accent2 = magenta-warmer;
-  accent3 = cyan-cooler;
+  accent = magenta-cooler;
+  accent2 = cyan;
+  accent3 = magenta-warmer;
   on-accent = bg-main;
   # Selected items and hover, as Modus draws them: dark blue and teal-grey
   # behind the normal text, never a bright accent fill.

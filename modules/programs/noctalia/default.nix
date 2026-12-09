@@ -64,7 +64,7 @@
         source = ./palettes;
         recursive = true;
       };
-      "noctalia/palettes/modus-vivendi.json".text = builtins.toJSON {
+      "noctalia/palettes/modus-vivendi-tinted.json".text = builtins.toJSON {
         version = 2;
         base = "Modus";
         dark = roles modus;

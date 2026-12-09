@@ -10,7 +10,7 @@
   iconFont = "RobotoMono Nerd Font";
 
   # Background translucency for the bar, panels, terminals and GTK apps. The
-  # tint is Modus Vivendi's pure black, so at 0.6 the wallpaper still shows as
+  # tint is Modus Vivendi Tinted's deep navy-black, so at 0.6 the wallpaper still shows as
   # a soft glow. Text and images stay opaque; the compositor blurs whatever
   # shows through.
   opacity = 0.6;

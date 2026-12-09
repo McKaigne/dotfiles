@@ -25,13 +25,13 @@
         m.bg-main m.selected m.on-selected m.accent m.accent2 m.bg-dim
         m.bg-main m.bg-dim m.fg-main m.fg-dim m.accent
       ];
-    qtColors = pkgs.writeText "modus-vivendi.conf" ''
+    qtColors = pkgs.writeText "modus-vivendi-tinted.conf" ''
       [ColorScheme]
       active_colors=${qtPalette m.fg-main}
       inactive_colors=${qtPalette m.fg-main}
       disabled_colors=${qtPalette m.fg-dim}
     '';
-    qss = pkgs.writeText "modus-vivendi.qss" (import ../_qss.nix);
+    qss = pkgs.writeText "modus-vivendi-tinted.qss" (import ../_qss.nix);
     mkQtConf = ''
       [Appearance]
       color_scheme_path=${qtColors}
@@ -67,8 +67,8 @@
     };
     kdeColors = {
       General = {
-        ColorScheme = "ModusVivendi";
-        Name = "Modus Vivendi";
+        ColorScheme = "ModusVivendiTinted";
+        Name = "Modus Vivendi Tinted";
       };
       KDE.contrast = 4;
       "Colors:Window" = kdeGroup m.bg-main m.bg-dim;
@@ -110,14 +110,14 @@
         force = true;
       };
     };
-    xdg.dataFile."color-schemes/ModusVivendi.colors".text = kdeColorsFile;
-    # Kirigami tints list selections faintly, which turns #2f447f into a
-    # purple-looking navy on black; EasyEffects selects in white,
+    xdg.dataFile."color-schemes/ModusVivendiTinted.colors".text = kdeColorsFile;
+    # Kirigami tints list selections faintly, which turns #483d8a into a
+    # muted violet on navy-black; EasyEffects selects in white,
     # which the tint turns into a soft grey.
-    xdg.dataFile."color-schemes/ModusVivendiEasyEffects.colors".text = lib.generators.toINI {} (lib.recursiveUpdate kdeColors {
+    xdg.dataFile."color-schemes/ModusVivendiTintedEasyEffects.colors".text = lib.generators.toINI {} (lib.recursiveUpdate kdeColors {
       General = {
-        ColorScheme = "ModusVivendiEasyEffects";
-        Name = "Modus Vivendi (EasyEffects)";
+        ColorScheme = "ModusVivendiTintedEasyEffects";
+        Name = "Modus Vivendi Tinted (EasyEffects)";
       };
       "Colors:Selection" = {
         BackgroundNormal = rgb m.fg-main;

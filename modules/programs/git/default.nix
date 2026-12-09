@@ -51,8 +51,8 @@
           navigate = true;
           line-numbers = true;
           side-by-side = false;
-          # Modus Vivendi: bat's theme for the code, its diff backgrounds.
-          syntax-theme = "modus-vivendi";
+          # Modus Vivendi Tinted: bat's theme for the code, its diff backgrounds.
+          syntax-theme = "modus-vivendi-tinted";
           plus-style = "syntax ${m.bg-added}";
           minus-style = "syntax ${m.bg-removed}";
           line-numbers-zero-style = m.fg-dim;

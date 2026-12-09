@@ -8,7 +8,7 @@ in {
     environment.systemPackages = [pkgs.onlyoffice-desktopeditors];
   };
 
-  # The interface in Modus Vivendi: the theme sits in OnlyOffice's own themes
+  # The interface in Modus Vivendi Tinted: the theme sits in OnlyOffice's own themes
   # folder, which it reads at startup, and UITheme names that file (a local
   # theme is selected by file, not id). titlebar=system drops OnlyOffice's own
   # window buttons; Umbriel draws no title bar, so the window has none.
@@ -61,13 +61,13 @@ in {
     xdg.configFile."onlyoffice/DesktopEditors.conf" = {
       text = ''
         [General]
-        UITheme=modus-vivendi.json
+        UITheme=modus-vivendi-tinted.json
         titlebar=system
       '';
       force = true;
     };
 
-    xdg.dataFile."onlyoffice/desktopeditors/uithemes/modus-vivendi.json".text =
+    xdg.dataFile."onlyoffice/desktopeditors/uithemes/modus-vivendi-tinted.json".text =
       assert lib.assertMsg (!lib.hasInfix "{{" theme) "uitheme.json has an unfilled color";
         theme;
   };
