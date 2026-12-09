@@ -535,6 +535,8 @@ both halves stay hollow with a center divider and transparent background."
             (blue-warmer (or (modus-themes-get-color-value 'blue-warmer) salient))
             (yellow-warmer (or (modus-themes-get-color-value 'yellow-warmer) popout))
             (cyan-cooler (or (modus-themes-get-color-value 'cyan-cooler) salient))
+            (cyan-faint (or (modus-themes-get-color-value 'cyan-faint) salient))
+            (blue-faint (or (modus-themes-get-color-value 'blue-faint) salient))
             (magenta-warmer (or (modus-themes-get-color-value 'magenta-warmer) popout))
             (bg-blue-intense (or (modus-themes-get-color-value 'bg-blue-intense) selection))
             (bg-blue-subtle (or (modus-themes-get-color-value 'bg-blue-subtle) selection))
@@ -574,22 +576,19 @@ both halves stay hollow with a center divider and transparent background."
         (dolist (face '(meow-position-highlight-number
                         meow-position-highlight-number-1
                         meow-position-highlight-reverse-number-1))
-          (deus-set-face face :inherit nil :family deus-condensed-font
-                            :background bg-dim :foreground text :weight 'semibold
-                            :height 0.92
-                            :box (list :line-width '(-1 . -1) :color blue-cooler)))
+          (deus-set-face face :inherit nil :family deus-font
+                            :background 'unspecified :box nil :height 'unspecified
+                            :foreground cyan-faint :weight 'bold))
         (dolist (face '(meow-position-highlight-number-2
                         meow-position-highlight-reverse-number-2))
-          (deus-set-face face :inherit nil :family deus-condensed-font
-                            :background bg-dim :foreground blue-warmer :weight 'semibold
-                            :height 0.92
-                            :box (list :line-width '(-1 . -1) :color (or border subtle))))
+          (deus-set-face face :inherit nil :family deus-font
+                            :background 'unspecified :box nil :height 'unspecified
+                            :foreground blue-faint :weight 'bold))
         (dolist (face '(meow-position-highlight-number-3
                         meow-position-highlight-reverse-number-3))
-          (deus-set-face face :inherit nil :family deus-condensed-font
-                            :background bg-dim :foreground fg-dim :weight 'regular
-                            :height 0.92
-                            :box (list :line-width '(-1 . -1) :color (or border subtle))))
+          (deus-set-face face :inherit nil :family deus-font
+                            :background 'unspecified :box nil :height 'unspecified
+                            :foreground fg-dim :weight 'semibold))
         (deus-set-face 'meow-region-cursor-1 :inherit nil :background bg-blue-intense
                           :foreground text)
         (deus-set-face 'meow-region-cursor-2 :inherit nil :background selection
