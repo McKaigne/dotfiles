@@ -80,6 +80,7 @@
 (defvar deus-splash-width 44)
 (defvar deus-splash-art nil)
 (defvar deus-splash-arts (make-hash-table :test #'equal))
+(defvar deus-splash-art-paddings (make-hash-table :test #'eq :weakness 'key))
 (defvar deus-splash-frame 0)
 (defvar deus-splash-timer nil)
 (defvar-local deus-splash-art-start nil)
@@ -103,10 +104,29 @@ Pick one of the splashes at random when none is chosen."
                                    (mapcar (lambda (runs)
                                              (mapconcat (lambda (run)
                                                           (propertize (car run) 'face
-                                                                      `(:foreground ,(cdr run))))
+                                                                      `(:family "DejaVu Sans" :height 0.82 :foreground ,(cdr run))))
                                                         runs))
                                            (cdr frame))))
                            (read (current-buffer))))))))))
+
+(defun deus-splash-art-padding (art)
+  "Return (TOP . BOTTOM) minimum leading and trailing blank Braille rows in ART."
+  (with-memoization (gethash art deus-splash-art-paddings)
+    (let ((top most-positive-fixnum)
+          (bot most-positive-fixnum)
+          (blank "\\`\u2800*\\'"))
+      (dotimes (i (length art))
+        (let* ((rows (cdr (aref art i)))
+               (n (length rows))
+               (lead 0)
+               (trail 0))
+          (while (and (< lead n) (string-match-p blank (nth lead rows)))
+            (setq lead (1+ lead)))
+          (while (and (< trail n) (string-match-p blank (nth (- n 1 trail) rows)))
+            (setq trail (1+ trail)))
+          (setq top (min top lead)
+                bot (min bot trail))))
+      (cons top bot))))
 
 (defun deus-splash-shuffle ()
   "Choose a new splash for the next draw."
@@ -175,11 +195,21 @@ Pick one of the splashes at random when none is chosen."
 
 (keymap-set deus-splash-mode-map "RET" #'deus-splash-run)
 
-(defun deus-splash-insert-centered (text)
-  "Insert TEXT as one line centered in the window."
-  (insert (propertize " " 'display `(space :align-to (- center ,(/ (string-width text) 2.0))))
-          text
-          "\n"))
+(defun deus-splash-insert-centered (text &optional window)
+  "Insert TEXT as one line centered in WINDOW (pixel-exact on GUI frames)."
+  (if (and window (display-graphic-p (window-frame window)))
+      (let* ((pad-pos (point))
+             (_ (insert " "))
+             (text-start (point))
+             (_ (insert text))
+             (text-end (point))
+             (_ (insert "\n"))
+             (text-px (car (window-text-pixel-size window text-start text-end)))
+             (pad-px (max 0 (/ (- (window-body-width window t) text-px) 2))))
+        (put-text-property pad-pos (1+ pad-pos) 'display `(space :align-to (,pad-px))))
+    (insert (propertize " " 'display `(space :align-to (- center ,(/ (string-width text) 2.0))))
+            text
+            "\n")))
 
 (defun deus-splash-insert-row (entry)
   "Insert the menu row for ENTRY: (ICON LABEL KEY COMMAND)."
@@ -222,6 +252,7 @@ Pick one of the splashes at random when none is chosen."
       (deus-splash-mode))
     (let* ((inhibit-read-only t)
            (window (get-buffer-window (current-buffer) t))
+           (gui (and window (display-graphic-p (window-frame window))))
            (height (if window (window-body-height window) 24))
            (art (deus-splash-art))
            (art-rows (length (cdr (aref art 0))))
@@ -234,23 +265,52 @@ Pick one of the splashes at random when none is chosen."
       (erase-buffer)
       (setq deus-splash-art-start nil
             deus-splash-row-line nil)
-      (insert (make-string (max 0 (/ (- height lines) 2)) ?\n))
+      (unless gui
+        (insert (make-string (max 0 (/ (- height lines) 2)) ?\n)))
       (when show-art
         (let ((half (/ (string-width (cadr (aref art 0))) 2)))
           (setq deus-splash-art-start (1+ (point)))
           (dotimes (_ art-rows)
-            (insert (propertize " " 'display `(space :align-to (- center ,half)))
+            (insert (if gui " "
+                      (propertize " " 'display `(space :align-to (- center ,half))))
                     " \n")))
         (insert "\n"))
       (deus-splash-insert-centered
-       (propertize (deus-splash-quote) 'face 'deus-faded))
+       (propertize (deus-splash-quote) 'face 'deus-faded) window)
       (insert "\n")
       (dolist (entry deus-splash-menu)
         (unless (or spaced (eq entry (car deus-splash-menu)))
           (delete-char -1))
         (deus-splash-insert-row entry)
         (insert "\n"))
-      (deus-splash-insert-centered (deus-splash-footer))
+      (deus-splash-insert-centered (deus-splash-footer) window)
+      (when show-art
+        (deus-splash-show-frame))
+      (when gui
+        (let ((row-h (frame-char-height (window-frame window))))
+          (when show-art
+            (let* ((art-size (window-text-pixel-size window deus-splash-art-start
+                                                     (1+ deus-splash-art-start)))
+                   (art-px (car art-size))
+                   (art-x (max 0 (/ (- (window-body-width window t) art-px) 2))))
+              (setq row-h (max (cdr art-size) row-h))
+              (dotimes (i art-rows)
+                (let ((indent-pos (+ deus-splash-art-start -1 (* 3 i))))
+                  (put-text-property indent-pos (1+ indent-pos)
+                                     'display `(space :align-to (,art-x)))))))
+          (let* ((content-h (cdr (window-text-pixel-size window (point-min) (point-max))))
+                 (visual-shift (if show-art
+                                   (pcase-let ((`(,top-b . ,bot-b) (deus-splash-art-padding art)))
+                                     (/ (* (- top-b bot-b) row-h) 2))
+                                 0))
+                 (top-px (max 0 (- (/ (- (window-body-height window t) content-h) 2)
+                                   visual-shift))))
+            (when (> top-px 1)
+              (goto-char (point-min))
+              (insert (propertize " " 'display `(space :width (0) :height (,(1- top-px)) :ascent 100))
+                      (propertize "\n" 'face '(:height 1)))
+              (when deus-splash-art-start
+                (setq deus-splash-art-start (+ deus-splash-art-start 2)))))))
       (unless (overlayp deus-splash-row-overlay)
         (setq deus-splash-row-overlay (make-overlay 1 1))
         (overlay-put deus-splash-row-overlay 'face 'deus-strong))
@@ -258,7 +318,6 @@ Pick one of the splashes at random when none is chosen."
       (deus-splash-follow)
       (when window (set-window-point window (point)))
       (when show-art
-        (deus-splash-show-frame)
         (deus-splash-animate)))
     (current-buffer)))
 

@@ -16,7 +16,8 @@
   (when (display-graphic-p frame)
     (set-fontset-font t '(#xe000 . #xffdd) (font-spec :family deus-icon-font) frame 'prepend)
     (set-fontset-font t '(#xf0000 . #xfffff) (font-spec :family deus-icon-font) frame 'prepend)
-    (set-fontset-font t '(#x2800 . #x28ff) (font-spec :family deus-icon-font) frame 'prepend)
+    ;; Monaspace Neon NF has no Braille glyphs; DejaVu Sans renders clean empty U+2800 with no guide dots.
+    (set-fontset-font t '(#x2800 . #x28ff) (font-spec :family "DejaVu Sans") frame 'prepend)
     (set-fontset-font t 'emoji (font-spec :family "Noto Color Emoji") frame 'prepend)))
 
 (add-hook 'after-make-frame-functions #'deus-fontsets)
