@@ -5,7 +5,8 @@
       completion-ignore-case t
       read-buffer-completion-ignore-case t
       read-file-name-completion-ignore-case t
-      tab-always-indent 'complete)
+      tab-always-indent 'complete
+      text-mode-ispell-word-completion nil)
 
 (use-package vertico
   :demand t
@@ -91,30 +92,43 @@
   (corfu-scroll-margin 4)
   (corfu-cycle t)
   (corfu-preselect 'valid)
-  (corfu-left-margin-width 0.6)
-  (corfu-right-margin-width 0.8)
-  (corfu-bar-width 0.35)
-  (corfu-min-width 28)
-  (corfu-max-width 60)
+  (corfu-preview-current nil)
+  (corfu-on-exact-match nil)
+  (global-corfu-modes '((not erc-mode circe-mode help-mode gud-mode) t))
   :config
   (keymap-set corfu-map "<escape>" #'deus-escape-insert)
+  (defun deus-corfu-move-to-minibuffer ()
+    "Move the active Corfu completion list into the minibuffer."
+    (interactive)
+    (pcase completion-in-region--data
+      (`(,beg ,end ,table ,pred ,extras)
+       (let ((completion-extra-properties extras)
+             completion-cycle-threshold completion-cycling)
+         (consult-completion-in-region beg end table pred)))))
+  (keymap-set corfu-map "M-m" #'deus-corfu-move-to-minibuffer)
+  (add-to-list 'corfu-continue-commands #'deus-corfu-move-to-minibuffer)
+  (add-hook 'before-save-hook #'corfu-quit)
   (setq corfu--gtk-resize-child-frames 'resize-mode)
   (setf (alist-get 'inhibit-double-buffering corfu--frame-parameters) nil
         (alist-get 'alpha-background corfu--frame-parameters) deus-glass
         (alist-get 'child-frame-border-width corfu--frame-parameters) 1)
   (global-corfu-mode 1))
 
+(use-package corfu-history
+  :after corfu
+  :demand t
+  :config
+  (corfu-history-mode 1)
+  (with-eval-after-load 'savehist
+    (add-to-list 'savehist-additional-variables 'corfu-history)))
+
 (use-package corfu-popupinfo
   :after corfu
   :demand t
   :custom
-  (corfu-popupinfo-delay '(0.15 . 0.05))
-  (corfu-popupinfo-direction '(right left vertical))
-  (corfu-popupinfo-margin-width 2)
-  (corfu-popupinfo-min-width 32)
-  (corfu-popupinfo-max-width 68)
-  (corfu-popupinfo-max-height 14)
-  (corfu-popupinfo-hide nil)
+  (corfu-popupinfo-delay '(0.4 . 0.2))
+  (corfu-popupinfo-max-width 60)
+  (corfu-popupinfo-max-height 10)
   :bind (:map corfu-popupinfo-map
          ("M-n" . corfu-popupinfo-scroll-up)
          ("M-p" . corfu-popupinfo-scroll-down)
@@ -138,7 +152,11 @@
   :demand t
   :config
   (add-hook 'completion-at-point-functions #'cape-file)
-  (add-hook 'completion-at-point-functions #'cape-dabbrev 90))
+  (add-hook 'completion-at-point-functions #'cape-dabbrev 90)
+  (advice-add 'eglot-completion-at-point :around #'cape-wrap-buster)
+  (advice-add 'eglot-completion-at-point :around #'cape-wrap-nonexclusive)
+  (advice-add 'comint-completion-at-point :around #'cape-wrap-nonexclusive)
+  (advice-add 'pcomplete-completions-at-point :around #'cape-wrap-nonexclusive))
 
 (use-package yasnippet
   :demand t

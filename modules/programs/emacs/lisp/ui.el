@@ -455,6 +455,7 @@ a cropped edge."
       (deus-set-face 'corfu-current :inherit nil :background selection
                          :foreground text :weight 'bold)
       (deus-set-face 'corfu-border :background border)
+      (deus-set-face 'corfu-popupinfo :inherit 'corfu-default :height 0.9)
       (deus-set-face 'completion-preview :inherit 'deus-faded :foreground 'unspecified)
       (deus-set-face 'completion-preview-common :inherit 'deus-faded
                          :foreground 'unspecified :underline nil)
