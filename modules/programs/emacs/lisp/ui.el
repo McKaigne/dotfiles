@@ -5,13 +5,13 @@
 (defconst deus-popup-alpha 92
   "Background opacity percentage for floating popups and child frames.")
 (set-fringe-mode '(6 . 0))
-(setq-default line-spacing 0.10)
+(setq-default line-spacing 0.05)
 (setq x-underline-at-descent-line t
       underline-minimum-offset 2)
 
 (defun deus-prose-line-spacing ()
-  "Use editorial leading (~1.52x em) in long-form prose and documentation."
-  (setq-local line-spacing 0.22))
+  "Use editorial leading (~1.50x em) in long-form prose and documentation."
+  (setq-local line-spacing 0.12))
 
 (dolist (hook '(org-mode-hook markdown-mode-hook nov-mode-hook
                 help-mode-hook helpful-mode-hook devdocs-mode-hook
@@ -19,8 +19,8 @@
   (add-hook hook #'deus-prose-line-spacing))
 
 (defun deus-dense-line-spacing ()
-  "Use tighter leading (~1.32x em) in scannable lists, tables, and prompts."
-  (setq-local line-spacing 0.06))
+  "Use Lilex's natural leading (~1.36x em) in scannable lists, tables, and prompts."
+  (setq-local line-spacing 0))
 
 (dolist (hook '(dired-mode-hook csv-mode-hook deus-sheet-mode-hook
                 sqlite-mode-hook minibuffer-setup-hook))
@@ -360,7 +360,7 @@ right half stays transparent glass; when unselected, both halves stay hollow."
   (let ((page (face-background 'default nil t)))
     (list :foreground (if filled page color) :background (if filled color page)
           :stroke (if filled 0 1) :radius 4 :padding 1 :margin 0 :height 0.9
-          :font-family deus-sans-font :font-weight 500
+          :font-family deus-font :font-weight 500
           :font-size (round (* (/ (face-attribute 'default :height nil t) 10.0)
                                (/ (float (window-font-height)) (frame-char-height)))))))
 
@@ -369,16 +369,16 @@ right half stays transparent glass; when unselected, both halves stay hollow."
   (let* ((ch (+ (window-font-height) (or line-spacing 0)))
          (pt (* (/ (face-attribute 'default :height nil t) 10.0)
                 (/ (float (window-font-height)) (frame-char-height))))
-         (info (font-info (format "%s-%.1f" deus-sans-font pt)))
-         (fsize (* (aref info 2) 0.82))
-         (tcw (* (aref info 11) 0.92))
+         (info (font-info (format "%s-%.1f" deus-font pt)))
+         (fsize (* (aref info 2) 0.80))
+         (tcw (* (aref info 11) 0.88))
          (h (max 20 (round (* ch 1.0)))))
     (list :h h :fsize fsize :tcw tcw)))
 
 (defun deus-svg-tag (label color &optional filled font-family &rest args)
   "Return an svg tag showing LABEL in COLOR, FILLED or hollow (transparent).
-Optional FONT-FAMILY overrides `deus-sans-font'.  ARGS are forwarded to `svg-lib-tag'."
-  (let ((family (or font-family deus-sans-font)))
+Optional FONT-FAMILY overrides `deus-font'.  ARGS are forwarded to `svg-lib-tag'."
+  (let ((family (or font-family deus-font)))
     (deus-svg-cached
      (list 'tag label color filled family args)
      (lambda ()
@@ -455,7 +455,7 @@ both halves stay hollow with a center divider and transparent background."
          (svg-line svg (+ left-w 0.5) 0.5 (+ left-w 0.5) (- h 0.5)
                    :stroke stroke-color :stroke-width 1 :stroke-opacity stroke-alpha))
        (svg-text svg left
-                 :font-family deus-sans-font
+                 :font-family deus-font
                  :font-weight (if left-filled 700 600)
                  :font-size (format "%.2f" fsize)
                  :letter-spacing "0.04em"
@@ -464,7 +464,7 @@ both halves stay hollow with a center divider and transparent background."
                  :fill (if left-filled page color)
                  :x (/ left-w 2.0) :y (+ (/ h 2.0) 0.5))
        (svg-text svg right
-                 :font-family deus-sans-font
+                 :font-family deus-font
                  :font-weight 600
                  :font-size (format "%.2f" fsize)
                  :letter-spacing "0.04em"

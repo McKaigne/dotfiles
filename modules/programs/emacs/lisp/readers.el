@@ -24,7 +24,7 @@
 
 (defun deus-nov-setup ()
   "Render EPUB prose in `deus-serif-font' (IBM Plex Serif)."
-  (face-remap-add-relative 'variable-pitch :family deus-serif-font))
+  (face-remap-add-relative 'variable-pitch :family deus-serif-font :height 1.12))
 
 (use-package nov
   :mode ("\\.epub\\'" . nov-mode)

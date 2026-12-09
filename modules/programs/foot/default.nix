@@ -16,7 +16,7 @@
           font-bold = "${style.boldFont}:weight=bold:size=${toString style.fontSize}:fontfeatures=${features}";
           font-italic = "${style.italicFont}:slant=italic:size=${toString style.fontSize}:fontfeatures=${features}";
           font-bold-italic = "${style.boldItalicFont}:weight=bold:slant=italic:size=${toString style.fontSize}:fontfeatures=${features}";
-          line-height = "14.2";
+          line-height = "15";
           letter-spacing = 0;
           box-drawings-uses-font-glyphs = "no";
           dpi-aware = "no";
