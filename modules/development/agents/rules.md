@@ -13,3 +13,11 @@
   recommendations to choose from, ask in an interactive multiple-choice
   question format (AskUserQuestion / ask_question), each with options and
   your recommendation, before acting.
+- When iterating on visual/UI styling (indicators, themes, fonts, popups,
+  overlays), inspect real screenshots (or render candidate permutations side
+  by side in a live preview) rather than guessing across text-only rounds.
+- Whenever switching fonts or font sizes, re-measure the new font's actual
+  binary metrics (`hhea`, `StdHW`/`StdVW`, advance widths) and re-tune
+  dependent spacing (`line-spacing`, terminal `line-height`); keep
+  column-aligned elements (line numbers, tabular data, code buffers)
+  strictly monospace across regular, bold, and italic weights.
