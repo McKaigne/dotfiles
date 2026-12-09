@@ -38,7 +38,7 @@
     (set-fontset-font t '(#xf0000 . #xfffff) (font-spec :family "Symbols Nerd Font Mono") frame 'prepend)
     (set-fontset-font t '(#xe000 . #xffdd) (font-spec :family deus-icon-font) frame 'prepend)
     (set-fontset-font t '(#xf0000 . #xfffff) (font-spec :family deus-icon-font) frame 'prepend)
-    ;; Monaspace Neon NF has no Braille glyphs; DejaVu Sans renders clean empty U+2800 with no guide dots.
+    ;; Lilex has no Braille glyphs; DejaVu Sans renders clean empty U+2800 with no guide dots.
     (set-fontset-font t '(#x2800 . #x28ff) (font-spec :family "DejaVu Sans") frame 'prepend)
     (set-fontset-font t 'emoji (font-spec :family "Noto Color Emoji") frame 'prepend)))
 
@@ -139,13 +139,13 @@ unselected or read-only, the badge stays hollowed out with no background."
          (fg-main (or (deus-hex-color (face-foreground 'default nil t) 'fg-main) "#ffffff"))
          (fg-dim (or (modus-themes-get-color-value 'fg-dim) "#989898"))
          (face (cond ((and active (not buffer-read-only))
-                      `(:family ,deus-sans-font :background ,fg-main
+                      `(:family ,deus-condensed-font :background ,fg-main
                         :foreground ,bg-main :weight bold))
                      (active
-                      `(:family ,deus-sans-font :background unspecified
+                      `(:family ,deus-condensed-font :background unspecified
                         :foreground ,fg-main :weight semibold))
                      (t
-                      `(:family ,deus-sans-font :background unspecified
+                      `(:family ,deus-condensed-font :background unspecified
                         :foreground ,fg-dim :weight semibold)))))
     (propertize (format " %s " status) 'face face)))
 
@@ -337,7 +337,7 @@ unselected or read-only, the badge stays hollowed out with no background."
   (let ((page (face-background 'default nil t)))
     (list :foreground (if filled page color) :background (if filled color page)
           :stroke (if filled 0 1) :radius 4 :padding 1 :margin 0 :height 0.9
-          :font-family deus-font :font-weight 500
+          :font-family deus-condensed-font :font-weight 500
           :font-size (round (* (/ (face-attribute 'default :height nil t) 10.0)
                                (/ (float (window-font-height)) (frame-char-height)))))))
 
@@ -346,7 +346,7 @@ unselected or read-only, the badge stays hollowed out with no background."
   (let* ((ch (+ (window-font-height) (or line-spacing 0)))
          (pt (* (/ (face-attribute 'default :height nil t) 10.0)
                 (/ (float (window-font-height)) (frame-char-height))))
-         (info (font-info (format "%s-%.1f" deus-font pt)))
+         (info (font-info (format "%s-%.1f" deus-condensed-font pt)))
          (fsize (* (aref info 2) 0.78))
          (tcw (* (aref info 11) 0.84))
          (h (max 18 (round (* ch 0.96)))))
@@ -354,8 +354,8 @@ unselected or read-only, the badge stays hollowed out with no background."
 
 (defun deus-svg-tag (label color &optional filled font-family &rest args)
   "Return an svg tag showing LABEL in COLOR, FILLED or hollow (transparent).
-Optional FONT-FAMILY overrides `deus-font'.  ARGS are forwarded to `svg-lib-tag'."
-  (let ((family (or font-family deus-font)))
+Optional FONT-FAMILY overrides `deus-condensed-font'.  ARGS are forwarded to `svg-lib-tag'."
+  (let ((family (or font-family deus-condensed-font)))
     (deus-svg-cached
      (list 'tag label color filled family args)
      (lambda ()
@@ -429,7 +429,7 @@ both halves are hollow with a center divider and no background behind."
          (svg-line svg (+ left-w 0.5) 0.5 (+ left-w 0.5) (- h 0.5)
                    :stroke stroke-color :stroke-width 1 :stroke-opacity "0.85"))
        (svg-text svg left
-                 :font-family deus-font
+                 :font-family deus-condensed-font
                  :font-weight (if left-filled 700 600)
                  :font-size (format "%.2f" fsize)
                  :letter-spacing "0.06em"
@@ -438,7 +438,7 @@ both halves are hollow with a center divider and no background behind."
                  :fill (if left-filled page color)
                  :x (/ left-w 2.0) :y (+ (/ h 2.0) 0.5))
        (svg-text svg right
-                 :font-family deus-font
+                 :font-family deus-condensed-font
                  :font-weight 600
                  :font-size (format "%.2f" fsize)
                  :letter-spacing "0.06em"
@@ -498,9 +498,10 @@ both halves are hollow with a center divider and no background behind."
       (dolist (face (face-list))
         (when (and (string-prefix-p "marginalia-" (symbol-name face))
                    (not (eq face 'marginalia-key)))
-          (set-face-attribute face nil :inherit 'deus-faded :foreground 'unspecified
+          (set-face-attribute face nil :inherit 'deus-faded
+                              :family deus-condensed-font :foreground 'unspecified
                               :background 'unspecified :weight 'normal :slant 'normal)))
-      (deus-set-face 'marginalia-key :family deus-sans-font :inherit nil :foreground text :weight 'semibold)
+      (deus-set-face 'marginalia-key :family deus-condensed-font :inherit nil :foreground text :weight 'semibold)
       (let ((bg-main (or (modus-themes-get-color-value 'bg-main) background))
             (bg-dim (or (modus-themes-get-color-value 'bg-dim) subtle))
             (bg-inactive (or (modus-themes-get-color-value 'bg-inactive) subtle))
@@ -517,16 +518,16 @@ both halves are hollow with a center divider and no background behind."
         (deus-set-face 'fill-column-indicator :foreground bg-inactive :background 'unspecified)
         (deus-set-face 'corfu-default :family deus-sans-font :slant 'normal
                        :background bg-dim :foreground text)
-        (deus-set-face 'corfu-popupinfo :inherit 'corfu-default :family deus-serif-font
+        (deus-set-face 'corfu-popupinfo :inherit 'corfu-default :family deus-sans-font
                        :weight 'regular :slant 'normal :background bg-dim
                        :foreground text :height 0.92)
         (deus-set-face 'corfu-bar :background fg-dim)
-        (deus-set-face 'corfu-annotations :inherit nil :family deus-sans-font
+        (deus-set-face 'corfu-annotations :inherit nil :family deus-condensed-font
                        :foreground annot :slant 'normal)
-        (deus-set-face 'eldoc-box-body :family deus-serif-font :weight 'regular :slant 'normal)
+        (deus-set-face 'eldoc-box-body :family deus-sans-font :weight 'regular :slant 'normal)
         (deus-set-face 'child-frame-border :background border)
         (deus-set-face 'deus-tty-border :foreground border)
-        (deus-set-face 'which-key-key-face :family deus-sans-font :inherit nil :foreground salient :weight 'bold)
+        (deus-set-face 'which-key-key-face :family deus-condensed-font :inherit nil :foreground salient :weight 'bold)
         (deus-set-face 'which-key-separator-face :inherit 'deus-faded)
         (deus-set-face 'which-key-group-description-face :family deus-sans-font :inherit 'deus-strong)
         (deus-set-face 'which-key-command-description-face :family deus-sans-font :inherit nil :foreground text)
@@ -575,7 +576,10 @@ both halves are hollow with a center divider and no background behind."
                           :foreground 'unspecified)
         (deus-set-face 'dirvish-hl-line :inherit nil :background selection :extend t)
         (deus-set-face 'dirvish-hl-line-inactive :inherit nil :background bg-dim :extend t)
-        (dolist (face '(dirvish-file-size dirvish-file-time dirvish-subtree-state
+        (dolist (face '(dirvish-file-size dirvish-file-time))
+          (deus-set-face face :inherit 'deus-faded :foreground 'unspecified
+                         :family deus-condensed-font))
+        (dolist (face '(dirvish-subtree-state
                         dirvish-subtree-guide dirvish-collapse-dir-face
                         dirvish-collapse-empty-dir-face dirvish-inactive))
           (deus-set-face face :inherit 'deus-faded :foreground 'unspecified))
@@ -595,7 +599,7 @@ both halves are hollow with a center divider and no background behind."
                        :foreground fg-dim)
         (deus-set-face 'dirvish-media-info-property-key
                           :inherit 'deus-faded :foreground 'unspecified
-                          :family deus-italic-font :weight 'regular :slant 'italic))
+                          :family deus-condensed-font :weight 'medium :slant 'normal))
       (deus-set-face 'corfu-current :inherit nil :family deus-sans-font :slant 'normal
                          :background selection :foreground text :weight 'bold)
       (deus-set-face 'corfu-border :background border)
@@ -620,7 +624,7 @@ both halves are hollow with a center divider and no background behind."
       (dolist (face '(font-lock-comment-face font-lock-comment-delimiter-face))
         (deus-set-face face :family deus-italic-font :weight 'regular :slant 'italic))
       (dolist (face '(font-lock-doc-face font-lock-doc-markup-face))
-        (deus-set-face face :family deus-serif-font :weight 'regular :slant 'normal))
+        (deus-set-face face :family deus-italic-font :weight 'regular :slant 'italic))
       (dolist (face '(org-document-title
                       org-level-1 org-level-2 org-level-3 org-level-4
                       org-level-5 org-level-6 org-level-7 org-level-8
@@ -652,24 +656,24 @@ both halves are hollow with a center divider and no background behind."
       (face-spec-set 'eglot-code-action-indicator-face `((t :foreground ,faded))
                      'face-override-spec)
       (set-face-attribute 'deus-pulse nil :background strong :extend t)
-      (deus-set-face 'line-number :family deus-sans-font)
+      (deus-set-face 'line-number :family deus-condensed-font)
       (face-spec-set 'line-number-current-line
-                     `((t :inherit line-number :family ,deus-sans-font
+                     `((t :inherit line-number :family ,deus-condensed-font
                           :foreground ,text :background unspecified
                           :weight bold))
                      'face-override-spec)
-      (deus-set-face 'nano-modeline-active :inherit nil :foreground text
-                         :background 'unspecified :box nil)
-      (deus-set-face 'nano-modeline-inactive :inherit nil :foreground faded
-                         :background 'unspecified :box nil)
-      (deus-set-face 'nano-modeline-status :inherit 'bold :foreground
-                         (face-background 'default nil t) :background faded)
+      (deus-set-face 'nano-modeline-active :inherit nil :family deus-condensed-font
+                         :foreground text :background 'unspecified :box nil)
+      (deus-set-face 'nano-modeline-inactive :inherit nil :family deus-condensed-font
+                         :foreground faded :background 'unspecified :box nil)
+      (deus-set-face 'nano-modeline-status :inherit 'bold :family deus-condensed-font
+                         :foreground (face-background 'default nil t) :background faded)
       (deus-set-face 'minibuffer-prompt :inherit 'deus-faded :foreground 'unspecified
                          :weight 'normal))))
 
 (defun deus-doc-buffer-font ()
-  "Render documentation buffers in Monaspace Xenon."
-  (face-remap-add-relative 'default :family deus-serif-font))
+  "Render documentation buffers in IBM Plex Sans."
+  (face-remap-add-relative 'default :family deus-sans-font))
 
 (dolist (hook '(help-mode-hook helpful-mode-hook devdocs-mode-hook
                 Info-mode-hook Man-mode-hook eldoc-box-buffer-hook))
@@ -677,7 +681,9 @@ both halves are hollow with a center divider and no background behind."
 
 (add-hook 'after-init-hook
           (lambda ()
-            (dolist (feature '(eldoc-box completion-preview csv-mode))
+            (dolist (feature '(org markdown-mode nov dirvish dirvish-widgets
+                               corfu marginalia which-key eldoc-box
+                               completion-preview csv-mode))
               (with-eval-after-load feature
                 (deus-quiet-faces)))))
 
@@ -929,21 +935,30 @@ terminal's own background, so it gets the theme's for the derivation."
 (use-package ligature
   :demand t
   :config
-  (let ((texture-healing
-         (mapcar (lambda (c) (list (char-to-string c) "[A-Za-z0-9_]+"))
-                 (append (number-sequence ?a ?z) (number-sequence ?A ?Z))))
+  (let ((lilex-stylistics
+         `(("$" ,(rx (? ">")))
+           ("¢" "")
+           ("(" ,(rx (? "*")))
+           (")" "")
+           ("#" ,(rx (? (or "###" "##" "{" "[" "(" "?" "!" ":" "=" "_(" "_"))))))
         (code-ligatures
-         '("<--" "<---" "<<-" "<-" "->" "-->" "--->" "->>" "-<" ">-" "-<<" ">>-"
+         `("<--" "<---" "<<-" "<-" "->" "-->" "--->" "->>" "-<" ">-" "-<<" ">>-"
            "<==" "<===" "<<=" "<=" "=>" "==>" "===>" "=>>" "=<" ">=" "=<<" ">>="
            "<=>" "<==>" "<->" "<-->" "==" "===" "!=" "!==" "=/=" "=!=" "::" ":::"
            ":=" "=:" ":>" "<:" "..." ".." "..<" ".=" "&&" "||" "|>" "<|" "<|>"
            "||>" "<||" "//" "///" "/*" "*/" "/**" "++" "+++" "--" "---" "<>" "</"
-           "/>" "</>" "<<" ">>" "<<<" ">>>" "##" "###" "####" "#{" "#[" "#(" "#?"
-           "#!" "#:" "#=" "#_" "#_(" "{{" "}}" "[|" "|]" ";;" "~~" "~>" "<~" "~-"
-           "-~" "??" "?." "?:" "!!" "%%" "__" "_|_" "|-" "-|" "\\\\" "0x" "<!--"
-           "www" "***" "**" "</>" "=~" "!~" "===" "!==")))
-    (ligature-set-ligatures 'prog-mode (append texture-healing code-ligatures))
-    (ligature-set-ligatures 'text-mode texture-healing))
+           "/>" "</>" "<<" ">>" "<<<" ">>>" "{{" "}}" "[|" "|]" ";;" "~~" "~>" "<~"
+           "~-" "-~" "??" "?." "?:" "!!" "%%" "|-" "-|" "\\\\" "<!--"
+           "www" "***" "**" "*)" "=~" "!~" "<$>"
+           ("0" "x[0-9A-Fa-f]")
+           ("_" ,(rx (or "_(" "_" "|_")))
+           ("$" ,(rx (? ">")))
+           ("¢" "")
+           ("(" ,(rx (? "*")))
+           (")" "")
+           ("#" ,(rx (? (or "###" "##" "{" "[" "(" "?" "!" ":" "=" "_(" "_")))))))
+    (ligature-set-ligatures 'prog-mode code-ligatures)
+    (ligature-set-ligatures 'text-mode lilex-stylistics))
   (global-ligature-mode 1))
 
 (setq scroll-margin 8

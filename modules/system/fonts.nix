@@ -2,47 +2,94 @@ let
   style = import ../appearance/_style.nix;
 in {
   nixos.base = {pkgs, ...}: let
-    # Bake Monaspace liga and ss01-ss10 lookups into calt alongside Texture
-    # Healing so HarfBuzz/Pango apps (including Emacs 31) render both by default.
-    monaspace-nf-ligatures = pkgs.runCommand "monaspace-nf-ligatures-${pkgs.monaspace.version}" {
+    # Bake Lilex ss01, ss02, cv01, cv02, cv09, cv11, cv13, cv15 into calt (and
+    # cv01/cv02 directly into cmap + calt coverages) so HarfBuzz/Pango/Emacs
+    # apply all selected alternates and ligatures consistently by default.
+    lilex-custom = pkgs.runCommand "lilex-custom-${pkgs.lilex.version}" {
       nativeBuildInputs = [(pkgs.python3.withPackages (p: [p.fonttools]))];
     } ''
       mkdir -p $out/share/fonts/opentype
-      python3 - "${pkgs.monaspace.nerdfonts}/share/fonts/opentype" "$out/share/fonts/opentype" << 'EOF'
+      python3 - "${pkgs.lilex}/share/fonts/opentype" "$out/share/fonts/opentype" << 'EOF'
       import glob, os, sys
       from fontTools.ttLib import TTFont
 
       src_dir, dst_dir = sys.argv[1], sys.argv[2]
-      want = {"liga", "ss01", "ss02", "ss03", "ss04", "ss05", "ss06", "ss07", "ss08", "ss09", "ss10"}
-      files = []
-      for fam in ("Neon", "Xenon"):
-          for weight in ("Light", "Regular", "Medium", "SemiBold", "Bold"):
-              files.extend(glob.glob(f"{src_dir}/Monaspace{fam}NF-{weight}.otf"))
-              if weight != "Regular":
-                  files.extend(glob.glob(f"{src_dir}/Monaspace{fam}NF-{weight}Italic.otf"))
-          files.extend(glob.glob(f"{src_dir}/Monaspace{fam}NF-Italic.otf"))
+      want_order = ("ss01", "ss02", "cv01", "cv02", "cv09", "cv11", "cv13", "cv15")
 
-      for src in sorted(set(files)):
+      def iter_coverages(subtable):
+          for attr in ("Coverage", "BacktrackCoverage", "InputCoverage", "LookAheadCoverage"):
+              val = getattr(subtable, attr, None)
+              if isinstance(val, list):
+                  for cov in val:
+                      if cov is not None:
+                          yield cov
+              elif val is not None:
+                  yield val
+
+      for src in sorted(glob.glob(f"{src_dir}/Lilex-*.otf")):
           font = TTFont(src)
           if "GSUB" in font:
               gsub = font["GSUB"].table
+              lookups = gsub.LookupList.Lookup
+
               extra = []
-              for fr in gsub.FeatureList.FeatureRecord:
-                  if fr.FeatureTag in want:
-                      for idx in fr.Feature.LookupListIndex:
-                          if idx not in extra:
-                              extra.append(idx)
+              for tag in want_order:
+                  for fr in gsub.FeatureList.FeatureRecord:
+                      if fr.FeatureTag == tag:
+                          for idx in fr.Feature.LookupListIndex:
+                              if idx not in extra:
+                                  extra.append(idx)
+
+              calt_lookups = []
               for fr in gsub.FeatureList.FeatureRecord:
                   if fr.FeatureTag == "calt":
                       for idx in extra:
                           if idx not in fr.Feature.LookupListIndex:
                               fr.Feature.LookupListIndex.append(idx)
+                      for idx in fr.Feature.LookupListIndex:
+                          if idx not in calt_lookups:
+                              calt_lookups.append(idx)
+
+              # Bake cv01 ('a' -> 'a.alt01') and cv02 ('g' -> 'g.alt01') into cmap
+              # so standalone characters in Emacs resolve with zero overhead, and
+              # mirror those alternates inside calt context coverages (e.g. 0xa).
+              cv_map = {}
+              for fr in gsub.FeatureList.FeatureRecord:
+                  if fr.FeatureTag in ("cv01", "cv02"):
+                      for idx in fr.Feature.LookupListIndex:
+                          for st in lookups[idx].SubTable:
+                              if hasattr(st, "mapping"):
+                                  cv_map.update(st.mapping)
+
+              if cv_map and "cmap" in font:
+                  for table in font["cmap"].tables:
+                      for cp, glyph in list(table.cmap.items()):
+                          if glyph in cv_map:
+                              table.cmap[cp] = cv_map[glyph]
+                  for idx in calt_lookups:
+                      for st in lookups[idx].SubTable:
+                          for cov in iter_coverages(st):
+                              additions = [cv_map[g] for g in cov.glyphs if g in cv_map and cv_map[g] not in cov.glyphs]
+                              if additions:
+                                  cov.glyphs.extend(additions)
+
           font.save(os.path.join(dst_dir, os.path.basename(src)))
       EOF
     '';
+
+    # Exclude IBM Plex Mono so Lilex remains the sole code and monospace font.
+    ibm-plex-ui = pkgs.runCommand "ibm-plex-ui-${pkgs.ibm-plex.version}" {} ''
+      mkdir -p $out/share/fonts/opentype
+      cp -L \
+        ${pkgs.ibm-plex}/share/fonts/opentype/IBMPlexSans-*.otf \
+        ${pkgs.ibm-plex}/share/fonts/opentype/IBMPlexSerif-*.otf \
+        ${pkgs.ibm-plex}/share/fonts/opentype/IBMPlexSansCondensed-*.otf \
+        $out/share/fonts/opentype/
+    '';
   in {
     fonts.packages = with pkgs; [
-      monaspace-nf-ligatures
+      lilex-custom
+      ibm-plex-ui
       nerd-fonts.symbols-only
       noto-fonts
       noto-fonts-color-emoji
@@ -62,7 +109,7 @@ in {
       };
       defaultFonts = {
         sansSerif = [style.sansFont "Noto Sans"];
-        serif = [style.serifFont style.font "Noto Serif"];
+        serif = [style.serifFont "Noto Serif"];
         monospace = [style.font "Symbols Nerd Font Mono"];
         emoji = ["Noto Color Emoji"];
       };
@@ -71,22 +118,19 @@ in {
         <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
         <fontconfig>
           <match target="font">
-            <test name="family" compare="contains">
-              <string>Monaspace</string>
+            <test name="family" compare="eq">
+              <string>Lilex</string>
             </test>
             <edit name="fontfeatures" mode="append">
               <string>calt</string>
-              <string>liga</string>
               <string>ss01</string>
               <string>ss02</string>
-              <string>ss03</string>
-              <string>ss04</string>
-              <string>ss05</string>
-              <string>ss06</string>
-              <string>ss07</string>
-              <string>ss08</string>
-              <string>ss09</string>
-              <string>ss10</string>
+              <string>cv01</string>
+              <string>cv02</string>
+              <string>cv09</string>
+              <string>cv11</string>
+              <string>cv13</string>
+              <string>cv15</string>
             </edit>
           </match>
         </fontconfig>

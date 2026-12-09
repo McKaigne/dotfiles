@@ -161,7 +161,7 @@
         package = pkgs.adw-gtk3;
       };
       font = {
-        name = style.font;
+        name = style.sansFont;
         size = style.uiFontSize;
       };
       # libadwaita has no theme setting; its colors come from gtk.css below.

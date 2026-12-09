@@ -552,6 +552,7 @@
         (defvar deus-font-size ${toString style.fontSize})
         (defvar deus-sans-font "${style.sansFont}")
         (defvar deus-serif-font "${style.serifFont}")
+        (defvar deus-condensed-font "${style.condensedFont}")
         (defvar deus-bold-font "${style.boldFont}")
         (defvar deus-italic-font "${style.italicFont}")
         (defvar deus-bold-italic-font "${style.boldItalicFont}")

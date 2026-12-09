@@ -1,17 +1,19 @@
 # One place for the desktop's shared look. Umbriel, the Noctalia bar and panels,
 # foot, GTK and the fonts all read from here. Ignored by import-tree (leading _).
 {
-  # Monaspace 2-voice stack (Neon + Xenon share identical metrics and built-in
-  # Nerd Font icons; calt texture healing + liga + ss01-ss10 baked in):
-  # - Neon: regular code, UI/display, dashboard, completions, terminal & icons
-  # - Xenon: bold, italic, bold-italic, slab-serif headings, docs & comments
-  font = "Monaspace Neon NF";
-  sansFont = "Monaspace Neon NF";
-  serifFont = "Monaspace Xenon NF";
-  boldFont = "Monaspace Xenon NF";
-  italicFont = "Monaspace Xenon NF";
-  boldItalicFont = "Monaspace Xenon NF";
-  iconFont = "Monaspace Neon NF";
+  # Lilex + IBM Plex typography stack:
+  # - Lilex: sole code/monospace font (calt + ss01,ss02,cv01,cv02,cv09,cv11,cv13,cv15 baked in)
+  # - IBM Plex Sans: primary UI & documentation prose
+  # - IBM Plex Serif: editorial headings, EPUBs & dictionary
+  # - IBM Plex Sans Condensed: compact chrome, status badges, line numbers & metadata
+  font = "Lilex";
+  sansFont = "IBM Plex Sans";
+  serifFont = "IBM Plex Serif";
+  condensedFont = "IBM Plex Sans Condensed";
+  boldFont = "Lilex";
+  italicFont = "Lilex";
+  boldItalicFont = "Lilex";
+  iconFont = "Symbols Nerd Font Mono";
 
   # Font sizes (pt for native apps, px for web engines), matched to visual
   # angles across hyde (31.5" 1080p @ 70cm, 96 DPI) and castor (15.6" 1080p @ 50cm, 141 DPI):

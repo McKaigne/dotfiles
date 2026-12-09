@@ -22,11 +22,16 @@
   :after pdf-tools
   :demand t)
 
+(defun deus-nov-setup ()
+  "Render EPUB prose in `deus-serif-font' (IBM Plex Serif)."
+  (face-remap-add-relative 'variable-pitch :family deus-serif-font))
+
 (use-package nov
   :mode ("\\.epub\\'" . nov-mode)
   :custom
   (nov-text-width 80)
-  (nov-save-place-file (deus-state-file "nov-places")))
+  (nov-save-place-file (deus-state-file "nov-places"))
+  :hook (nov-mode . deus-nov-setup))
 
 (defun deus-csv-setup ()
   "Align columns cleanly in CSV/TSV buffers under 2 MiB."

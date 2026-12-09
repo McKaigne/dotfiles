@@ -257,7 +257,7 @@ in {
             Status = "locked";
           };
           "font.default.x-western" = {
-            Value = "monospace";
+            Value = "sans-serif";
             Status = "locked";
           };
           "font.size.variable.x-western" = {
@@ -291,7 +291,7 @@ in {
     style = import ../../appearance/_style.nix;
     fillCss = file:
       builtins.replaceStrings ["@FONT@" "@GLASS_PERCENT@" "@RADIUS@" "@BG@" "@FG@" "@CARD@" "@BORDER@" "@ACCENT@" "@ACTIVE@" "@INACTIVE@" "@SELECTED@" "@HOVER@"] [
-        style.font
+        style.sansFont
         (toString (builtins.floor (style.opacity * 100)))
         (toString style.radius)
         m.bg-main

@@ -6,7 +6,7 @@
   }: let
     style = import ../../appearance/_style.nix;
     m = import ../../appearance/_modus.nix;
-    features = "calt,liga,ss01,ss02,ss03,ss04,ss05,ss06,ss07,ss08,ss09,ss10";
+    features = "calt,ss01,ss02,cv01,cv02,cv09,cv11,cv13,cv15";
   in {
     programs.foot = {
       enable = true;
