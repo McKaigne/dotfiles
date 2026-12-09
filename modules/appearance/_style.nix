@@ -5,7 +5,7 @@
   # the greeter, LibreWolf and Emacs. Emacs alone also uses the other three:
   # italics, glyphs Roboto Mono lacks, and Nerd icons.
   font = "Roboto Mono";
-  italicFont = "Victor Mono";
+  italicFont = "Maple Mono";
   unicodeFont = "Inconsolata";
   iconFont = "RobotoMono Nerd Font";
 

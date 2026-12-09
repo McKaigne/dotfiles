@@ -54,7 +54,7 @@
 (add-hook 'enable-theme-functions #'deus-nerd-icons-faces 90)
 
 (defvar deus-flat-faces
-  '(header-line header-line-inactive tab-bar tab-bar-tab tab-bar-tab-inactive tab-line tab-line-tab
+  '(tab-bar tab-bar-tab tab-bar-tab-inactive tab-line tab-line-tab
     tab-line-tab-active tab-line-tab-inactive tab-line-tab-current))
 
 (defun deus-flatten-frame (&rest _)
@@ -68,6 +68,10 @@
         (border (and (fboundp 'modus-themes-get-color-value)
                      (modus-themes-get-color-value 'border))))
     (when (and (stringp background) (string-match-p "\\`#[[:xdigit:]]\\{6\\}\\'" background))
+      (dolist (face '(header-line header-line-inactive))
+        (when (facep face)
+          (set-face-attribute face nil :background 'unspecified :box nil
+                              :overline nil :underline nil)))
       (dolist (face deus-flat-faces)
         (when (facep face)
           (set-face-attribute face nil :background background :box nil
@@ -120,22 +124,37 @@
               ""))))
 
 (defun deus-modeline-status ()
-  "Return the Meow state and the buffer status in one rounded svg pill."
+  "Return the Meow state and buffer status as a hollow/half-filled badge.
+Uses native text `:box' rather than an SVG image so hollow parts stay truly
+transparent over `alpha-background' glass with no opaque dark box behind."
   (let* ((state (deus-meow-state))
          (status (cond (buffer-read-only "RO") ((buffer-modified-p) "**") (t "RW")))
          (focused (not (eq (frame-focus-state) nil)))
          (active (and focused (eq (get-buffer-window) nano-modeline--selected-window)))
-         (accent (if active
-                     (face-foreground 'default nil t)
-                   (modus-themes-get-color-value 'fg-dim)))
-         (color (or accent (face-foreground 'default nil t))))
-    (cond ((not (and (display-graphic-p) (stringp color)))
-           (deus-tty-status state status active))
-          (state
-           (propertize (concat state status) 'display
-                       (deus-svg-joined state status color active)))
-          (t
-           (propertize status 'display (deus-svg-tag status color active))))))
+         (bg-main (deus-hex-color (face-background 'default nil t) 'bg-main))
+         (fg-main (deus-hex-color (face-foreground 'default nil t) 'fg-main))
+         (fg-dim (or (modus-themes-get-color-value 'fg-dim) "#989898"))
+         (border (or (modus-themes-get-color-value 'border) fg-dim)))
+    (if (not (display-graphic-p))
+        (deus-tty-status state status active)
+      (let* ((box-color (if active fg-main border))
+             (text-color (if active fg-main fg-dim))
+             (mode-face
+              (if active
+                  `(:background ,fg-main :foreground ,bg-main :weight bold
+                    :height 0.85 :box (:line-width (-1 . -1) :color ,fg-main))
+                `(:background unspecified :foreground ,fg-dim :weight semibold
+                  :height 0.85 :box (:line-width (-1 . -1) :color ,border))))
+             (status-face
+              `(:background unspecified :foreground ,text-color :weight semibold
+                :height 0.85 :box (:line-width (-1 . -1) :color ,box-color))))
+        (if state
+            (concat
+             (propertize (format " %s " state) 'face mode-face 'display '(raise 0.08))
+             (propertize (format " %s " status) 'face status-face 'display '(raise 0.08)))
+          (propertize (format " %s " status)
+                      'face (if active mode-face status-face)
+                      'display '(raise 0.08)))))))
 
 (defun deus-refresh-header-on-focus ()
   "Redraw header-line status pills when frame focus changes."
@@ -522,6 +541,18 @@ both halves are hollow with a center divider and no background behind."
           (deus-set-face face :inherit 'deus-faded :foreground 'unspecified))
         (deus-set-face 'dirvish-free-space :inherit 'deus-salient :foreground 'unspecified)
         (deus-set-face 'dirvish-media-info-heading :inherit 'deus-strong :foreground 'unspecified)
+        (deus-set-face 'dirvish-vc-edited-state :inherit nil :background 'unspecified
+                       :foreground (or (face-foreground 'warning nil t) yellow-warmer))
+        (deus-set-face 'dirvish-vc-added-state :inherit nil :background 'unspecified
+                       :foreground (or (face-foreground 'success nil t) fg-dim))
+        (dolist (face '(dirvish-vc-removed-state dirvish-vc-missing-state
+                        dirvish-vc-conflict-state dirvish-vc-needs-merge-face))
+          (deus-set-face face :inherit nil :background 'unspecified
+                         :foreground (or (face-foreground 'error nil t) popout)))
+        (dolist (face '(dirvish-vc-locked-state dirvish-vc-needs-update-state))
+          (deus-set-face face :inherit nil :background 'unspecified :foreground blue-cooler))
+        (deus-set-face 'dirvish-vc-unregistered-face :inherit nil :background 'unspecified
+                       :foreground fg-dim)
         (deus-set-face 'dirvish-media-info-property-key
                           :inherit 'deus-faded :foreground 'unspecified
                           :family deus-italic-font :weight 'medium :slant 'italic))
