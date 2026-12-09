@@ -50,6 +50,16 @@ in {
     ];
 
     fonts.fontconfig = {
+      antialias = true;
+      hinting = {
+        enable = true;
+        style = "slight";
+        autohint = false;
+      };
+      subpixel = {
+        rgba = "rgb";
+        lcdfilter = "default";
+      };
       defaultFonts = {
         sansSerif = [style.sansFont "Noto Sans"];
         serif = [style.serifFont style.font "Noto Serif"];

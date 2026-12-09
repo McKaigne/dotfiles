@@ -14,6 +14,7 @@
   (keymap-set ghostel-mode-map "M-SPC" #'meow-keypad)
   (add-hook 'ghostel-mode-hook
             (lambda ()
+              (setq-local line-spacing 0)
               (when (bound-and-true-p meow-mode)
                 (meow--update-cursor))))
   (advice-add 'ghostel--leave-readonly-state :after
@@ -277,7 +278,7 @@ With HERE, open it in `default-directory' instead."
   :custom
   (dictionary-use-single-buffer t)
   :config
-  (face-spec-set 'dictionary-word-definition-face `((t :family ,deus-font))
+  (face-spec-set 'dictionary-word-definition-face `((t :family ,deus-serif-font))
                  'face-override-spec)
   (face-spec-set 'dictionary-word-entry-face '((t :inherit deus-strong))
                  'face-override-spec)

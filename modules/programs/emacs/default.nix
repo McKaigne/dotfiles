@@ -555,6 +555,7 @@
         (defvar deus-bold-font "${style.boldFont}")
         (defvar deus-italic-font "${style.italicFont}")
         (defvar deus-bold-italic-font "${style.boldItalicFont}")
+        (defvar deus-krypton-font "${style.boldItalicFont}")
         (defvar deus-icon-font "${style.iconFont}")
         (defvar deus-glass ${toString (builtins.floor (style.opacity * 100))})
         (defvar deus-splash-directory "${deusSplashes}")

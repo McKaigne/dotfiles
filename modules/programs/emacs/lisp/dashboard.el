@@ -66,16 +66,18 @@
               header-line-format nil
               cursor-type nil
               global-hl-line-mode nil
-              scroll-margin 0)
+              scroll-margin 0
+              line-spacing 0)
+  (face-remap-add-relative 'default :family deus-font)
   (add-hook 'window-scroll-functions #'deus-splash-pin nil t)
   (add-hook 'post-command-hook #'deus-splash-follow nil t))
 
 (defvar deus-splash-menu
-  '(("nf-cod-go_to_file" "Find file" "SPC f f" find-file)
-    ("nf-cod-history" "Recent files" "SPC f r" consult-recent-file)
-    ("nf-cod-search" "Search project" "SPC s p" consult-ripgrep)
-    ("nf-cod-repo" "Projects" "SPC p p" project-switch-project)
-    ("nf-cod-window" "Restore session" "SPC q l" deus-restore-session)))
+  '(("nf-md-file_find_outline" "Find file" "SPC f f" find-file)
+    ("nf-md-history" "Recent files" "SPC f r" consult-recent-file)
+    ("nf-md-magnify" "Search project" "SPC s p" consult-ripgrep)
+    ("nf-md-folder_multiple_outline" "Projects" "SPC p p" project-switch-project)
+    ("nf-md-restore" "Restore session" "SPC q l" deus-restore-session)))
 
 (defvar deus-splash-width 44)
 (defvar deus-splash-art nil)
@@ -217,7 +219,7 @@ Pick one of the splashes at random when none is chosen."
               (half (/ deus-splash-width 2)))
     (insert (propertize " " 'display `(space :align-to (- center ,half)))
             (propertize
-             (concat " " (nerd-icons-codicon icon :face 'deus-faded) "  " label
+             (concat " " (nerd-icons-mdicon icon :face 'deus-faded) "  " label
                      (propertize (concat (propertize " " 'display
                                                      `(space :align-to (+ center ,(- half (length key) 1))))
                                          (propertize key 'face `(:foreground ,(modus-themes-get-color-value 'keybind t)))
@@ -312,8 +314,10 @@ Pick one of the splashes at random when none is chosen."
               (when deus-splash-art-start
                 (setq deus-splash-art-start (+ deus-splash-art-start 2)))))))
       (unless (overlayp deus-splash-row-overlay)
-        (setq deus-splash-row-overlay (make-overlay 1 1))
-        (overlay-put deus-splash-row-overlay 'face 'deus-strong))
+        (setq deus-splash-row-overlay (make-overlay 1 1)))
+      (overlay-put deus-splash-row-overlay 'face
+                   `(:family ,deus-font :weight semibold
+                     :foreground ,(or (face-foreground 'default nil t) "#ffffff")))
       (goto-char (point-min))
       (deus-splash-follow)
       (when window (set-window-point window (point)))
