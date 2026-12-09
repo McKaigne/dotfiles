@@ -40,7 +40,6 @@ in {
             "input_volume"
             "brightness"
             "battery"
-            "gap"
             "clock"
             "session"
           ];
