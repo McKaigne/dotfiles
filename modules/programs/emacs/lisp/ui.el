@@ -105,17 +105,12 @@
   "Return a styled two-part badge showing Meow STATE and buffer STATUS in TTY."
   (let* ((bg-main (or (modus-themes-get-color-value 'bg-main) "#0d0e1c"))
          (bg-dim (or (modus-themes-get-color-value 'bg-dim) "#1d2235"))
-         (bg-active (or (modus-themes-get-color-value 'bg-active) "#4a4f69"))
          (fg-main (or (modus-themes-get-color-value 'fg-main) "#ffffff"))
          (fg-dim (or (modus-themes-get-color-value 'fg-dim) "#989898"))
-         (salient (or (face-foreground 'deus-salient nil t) fg-main))
-         (popout (or (face-foreground 'deus-popout nil t) fg-main))
          (state-face
-          (cond ((not active) `(:background ,bg-dim :foreground ,fg-dim))
-                ((equal state "INSERT") `(:background ,salient :foreground ,bg-main :weight bold))
-                ((equal state "BEACON") `(:background ,popout :foreground ,bg-main :weight bold))
-                ((member state '("MOTION" "KEYPAD")) `(:background ,bg-active :foreground ,fg-main :weight bold))
-                (t `(:background ,fg-main :foreground ,bg-main :weight bold))))
+          (if active
+              `(:background ,fg-main :foreground ,bg-main :weight bold)
+            `(:background ,bg-dim :foreground ,fg-dim)))
          (status-face
           (cond ((equal status "**") '(:inherit deus-popout :weight bold))
                 (t 'deus-faded))))
@@ -130,12 +125,9 @@
          (status (cond (buffer-read-only "RO") ((buffer-modified-p) "**") (t "RW")))
          (focused (not (eq (frame-focus-state) nil)))
          (active (and focused (eq (get-buffer-window) nano-modeline--selected-window)))
-         (accent (cond ((not active) (modus-themes-get-color-value 'fg-dim))
-                       ((equal state "INSERT")
-                        (modus-themes-get-color-value 'blue-cooler))
-                       ((equal state "BEACON")
-                        (modus-themes-get-color-value 'yellow-warmer))
-                       (t (face-foreground 'default nil t))))
+         (accent (if active
+                     (face-foreground 'default nil t)
+                   (modus-themes-get-color-value 'fg-dim)))
          (color (or accent (face-foreground 'default nil t))))
     (cond ((not (and (display-graphic-p) (stringp color)))
            (deus-tty-status state status active))
