@@ -257,6 +257,12 @@ Use `S-TAB' for global cycling."
     (org-return)))
 
 (with-eval-after-load 'org
+  (dolist (key '("M-<up>" "M-<down>" "M-<left>" "M-<right>"))
+    (keymap-unset org-mode-map key t))
+  (keymap-set org-mode-map "M-h" #'org-metaleft)
+  (keymap-set org-mode-map "M-l" #'org-metaright)
+  (keymap-set org-mode-map "M-H" #'org-shiftmetaleft)
+  (keymap-set org-mode-map "M-L" #'org-shiftmetaright)
   (keymap-set org-mode-map "RET" #'deus-org-return))
 
 (defun deus-org-progress-tag (cookie)

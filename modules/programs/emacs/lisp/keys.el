@@ -545,19 +545,40 @@
   ("d" "delete pair" deus-surround-delete)
   ("c" "change pair" deus-surround-change))
 
+(deus-define-menu deus-next-map
+  ("d" "next error" flymake-goto-next-error)
+  ("g" "next hunk" diff-hl-next-hunk)
+  ("b" "next buffer" next-buffer)
+  ("f" "next function" deus-next-defun)
+  ("t" "next TODO" hl-todo-next))
+
+(deus-define-menu deus-prev-map
+  ("d" "prev error" flymake-goto-prev-error)
+  ("g" "prev hunk" diff-hl-previous-hunk)
+  ("b" "prev buffer" previous-buffer)
+  ("f" "prev function" deus-prev-defun)
+  ("t" "prev TODO" hl-todo-previous))
+
 (deus-define-keys meow-normal-state-keymap
   '("S" "surround" deus-surround-map)
-  '("M-j" "move down" move-text-down)
-  '("M-k" "move up" move-text-up))
+  '("M-j" "move down" deus-move-down)
+  '("M-k" "move up" deus-move-up)
+  '("TAB" "toggle fold" deus-fold-toggle)
+  '("<tab>" "toggle fold" deus-fold-toggle)
+  '("<backtab>" "toggle all folds" deus-fold-toggle-all)
+  '(">" "indent right" deus-indent-right)
+  '("<" "indent left" deus-indent-left)
+  '("}" "next" deus-next-map)
+  '("{" "prev" deus-prev-map))
 
 (deus-define-keys help-map
   '("." "documentation at point" deus-doc-at-point)
   '("C-f" "describe function" helpful-callable))
 
 (deus-define-menu deus-fold-map
-  ("z" "toggle fold" treesit-fold-toggle)
-  ("o" "open all folds" treesit-fold-open-all)
-  ("c" "close all folds" treesit-fold-close-all))
+  ("z" "toggle fold" deus-fold-toggle)
+  ("o" "open all folds" deus-fold-open-all)
+  ("c" "close all folds" deus-fold-close-all))
 
 (deus-define-keys
  mode-specific-map
@@ -607,6 +628,10 @@
 (keymap-set meow-keymap "<remap> <describe-key>" #'helpful-key)
 
 (setq windmove-allow-all-windows t)
+(keymap-global-set "M-<left>" #'windmove-left)
+(keymap-global-set "M-<right>" #'windmove-right)
+(keymap-global-set "M-<up>" #'windmove-up)
+(keymap-global-set "M-<down>" #'windmove-down)
 
 
 (defvar deus-keypad-hints nil)

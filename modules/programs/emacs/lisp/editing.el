@@ -306,7 +306,7 @@ wrap in a tag, a function call or bold markup."
         meow--kbd-join-sexp #'ignore
         meow-cursor-type-normal 'box
         meow-cursor-type-insert 'bar
-        meow-cursor-type-motion 'hbar
+        meow-cursor-type-motion 'box
         meow-cursor-type-keypad 'box
         meow-cursor-type-beacon 'box)
   (dolist (entry '((ghostel-mode . insert)
@@ -333,9 +333,9 @@ wrap in a tag, a function call or bold markup."
 (defun deus-tty-cursor-sequence (buffer)
   "Return the DECSCUSR escape sequence for BUFFER's current Meow state."
   (with-current-buffer buffer
-    (cond ((bound-and-true-p meow-insert-mode) "\e[6 q") ; steady bar
-          ((bound-and-true-p meow-motion-mode) "\e[4 q") ; steady underline
-          (t "\e[2 q"))))                                ; steady block
+    (if (bound-and-true-p meow-insert-mode)
+        "\e[6 q"  ; steady bar
+      "\e[2 q"))) ; steady block
 
 (defun deus-tty-update-cursor (&optional frame)
   "Sync the terminal cursor shape to Meow's state on TTY FRAME."
@@ -411,15 +411,36 @@ That is 64 pixels up in a graphical frame and 2 rows up in a terminal."
         (round (* (frame-width) 0.75))))
 
 (defun deus-which-key-posframe-pad (orig-fn act-popup-dim)
-  "Add one line of vertical padding inside `which-key-posframe'."
-  (when (buffer-live-p which-key--buffer)
-    (with-current-buffer which-key--buffer
-      (let ((inhibit-read-only t))
-        (goto-char (point-min))
-        (insert "\n")
-        (goto-char (point-max))
-        (unless (bolp) (insert "\n")))))
-  (funcall orig-fn (cons (+ (car act-popup-dim) 2) (+ (cdr act-popup-dim) 2))))
+  "Trim excess empty lines, pad cleanly, and fit `which-key-posframe' to content."
+  (let ((dim act-popup-dim))
+    (when (buffer-live-p which-key--buffer)
+      (with-current-buffer which-key--buffer
+        (let ((inhibit-read-only t)
+              (max-dim (deus-which-key-posframe-size nil))
+              (lines 0)
+              (max-w 0))
+          (goto-char (point-min))
+          (while (looking-at-p "^[ \t]*\n")
+            (delete-region (point) (line-beginning-position 2)))
+          (goto-char (point-max))
+          (skip-chars-backward " \t\n")
+          (delete-region (point) (point-max))
+          (insert "\n")
+          (goto-char (point-min))
+          (while (not (eobp))
+            (let ((w (string-width (buffer-substring-no-properties
+                                    (line-beginning-position)
+                                    (line-end-position)))))
+              (setq max-w (max max-w w)
+                    lines (1+ lines)))
+            (forward-line 1))
+          (goto-char (point-min))
+          (insert "\n")
+          (goto-char (point-max))
+          (insert "\n")
+          (setq dim (cons (min (+ (car max-dim) 2) (+ lines 2))
+                          (min (+ (cdr max-dim) 2) (+ max-w 3)))))))
+    (funcall orig-fn dim)))
 
 (use-package which-key-posframe
   :after which-key
@@ -504,3 +525,113 @@ That is 64 pixels up in a graphical frame and 2 rows up in a terminal."
 
 (with-eval-after-load 'transient
   (keymap-set transient-map "<escape>" #'transient-quit-one))
+
+(defun deus-fold-toggle ()
+  "Toggle the fold at point according to the active mode."
+  (interactive)
+  (cond ((derived-mode-p 'org-mode) (org-cycle))
+        ((derived-mode-p 'markdown-mode 'gfm-mode) (markdown-cycle))
+        ((and (bound-and-true-p treesit-fold-mode) (treesit-fold-ready-p))
+         (unless (treesit-fold-toggle)
+           (when (bound-and-true-p outline-minor-mode)
+             (ignore-errors (outline-cycle)))))
+        ((bound-and-true-p outline-minor-mode) (ignore-errors (outline-cycle)))
+        ((bound-and-true-p hs-minor-mode) (hs-toggle-hiding))))
+
+(defun deus-fold-toggle-all ()
+  "Toggle all folds in the current buffer according to the active mode."
+  (interactive)
+  (cond ((derived-mode-p 'org-mode) (org-shifttab))
+        ((derived-mode-p 'markdown-mode 'gfm-mode) (markdown-shifttab))
+        ((and (bound-and-true-p treesit-fold-mode) (treesit-fold-ready-p))
+         (if (treesit-fold--overlays-in 'invisible 'treesit-fold)
+             (treesit-fold-open-all)
+           (treesit-fold-close-all)))
+        ((bound-and-true-p outline-minor-mode) (outline-cycle-buffer))
+        ((bound-and-true-p hs-minor-mode) (hs-toggle-all))))
+
+(defun deus-fold-open-all ()
+  "Open all folds in the current buffer according to the active mode."
+  (interactive)
+  (cond ((derived-mode-p 'org-mode) (org-fold-show-all))
+        ((derived-mode-p 'markdown-mode 'gfm-mode) (markdown-show-all))
+        ((and (bound-and-true-p treesit-fold-mode) (treesit-fold-ready-p))
+         (treesit-fold-open-all))
+        ((bound-and-true-p outline-minor-mode) (outline-show-all))
+        ((bound-and-true-p hs-minor-mode) (hs-show-all))))
+
+(defun deus-fold-close-all ()
+  "Close all folds in the current buffer according to the active mode."
+  (interactive)
+  (cond ((derived-mode-p 'org-mode) (org-overview))
+        ((derived-mode-p 'markdown-mode 'gfm-mode) (markdown-hide-body))
+        ((and (bound-and-true-p treesit-fold-mode) (treesit-fold-ready-p))
+         (treesit-fold-close-all))
+        ((bound-and-true-p outline-minor-mode) (outline-hide-body))
+        ((bound-and-true-p hs-minor-mode) (hs-hide-all))))
+
+(defun deus-org-structural-p ()
+  "Return non-nil when point is on an Org heading, list item, or table."
+  (and (derived-mode-p 'org-mode)
+       (or (org-at-heading-p) (org-at-item-p) (org-at-table-p))))
+
+(defun deus-move-up ()
+  "Move the structural element or line(s) up."
+  (interactive)
+  (if (and (not (use-region-p)) (deus-org-structural-p))
+      (org-metaup)
+    (call-interactively #'move-text-up)))
+
+(defun deus-move-down ()
+  "Move the structural element or line(s) down."
+  (interactive)
+  (if (and (not (use-region-p)) (deus-org-structural-p))
+      (org-metadown)
+    (call-interactively #'move-text-down)))
+
+(defun deus-indent-shift (delta)
+  "Shift the selected lines (or current line) by DELTA columns, keeping mark active."
+  (let* ((active (use-region-p))
+         (beg (save-excursion
+                (goto-char (if active (region-beginning) (point)))
+                (line-beginning-position)))
+         (end (save-excursion
+                (goto-char (if active (region-end) (point)))
+                (if (and active (bolp) (> (point) beg))
+                    (point)
+                  (line-beginning-position 2)))))
+    (indent-rigidly beg end delta)
+    (when active
+      (setq deactivate-mark nil))))
+
+(defun deus-indent-right ()
+  "Demote Org heading/item, or indent selection/line by `tab-width'."
+  (interactive)
+  (if (and (not (use-region-p))
+           (derived-mode-p 'org-mode)
+           (or (org-at-heading-p) (org-at-item-p)))
+      (org-metaright)
+    (deus-indent-shift tab-width)))
+
+(defun deus-indent-left ()
+  "Promote Org heading/item, or dedent selection/line by `tab-width'."
+  (interactive)
+  (if (and (not (use-region-p))
+           (derived-mode-p 'org-mode)
+           (or (org-at-heading-p) (org-at-item-p)))
+      (org-metaleft)
+    (deus-indent-shift (- tab-width))))
+
+(defun deus-next-defun ()
+  "Jump to the start of the next function or Org heading."
+  (interactive)
+  (if (derived-mode-p 'org-mode)
+      (org-next-visible-heading 1)
+    (beginning-of-defun -1)))
+
+(defun deus-prev-defun ()
+  "Jump to the start of the previous function or Org heading."
+  (interactive)
+  (if (derived-mode-p 'org-mode)
+      (org-previous-visible-heading 1)
+    (beginning-of-defun 1)))

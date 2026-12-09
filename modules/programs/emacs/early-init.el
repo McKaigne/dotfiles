@@ -1,6 +1,8 @@
 ;;; early-init.el -*- lexical-binding: t -*-
 
+(defvar deus--file-name-handler-alist file-name-handler-alist)
 (setq gc-cons-threshold most-positive-fixnum
+      file-name-handler-alist nil
       package-archives nil
       package-quickstart nil
       inhibit-startup-message t
@@ -9,7 +11,11 @@
       frame-resize-pixelwise t
       frame-title-format '("%b — DeusEmachina")
       icon-title-format frame-title-format)
-(add-hook 'emacs-startup-hook (lambda () (setq gc-cons-threshold (* 64 1024 1024))))
+(add-hook 'emacs-startup-hook
+          (lambda ()
+            (setq gc-cons-threshold (* 64 1024 1024)
+                  file-name-handler-alist (append deus--file-name-handler-alist
+                                                  file-name-handler-alist))))
 (load (expand-file-name "paths.el" user-emacs-directory) nil t)
 (menu-bar-mode -1)
 (tool-bar-mode -1)

@@ -15,7 +15,7 @@ in {
       src_dir, dst_dir = sys.argv[1], sys.argv[2]
       want = {"liga", "ss01", "ss02", "ss03", "ss04", "ss05", "ss06", "ss07", "ss08", "ss09", "ss10"}
       files = []
-      for fam in ("Neon", "Argon", "Xenon"):
+      for fam in ("Neon", "Xenon"):
           for weight in ("Light", "Regular", "Medium", "SemiBold", "Bold"):
               files.extend(glob.glob(f"{src_dir}/Monaspace{fam}NF-{weight}.otf"))
               if weight != "Regular":
@@ -43,6 +43,7 @@ in {
   in {
     fonts.packages = with pkgs; [
       monaspace-nf-ligatures
+      nerd-fonts.symbols-only
       noto-fonts
       noto-fonts-color-emoji
       noto-fonts-cjk-sans
@@ -50,9 +51,9 @@ in {
 
     fonts.fontconfig = {
       defaultFonts = {
-        sansSerif = [style.sansFont style.font "Noto Sans"];
+        sansSerif = [style.sansFont "Noto Sans"];
         serif = [style.serifFont style.font "Noto Serif"];
-        monospace = [style.font];
+        monospace = [style.font "Symbols Nerd Font Mono"];
         emoji = ["Noto Color Emoji"];
       };
       localConf = ''

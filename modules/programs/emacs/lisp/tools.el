@@ -6,11 +6,20 @@
 (use-package ghostel
   :commands (ghostel ghostel-project ghostel-create)
   :custom
+  (ghostel-ignore-cursor-change t)
   (ghostel-keymap-exceptions
    '("C-c" "C-x" "C-u" "C-h" "M-x" "M-:" "C-\\"
-     "C-." "M-SPC"))
+     "C-." "M-SPC" "M-<up>" "M-<down>" "M-<left>" "M-<right>"))
   :config
   (keymap-set ghostel-mode-map "M-SPC" #'meow-keypad)
+  (add-hook 'ghostel-mode-hook
+            (lambda ()
+              (when (bound-and-true-p meow-mode)
+                (meow--update-cursor))))
+  (advice-add 'ghostel--leave-readonly-state :after
+              (lambda (&rest _)
+                (when (bound-and-true-p meow-mode)
+                  (meow--update-cursor))))
   (add-hook 'ghostel-exit-functions #'deus-terminal-popup-exit))
 
 (defvar-local deus-terminal-popup nil)
@@ -145,7 +154,8 @@ With HERE, open it in `default-directory' instead."
         (set-window-hscroll win 0)))))
 
 (use-package dirvish
-  :demand t
+  :defer 0.3
+  :commands (dirvish dirvish-side dirvish-dwim dired dired-jump)
   :custom
   (dirvish-attributes '(vc-state subtree-state nerd-icons collapse file-time file-size))
   (dirvish-side-attributes '(vc-state subtree-state nerd-icons collapse file-size))
@@ -220,10 +230,12 @@ With HERE, open it in `default-directory' instead."
              helpful-at-point))
 
 (use-package eww
+  :commands (eww eww-open-file eww-search-words eww-mode)
   :custom
   (eww-search-prefix "https://search.brave.com/search?q="))
 
 (use-package dictionary
+  :commands (dictionary-search dictionary-lookup-definition dictionary)
   :custom
   (dictionary-use-single-buffer t)
   :config

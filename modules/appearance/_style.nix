@@ -1,13 +1,12 @@
 # One place for the desktop's shared look. Umbriel, the Noctalia bar and panels,
 # foot, GTK and the fonts all read from here. Ignored by import-tree (leading _).
 {
-  # Monaspace superfamily stack (Neon, Argon, Xenon share identical metrics and
-  # built-in Nerd Font icons; calt texture healing + liga + ss01-ss10 are baked in):
-  # - Neon: primary code, terminal & Nerd icons
-  # - Argon: humanist sans-serif UI
+  # Monaspace 2-voice stack (Neon and Xenon share identical metrics and built-in
+  # Nerd Font icons; calt texture healing + liga + ss01-ss10 are baked in):
+  # - Neon: primary code, UI/display, terminal & Nerd icons
   # - Xenon: slab-serif headings, serif & italics (comments, docstrings, prose)
   font = "Monaspace Neon NF";
-  sansFont = "Monaspace Argon NF";
+  sansFont = "Monaspace Neon NF";
   serifFont = "Monaspace Xenon NF";
   italicFont = "Monaspace Xenon NF";
   iconFont = "Monaspace Neon NF";

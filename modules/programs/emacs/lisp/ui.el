@@ -14,6 +14,8 @@
 (defun deus-fontsets (&optional frame)
   "Ensure Nerd icons, braille and emoji glyphs resolve cleanly on FRAME."
   (when (display-graphic-p frame)
+    (set-fontset-font t '(#xe000 . #xffdd) (font-spec :family "Symbols Nerd Font Mono") frame 'prepend)
+    (set-fontset-font t '(#xf0000 . #xfffff) (font-spec :family "Symbols Nerd Font Mono") frame 'prepend)
     (set-fontset-font t '(#xe000 . #xffdd) (font-spec :family deus-icon-font) frame 'prepend)
     (set-fontset-font t '(#xf0000 . #xfffff) (font-spec :family deus-icon-font) frame 'prepend)
     ;; Monaspace Neon NF has no Braille glyphs; DejaVu Sans renders clean empty U+2800 with no guide dots.
@@ -21,6 +23,7 @@
     (set-fontset-font t 'emoji (font-spec :family "Noto Color Emoji") frame 'prepend)))
 
 (add-hook 'after-make-frame-functions #'deus-fontsets)
+(add-to-list 'face-font-rescale-alist '("DejaVu Sans" . 0.82))
 (deus-fontsets)
 
 (use-package nerd-icons
@@ -267,9 +270,7 @@ unselected or read-only, the badge stays hollowed out with no background."
         (puthash key (funcall draw) deus-label-cache))))
 
 (use-package svg-lib
-  :demand t)
-(require 'svg)
-(require 'dom)
+  :commands svg-lib-tag)
 
 (defun deus-svg-style (color filled)
   "Return `svg-lib' style elements for a tag in COLOR, FILLED or outlined."
@@ -299,6 +300,8 @@ ARGS are forwarded to `svg-lib-tag' when non-nil."
    (lambda ()
      (if args
          (apply #'svg-lib-tag label nil (append args (deus-svg-style color filled)))
+       (require 'svg)
+       (require 'dom)
        (let* ((m (deus-svg-metrics))
               (h (plist-get m :h))
               (fsize (plist-get m :fsize))
@@ -336,6 +339,7 @@ both halves are hollow with a center divider and no background behind."
   (deus-svg-cached
    (list 'joined left right color (and left-filled t))
    (lambda ()
+     (require 'svg)
      (let* ((m (deus-svg-metrics))
             (h (plist-get m :h))
             (fsize (plist-get m :fsize))
@@ -679,8 +683,10 @@ terminal's own background, so it gets the theme's for the derivation."
 (advice-add 'make-frame-invisible :around #'deus-delete-focused-child-frame)
 
 (defun deus-posframe-clean (frame)
-  "Give popup FRAME clean window margins with no fringes or truncation arrows."
+  "Give popup FRAME clean window margins, no fringes, and a white cursor."
   (when (frame-live-p frame)
+    (set-frame-parameter frame 'cursor-color
+                         (or (face-background 'cursor nil t) "#ffffff"))
     (when-let* ((win (frame-root-window frame)))
       (set-window-fringes win 0 0)
       (set-window-margins win 1 1)))

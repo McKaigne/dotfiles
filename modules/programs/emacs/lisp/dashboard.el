@@ -71,11 +71,11 @@
   (add-hook 'post-command-hook #'deus-splash-follow nil t))
 
 (defvar deus-splash-menu
-  '(("nf-md-file_search_outline" "Find file" "SPC f f" find-file)
-    ("nf-md-history" "Recent files" "SPC f r" consult-recent-file)
-    ("nf-md-text_search" "Search project" "SPC s p" consult-ripgrep)
-    ("nf-md-folder_multiple_outline" "Projects" "SPC p p" project-switch-project)
-    ("nf-md-restore" "Restore session" "SPC q l" deus-restore-session)))
+  '(("nf-cod-go_to_file" "Find file" "SPC f f" find-file)
+    ("nf-cod-history" "Recent files" "SPC f r" consult-recent-file)
+    ("nf-cod-search" "Search project" "SPC s p" consult-ripgrep)
+    ("nf-cod-repo" "Projects" "SPC p p" project-switch-project)
+    ("nf-cod-window" "Restore session" "SPC q l" deus-restore-session)))
 
 (defvar deus-splash-width 44)
 (defvar deus-splash-art nil)
@@ -104,7 +104,7 @@ Pick one of the splashes at random when none is chosen."
                                    (mapcar (lambda (runs)
                                              (mapconcat (lambda (run)
                                                           (propertize (car run) 'face
-                                                                      `(:family "DejaVu Sans" :height 0.82 :foreground ,(cdr run))))
+                                                                      `(:family "DejaVu Sans" :foreground ,(cdr run))))
                                                         runs))
                                            (cdr frame))))
                            (read (current-buffer))))))))))
@@ -217,7 +217,7 @@ Pick one of the splashes at random when none is chosen."
               (half (/ deus-splash-width 2)))
     (insert (propertize " " 'display `(space :align-to (- center ,half)))
             (propertize
-             (concat " " (nerd-icons-mdicon icon :face 'deus-faded) "  " label
+             (concat " " (nerd-icons-codicon icon :face 'deus-faded) "  " label
                      (propertize (concat (propertize " " 'display
                                                      `(space :align-to (+ center ,(- half (length key) 1))))
                                          (propertize key 'face `(:foreground ,(modus-themes-get-color-value 'keybind t)))

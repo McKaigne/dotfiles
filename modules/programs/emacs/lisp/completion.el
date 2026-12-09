@@ -1,5 +1,7 @@
 ;;; completion.el -*- lexical-binding: t -*-
 
+(require 'cl-lib)
+
 (setq enable-recursive-minibuffers t
       read-extended-command-predicate #'command-completion-default-include-p
       completion-ignore-case t
@@ -58,7 +60,7 @@
   (nerd-icons-completion-mode 1))
 
 (use-package consult
-  :demand t
+  :defer 0.3
   :custom
   (consult-narrow-key "<")
   (xref-show-xrefs-function #'consult-xref)
@@ -71,7 +73,7 @@
                      :preview-key '(:debounce 0.3 any)))
 
 (use-package embark
-  :demand t)
+  :commands (embark-act embark-dwim embark-bindings))
 
 (use-package consult-dir
   :bind (:map minibuffer-local-map
@@ -163,7 +165,8 @@
   (advice-add 'pcomplete-completions-at-point :around #'cape-wrap-nonexclusive))
 
 (use-package yasnippet
-  :demand t
+  :defer 0.3
+  :commands (yas-global-mode yas-minor-mode yas-expand)
   :config
   (yas-global-mode 1))
 
@@ -180,6 +183,21 @@ That is 64 pixels down in a graphical frame and 2 rows down in a terminal."
   (let ((width (round (* (frame-width) 0.6))))
     (list :width width :min-width width
           :min-height 1 :max-height (1+ vertico-count))))
+
+(defun deus-vertico-posframe-show (orig-fn buffer window-point)
+  "Keep a crisp white bar cursor visible inside `vertico-posframe'."
+  (let ((orig-posframe-show (symbol-function 'posframe-show))
+        (cursor-hex (or (face-background 'cursor nil t) "#ffffff")))
+    (cl-letf (((symbol-function 'posframe-show)
+               (lambda (posframe-buffer &rest args)
+                 (let ((params (plist-get args :override-parameters)))
+                   (setq args (plist-put args :cursor 'bar))
+                   (setq args (plist-put args :override-parameters
+                                         (append `((cursor-color . ,cursor-hex)
+                                                   (cursor-type . bar))
+                                                 params))))
+                 (apply orig-posframe-show posframe-buffer args))))
+      (funcall orig-fn buffer window-point))))
 
 (use-package vertico-posframe
   :after vertico
@@ -199,5 +217,6 @@ That is 64 pixels down in a graphical frame and 2 rows down in a terminal."
   (face-spec-set 'vertico-posframe-border
                  `((t :background ,(modus-themes-get-color-value 'border)))
                  'face-override-spec)
+  (advice-add 'vertico-posframe--show :around #'deus-vertico-posframe-show)
   (advice-add 'vertico-posframe--show :filter-return #'deus-posframe-clean)
   (vertico-posframe-mode 1))

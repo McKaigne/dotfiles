@@ -38,6 +38,8 @@
       use-short-answers t
       ring-bell-function #'ignore
       recentf-max-saved-items 300
+      recentf-auto-cleanup 'never
+      vc-handled-backends '(Git)
       history-length 1000
       kill-do-not-save-duplicates t
       project-switch-commands #'project-find-file
@@ -97,9 +99,11 @@
 
 (add-function :after after-focus-change-function #'deus-gc-on-blur)
 
-(savehist-mode 1)
-(recentf-mode 1)
-(save-place-mode 1)
-(winner-mode 1)
-(repeat-mode 1)
-(global-auto-revert-mode 1)
+(add-hook 'emacs-startup-hook
+          (lambda ()
+            (savehist-mode 1)
+            (recentf-mode 1)
+            (save-place-mode 1)
+            (winner-mode 1)
+            (repeat-mode 1)
+            (global-auto-revert-mode 1)))

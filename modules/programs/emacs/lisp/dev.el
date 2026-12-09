@@ -99,6 +99,7 @@
          . eglot-ensure)
   :custom
   (eglot-autoshutdown t)
+  (eglot-sync-connect nil)
   (eglot-events-buffer-config '(:size 0 :format short))
   (eglot-send-changes-idle-time 0.5)
   (eglot-connect-timeout 30)
@@ -184,7 +185,7 @@
       "2024"))
 
 (use-package apheleia
-  :demand t
+  :defer 0.3
   :custom
   (apheleia-formatters-respect-fill-column t)
   :config
@@ -223,7 +224,7 @@
 (auto-save-visited-mode 1)
 
 (use-package ws-butler
-  :demand t
+  :defer 0.3
   :config
   (ws-butler-global-mode 1))
 
@@ -233,7 +234,8 @@
   (devdocs-data-dir (deus-state-file "devdocs/")))
 
 (use-package treesit-fold
-  :commands (treesit-fold-toggle treesit-fold-open-all treesit-fold-close-all)
+  :commands (treesit-fold-mode treesit-fold-toggle treesit-fold-open-all treesit-fold-close-all
+             treesit-fold-close treesit-fold-open treesit-fold-open-recursively)
   :config
   (set-face-attribute 'treesit-fold-replacement-face nil :inherit 'shadow
                       :foreground 'unspecified :box nil))
@@ -326,7 +328,8 @@
                         :inherit nil)))
 
 (use-package diff-hl
-  :demand t
+  :defer 0.3
+  :commands (diff-hl-next-hunk diff-hl-previous-hunk)
   :hook ((magit-pre-refresh . diff-hl-magit-pre-refresh)
          (magit-post-refresh . diff-hl-magit-post-refresh))
   :custom
@@ -344,7 +347,9 @@
     "Use margin indicators in TTY frames (which lack fringes) and fringes in GUI."
     (let* ((frame (if (framep frame) frame (selected-frame)))
            (tty (and (frame-live-p frame) (not (display-graphic-p frame)))))
-      (diff-hl-margin-mode (if tty 1 -1))))
+      (unless (eq (not (null (bound-and-true-p diff-hl-margin-mode)))
+                  (not (null tty)))
+        (diff-hl-margin-mode (if tty 1 -1)))))
   (add-hook 'after-make-frame-functions #'deus-diff-hl-sync)
   (add-hook 'server-after-make-frame-hook #'deus-diff-hl-sync)
   (add-hook 'window-selection-change-functions #'deus-diff-hl-sync)
@@ -358,7 +363,7 @@
   (vundo-glyph-alist vundo-unicode-symbols))
 
 (use-package undo-fu-session
-  :demand t
+  :defer 0.3
   :custom
   (undo-fu-session-directory (deus-state-file "undo/"))
   (undo-fu-session-incompatible-files '("/COMMIT_EDITMSG\\'" "/git-rebase-todo\\'"))
@@ -366,7 +371,7 @@
   (undo-fu-session-global-mode 1))
 
 (use-package envrc
-  :demand t
+  :defer 0.3
   :custom
   (envrc-show-summary-in-minibuffer nil)
   :config
