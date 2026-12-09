@@ -544,13 +544,13 @@ both halves are hollow with a center divider and no background behind."
                          :strike-through t)
       (set-face-attribute 'deus-salient nil :inherit nil :foreground salient)
       (set-face-attribute 'deus-popout nil :inherit nil :foreground popout)
-      (set-face-attribute 'deus-strong nil :inherit nil :foreground text
-                          :weight 'semibold)
+      (set-face-attribute 'deus-strong nil :inherit nil :family deus-bold-font
+                          :foreground text :weight 'semibold)
       (set-face-attribute 'deus-subtle nil :inherit nil :background subtle)
       (deus-reset-face 'bold 'deus-strong)
-      (deus-set-face 'bold :weight 'medium)
+      (deus-set-face 'bold :family deus-bold-font :weight 'bold)
       (deus-reset-face 'bold-italic 'deus-strong)
-      (deus-set-face 'bold-italic :family deus-italic-font :weight 'semibold :slant 'italic)
+      (deus-set-face 'bold-italic :family deus-bold-italic-font :weight 'bold :slant 'italic)
       (deus-reset-face 'italic 'deus-faded)
       (deus-set-face 'italic :family deus-italic-font :weight 'medium :slant 'italic)
       (dolist (face '(font-lock-comment-face font-lock-doc-face))
@@ -565,11 +565,20 @@ both halves are hollow with a center divider and no background behind."
                       markdown-header-face-5 markdown-header-face-6))
         (deus-set-face face :family deus-serif-font))
       (dolist (face (face-list))
-        (when (and (eq (face-attribute face :slant nil) 'italic)
-                   (eq (face-attribute face :family nil) 'unspecified))
-          (set-face-attribute face nil :family deus-italic-font)
-          (when (eq (face-attribute face :weight nil) 'unspecified)
-            (set-face-attribute face nil :weight 'medium))))
+        (when (eq (face-attribute face :family nil) 'unspecified)
+          (let* ((slant (face-attribute face :slant nil))
+                 (weight (face-attribute face :weight nil))
+                 (italic-p (memq slant '(italic oblique)))
+                 (bold-p (memq weight '(bold semibold extrabold))))
+            (cond
+             ((and italic-p bold-p)
+              (set-face-attribute face nil :family deus-bold-italic-font))
+             (italic-p
+              (set-face-attribute face nil :family deus-italic-font)
+              (when (eq weight 'unspecified)
+                (set-face-attribute face nil :weight 'medium)))
+             (bold-p
+              (set-face-attribute face nil :family deus-bold-font))))))
       (dolist (face '(mode-line mode-line-active mode-line-inactive))
         (face-spec-set face `((t :inherit nil :height 0.1
                                  :background ,(face-background 'default nil t)

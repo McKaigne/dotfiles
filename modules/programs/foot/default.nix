@@ -2,12 +2,16 @@
   flake.modules.homeManager.foot = {lib, ...}: let
     style = import ../../appearance/_style.nix;
     m = import ../../appearance/_modus.nix;
+    features = "calt,liga,ss01,ss02,ss03,ss04,ss05,ss06,ss07,ss08,ss09,ss10";
   in {
     programs.foot = {
       enable = true;
       settings = {
         main = {
-          font = "${style.font}:size=11:fontfeatures=calt,liga,ss01,ss02,ss03,ss04,ss05,ss06,ss07,ss08,ss09,ss10";
+          font = "${style.font}:size=11:fontfeatures=${features}";
+          font-bold = "${style.boldFont}:weight=bold:size=11:fontfeatures=${features}";
+          font-italic = "${style.italicFont}:slant=italic:size=11:fontfeatures=${features}";
+          font-bold-italic = "${style.boldItalicFont}:weight=bold:slant=italic:size=11:fontfeatures=${features}";
           pad = "8x8";
           initial-color-theme = "dark";
         };
