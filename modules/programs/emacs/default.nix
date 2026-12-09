@@ -260,8 +260,6 @@
           auctex
           cdlatex
           nano-agenda
-          vertico-posframe
-          which-key-posframe
           org-tidy
           org-roam
           consult-org-roam

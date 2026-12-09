@@ -466,9 +466,6 @@ both halves are hollow with a center divider and no background behind."
         (deus-set-face 'which-key-command-description-face :family deus-sans-font :inherit nil :foreground text)
         (deus-set-face 'which-key-note-face :inherit 'deus-faded)
         (deus-set-face 'which-key-special-key-face :inherit 'deus-faded)
-        (deus-set-face 'which-key-posframe :family deus-sans-font :background bg-dim :foreground text)
-        (deus-set-face 'which-key-posframe-border :background border)
-        (deus-set-face 'vertico-posframe :family deus-sans-font :background bg-dim :foreground text)
         (deus-set-face 'cursor :background text)
         (dolist (cursor-face '(meow-normal-cursor
                                meow-unknown-cursor
@@ -690,16 +687,6 @@ terminal's own background, so it gets the theme's for the derivation."
       (when (and focused (frame-live-p parent))
         (select-frame-set-input-focus parent)))))
 (advice-add 'make-frame-invisible :around #'deus-delete-focused-child-frame)
-
-(defun deus-posframe-clean (frame)
-  "Give popup FRAME clean window margins, no fringes, and a white cursor."
-  (when (frame-live-p frame)
-    (set-frame-parameter frame 'cursor-color
-                         (or (face-background 'cursor nil t) "#ffffff"))
-    (when-let* ((win (frame-root-window frame)))
-      (set-window-fringes win 0 0)
-      (set-window-margins win 1 1)))
-  frame)
 
 (defface deus-label
   '((t :height 0.8 :width condensed :weight semibold :slant normal

@@ -1,7 +1,5 @@
 ;;; completion.el -*- lexical-binding: t -*-
 
-(require 'cl-lib)
-
 (setq enable-recursive-minibuffers t
       read-extended-command-predicate #'command-completion-default-include-p
       completion-ignore-case t
@@ -169,54 +167,3 @@
   :commands (yas-global-mode yas-minor-mode yas-expand)
   :config
   (yas-global-mode 1))
-
-(defun deus-posframe-top-center (info)
-  "Place the prompt near the top, centered, as INFO describes.
-That is 64 pixels down in a graphical frame and 2 rows down in a terminal."
-  (cons (/ (- (plist-get info :parent-frame-width)
-              (plist-get info :posframe-width))
-           2)
-        (if (display-graphic-p) 64 2)))
-
-(defun deus-posframe-size (_buffer)
-  "Size the prompt 60% of the frame wide, up to `vertico-count' rows tall."
-  (let ((width (round (* (frame-width) 0.6))))
-    (list :width width :min-width width
-          :min-height 1 :max-height (1+ vertico-count))))
-
-(defun deus-vertico-posframe-show (orig-fn buffer window-point)
-  "Keep a crisp white bar cursor visible inside `vertico-posframe'."
-  (let ((orig-posframe-show (symbol-function 'posframe-show))
-        (cursor-hex (or (face-background 'cursor nil t) "#ffffff")))
-    (cl-letf (((symbol-function 'posframe-show)
-               (lambda (posframe-buffer &rest args)
-                 (let ((params (plist-get args :override-parameters)))
-                   (setq args (plist-put args :cursor 'bar))
-                   (setq args (plist-put args :override-parameters
-                                         (append `((cursor-color . ,cursor-hex)
-                                                   (cursor-type . bar))
-                                                 params))))
-                 (apply orig-posframe-show posframe-buffer args))))
-      (funcall orig-fn buffer window-point))))
-
-(use-package vertico-posframe
-  :after vertico
-  :demand t
-  :custom
-  (vertico-posframe-poshandler #'deus-posframe-top-center)
-  (vertico-posframe-size-function #'deus-posframe-size)
-  (vertico-posframe-border-width 1)
-  (vertico-posframe-parameters `((left-fringe . 0) (right-fringe . 0)
-                                 (internal-border-width . 1)
-                                 (child-frame-border-width . 1)
-                                 (alpha-background . ,deus-popup-alpha)))
-  :config
-  (face-spec-set 'vertico-posframe
-                 `((t :background ,(modus-themes-get-color-value 'bg-dim)))
-                 'face-override-spec)
-  (face-spec-set 'vertico-posframe-border
-                 `((t :background ,(modus-themes-get-color-value 'border)))
-                 'face-override-spec)
-  (advice-add 'vertico-posframe--show :around #'deus-vertico-posframe-show)
-  (advice-add 'vertico-posframe--show :filter-return #'deus-posframe-clean)
-  (vertico-posframe-mode 1))
