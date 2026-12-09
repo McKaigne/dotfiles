@@ -359,7 +359,6 @@ Optional FONT-FAMILY overrides `deus-font'.  ARGS are forwarded to `svg-lib-tag'
                             :stroke-opacity "0.75" :rx (- r 0.5)))
            (svg-text svg label
                      :font-family family
-                     :font-style (if (equal family deus-italic-font) "italic" "normal")
                      :font-weight (if filled 700 600)
                      :font-size (format "%.2f" fsize)
                      :letter-spacing "0.06em"
@@ -497,13 +496,13 @@ both halves are hollow with a center divider and no background behind."
             (bg-blue-subtle (or (modus-themes-get-color-value 'bg-blue-subtle) selection))
             (bg-hover (or (modus-themes-get-color-value 'bg-hover) selection)))
         (deus-set-face 'fill-column-indicator :foreground bg-inactive :background 'unspecified)
-        (deus-set-face 'corfu-default :family deus-krypton-font :slant 'normal
+        (deus-set-face 'corfu-default :family deus-sans-font :slant 'normal
                        :background bg-dim :foreground text)
         (deus-set-face 'corfu-popupinfo :inherit 'corfu-default :family deus-serif-font
                        :weight 'regular :slant 'normal :background bg-dim
                        :foreground text :height 0.92)
         (deus-set-face 'corfu-bar :background fg-dim)
-        (deus-set-face 'corfu-annotations :inherit nil :family deus-krypton-font
+        (deus-set-face 'corfu-annotations :inherit nil :family deus-sans-font
                        :foreground annot :slant 'normal)
         (deus-set-face 'eldoc-box-body :family deus-serif-font :weight 'regular :slant 'normal)
         (deus-set-face 'child-frame-border :background border)
@@ -577,16 +576,15 @@ both halves are hollow with a center divider and no background behind."
                        :foreground fg-dim)
         (deus-set-face 'dirvish-media-info-property-key
                           :inherit 'deus-faded :foreground 'unspecified
-                          :family deus-italic-font :weight 'medium :slant 'italic))
-      (deus-set-face 'corfu-current :inherit nil :family deus-krypton-font :slant 'normal
+                          :family deus-italic-font :weight 'regular :slant 'italic))
+      (deus-set-face 'corfu-current :inherit nil :family deus-sans-font :slant 'normal
                          :background selection :foreground text :weight 'bold)
       (deus-set-face 'corfu-border :background border)
-      (deus-set-face 'completion-preview :inherit 'deus-faded :family deus-krypton-font
-                         :slant 'normal :foreground 'unspecified)
-      (deus-set-face 'completion-preview-common :inherit 'deus-faded :family deus-krypton-font
-                         :slant 'normal :foreground 'unspecified :underline nil)
-      (deus-set-face 'completion-preview-exact :inherit 'deus-faded :family deus-krypton-font
-                         :slant 'normal :foreground 'unspecified :underline t)
+      (deus-set-face 'completion-preview :inherit 'deus-faded :foreground 'unspecified)
+      (deus-set-face 'completion-preview-common :inherit 'deus-faded
+                         :foreground 'unspecified :underline nil)
+      (deus-set-face 'completion-preview-exact :inherit 'deus-faded
+                         :foreground 'unspecified :underline t)
       (deus-set-face 'corfu-deprecated :inherit 'deus-faded :foreground 'unspecified
                          :strike-through t)
       (set-face-attribute 'deus-salient nil :inherit nil :foreground salient)
@@ -599,10 +597,9 @@ both halves are hollow with a center divider and no background behind."
       (deus-reset-face 'bold-italic 'deus-strong)
       (deus-set-face 'bold-italic :family deus-bold-italic-font :weight 'bold :slant 'italic)
       (deus-reset-face 'italic 'deus-faded)
-      (deus-set-face 'italic :family deus-italic-font :weight 'medium :slant 'italic)
-      (deus-set-face 'deus-label :family deus-italic-font :weight 'medium :slant 'italic)
+      (deus-set-face 'italic :family deus-italic-font :weight 'regular :slant 'italic)
       (dolist (face '(font-lock-comment-face font-lock-comment-delimiter-face))
-        (deus-set-face face :family deus-italic-font :weight 'medium :slant 'italic))
+        (deus-set-face face :family deus-italic-font :weight 'regular :slant 'italic))
       (dolist (face '(font-lock-doc-face font-lock-doc-markup-face))
         (deus-set-face face :family deus-serif-font :weight 'regular :slant 'normal))
       (dolist (face '(org-document-title
@@ -624,9 +621,7 @@ both halves are hollow with a center divider and no background behind."
              ((and italic-p bold-p)
               (set-face-attribute face nil :family deus-bold-italic-font))
              (italic-p
-              (set-face-attribute face nil :family deus-italic-font)
-              (when (eq weight 'unspecified)
-                (set-face-attribute face nil :weight 'medium)))
+              (set-face-attribute face nil :family deus-italic-font))
              (bold-p
               (set-face-attribute face nil :family deus-bold-font))))))
       (dolist (face '(mode-line mode-line-active mode-line-inactive))
@@ -660,14 +655,6 @@ both halves are hollow with a center divider and no background behind."
 (dolist (hook '(help-mode-hook helpful-mode-hook devdocs-mode-hook
                 Info-mode-hook Man-mode-hook eldoc-box-buffer-hook))
   (add-hook hook #'deus-doc-buffer-font))
-
-(defun deus-ai-buffer-font ()
-  "Render AI assistant buffers in Monaspace Krypton."
-  (face-remap-add-relative 'default :family deus-krypton-font)
-  (face-remap-add-relative 'fixed-pitch :family deus-krypton-font))
-
-(dolist (hook '(agent-shell-mode-hook gptel-mode-hook))
-  (add-hook hook #'deus-ai-buffer-font))
 
 (add-hook 'after-init-hook
           (lambda ()
@@ -817,14 +804,13 @@ terminal's own background, so it gets the theme's for the derivation."
      ("DONE" . deus-label-note))))
 
 (defun deus-keyword-tag (keyword)
-  "Return the tag for KEYWORD, colored by its `hl-todo' face in Radon."
+  "Return the tag for KEYWORD, colored by its `hl-todo' face."
   (let* ((entry (seq-find (lambda (entry)
                             (string-match-p (concat "\\`" (car entry) "\\'") keyword))
                           hl-todo-keyword-faces))
          (face (or (cdr entry) 'deus-label-note)))
     (deus-svg-tag keyword (face-foreground face nil t)
-                  (memq face '(deus-label-todo deus-label-next deus-label-fix))
-                  deus-italic-font)))
+                  (memq face '(deus-label-todo deus-label-next deus-label-fix)))))
 
 (defun deus-comment-keyword-tag (keyword)
   "Return the tag for comment KEYWORD, or nil outside a comment."

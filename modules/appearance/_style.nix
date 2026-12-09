@@ -1,18 +1,16 @@
 # One place for the desktop's shared look. Umbriel, the Noctalia bar and panels,
 # foot, GTK and the fonts all read from here. Ignored by import-tree (leading _).
 {
-  # Monaspace 4-voice stack (Neon, Xenon, Radon, Krypton share identical metrics
-  # and built-in Nerd Font icons; calt texture healing + liga + ss01-ss10 baked in):
-  # - Neon: normal (code, UI/display, terminal & Nerd icons)
-  # - Xenon: bold (plus slab-serif headings)
-  # - Radon: italic (comments, docstrings, handwriting italic)
-  # - Krypton: bold-italic
+  # Monaspace 2-voice stack (Neon + Xenon share identical metrics and built-in
+  # Nerd Font icons; calt texture healing + liga + ss01-ss10 baked in):
+  # - Neon: regular code, UI/display, dashboard, completions, terminal & icons
+  # - Xenon: bold, italic, bold-italic, slab-serif headings, docs & comments
   font = "Monaspace Neon NF";
   sansFont = "Monaspace Neon NF";
   serifFont = "Monaspace Xenon NF";
   boldFont = "Monaspace Xenon NF";
-  italicFont = "Monaspace Radon NF";
-  boldItalicFont = "Monaspace Krypton NF";
+  italicFont = "Monaspace Xenon NF";
+  boldItalicFont = "Monaspace Xenon NF";
   iconFont = "Monaspace Neon NF";
 
   # Font sizes (pt for native apps, px for web engines), matched to visual

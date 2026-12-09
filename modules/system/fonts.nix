@@ -15,7 +15,7 @@ in {
       src_dir, dst_dir = sys.argv[1], sys.argv[2]
       want = {"liga", "ss01", "ss02", "ss03", "ss04", "ss05", "ss06", "ss07", "ss08", "ss09", "ss10"}
       files = []
-      for fam in ("Neon", "Xenon", "Radon", "Krypton"):
+      for fam in ("Neon", "Xenon"):
           for weight in ("Light", "Regular", "Medium", "SemiBold", "Bold"):
               files.extend(glob.glob(f"{src_dir}/Monaspace{fam}NF-{weight}.otf"))
               if weight != "Regular":
