@@ -16,6 +16,9 @@
     environment.systemPackages = with pkgs; [
       podman-compose
       docker-compose
+      dockerfile-language-server
+      docker-compose-language-service
+      hadolint
     ];
   };
 }
