@@ -51,6 +51,7 @@ in {
           "uBlock0@raymondhill.net" = {
             installation_mode = "force_installed";
             install_url = xpiPath ff.ublock-origin;
+            private_browsing = true;
           };
           "{446900e4-71c2-419f-a6a7-df9c091e268b}" = {
             installation_mode = "force_installed";
@@ -76,10 +77,6 @@ in {
             installation_mode = "force_installed";
             install_url = xpiPath ff.darkreader;
           };
-          "{7a7a4a92-a2a0-41d1-9fd7-1e92480d612d}" = {
-            installation_mode = "force_installed";
-            install_url = xpiPath ff.stylus;
-          };
           "enhancerforyoutube@maximerf.addons.mozilla.org" = {
             installation_mode = "force_installed";
             install_url = xpiPath ff.enhancer-for-youtube;
@@ -93,6 +90,8 @@ in {
           # Catppuccin Mocha, left over from an old setup; its colours showed
           # through userChrome.css. Firefox's dark theme underneath instead.
           "{7aa7c68a-141f-45c9-a1c6-6e7382debbe1}".installation_mode = "blocked";
+          # Stylus: uninstalled.
+          "{7a7a4a92-a2a0-41d1-9fd7-1e92480d612d}".installation_mode = "blocked";
         };
 
         # uBlock keeps settings it was once given; put back its own look.
@@ -322,7 +321,6 @@ in {
       "sponsorblocker_ajay_app-browser-action"
       "enhancerforyoutube_maximerf_addons_mozilla_org-browser-action"
       "addon_darkreader_org-browser-action"
-      "_7a7a4a92-a2a0-41d1-9fd7-1e92480d612d_-browser-action"
       "_c84d89d9-a826-4015-957b-affebd9eb603_-browser-action"
       "_26b4f076-089c-4c69-8497-44b7e5c9faef_-browser-action"
       "_446900e4-71c2-419f-a6a7-df9c091e268b_-browser-action"
