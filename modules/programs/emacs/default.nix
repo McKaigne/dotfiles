@@ -374,8 +374,6 @@
         (defvar deus-unicode-font "${style.unicodeFont}")
         (defvar deus-icon-font "${style.iconFont}")
         (defvar deus-glass ${toString (builtins.floor (style.opacity * 100))})
-        (defvar deus-radius ${toString style.radius})
-        (defvar deus-gap ${toString style.gap})
         (defvar deus-splash-directory "${deusSplashes}")
       '';
     };

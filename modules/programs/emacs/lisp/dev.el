@@ -131,8 +131,8 @@
   :commands eldoc-box-help-at-point
   :config
   (setf (alist-get 'alpha-background eldoc-box-frame-parameters) deus-glass
-        (alist-get 'child-frame-border-width eldoc-box-frame-parameters) 0
-        (alist-get 'internal-border-width eldoc-box-frame-parameters) 0)
+        (alist-get 'child-frame-border-width eldoc-box-frame-parameters) 1
+        (alist-get 'internal-border-width eldoc-box-frame-parameters) 8)
   (face-spec-set 'eldoc-box-body
                  `((t :background ,(modus-themes-get-color-value 'bg-dim)))
                  'face-override-spec)
@@ -314,7 +314,7 @@
                                       (diff-hl-change . warning)
                                       (diff-hl-delete . error)))
     (set-face-attribute face nil
-                        :foreground (face-foreground source nil t)
+                        :foreground (or (face-foreground source nil t) 'unspecified)
                         :background 'unspecified
                         :inherit nil)))
 

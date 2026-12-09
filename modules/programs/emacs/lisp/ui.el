@@ -529,7 +529,8 @@ terminal's own background, so it gets the theme's for the derivation."
 (defun deus-transparent-background (&rest _)
   "Let a terminal's own translucency show through in text frames."
   (dolist (frame (frame-list))
-    (unless (display-graphic-p frame)
+    (unless (or (display-graphic-p frame)
+                (equal (terminal-name (frame-terminal frame)) "initial_terminal"))
       (set-face-background 'default "unspecified-bg" frame))))
 
 (add-hook 'enable-theme-functions #'deus-transparent-background 90)
@@ -571,7 +572,6 @@ terminal's own background, so it gets the theme's for the derivation."
          (focused (and parent (or (eq frame (selected-frame))
                                   (eq (frame-focus-state frame) t)))))
     (if (and focused
-             (not (frame-parameter frame 'deusframes-backing))
              (not (memq frame (list (bound-and-true-p corfu--frame)
                                     (bound-and-true-p corfu-popupinfo--frame)))))
         (let ((selected (eq frame (selected-frame)))

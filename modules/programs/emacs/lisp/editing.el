@@ -420,7 +420,7 @@ That is 64 pixels up in a graphical frame and 2 rows up in a terminal."
   :demand t
   :custom
   (which-key-posframe-poshandler #'deus-posframe-bottom-center)
-  (which-key-posframe-border-width 0)
+  (which-key-posframe-border-width 1)
   (which-key-posframe-parameters `((left-fringe . 18) (right-fringe . 18)
                                    (alpha-background . ,deus-glass)))
   :config

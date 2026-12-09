@@ -4,5 +4,5 @@
   (file-name-directory (or load-file-name user-init-file)))
 (load (expand-file-name "paths.el" deus-config-directory) nil t)
 
-(dolist (file '(core ui editing completion dev notes writing tools dashboard deusframes keys))
+(dolist (file '(core ui editing completion dev notes writing tools dashboard keys))
   (load (expand-file-name (format "lisp/%s.el" file) deus-config-directory) nil t))

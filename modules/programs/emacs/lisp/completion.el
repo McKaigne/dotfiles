@@ -101,7 +101,7 @@
   (setq corfu--gtk-resize-child-frames 'resize-mode)
   (setf (alist-get 'inhibit-double-buffering corfu--frame-parameters) nil
         (alist-get 'alpha-background corfu--frame-parameters) deus-glass
-        (alist-get 'child-frame-border-width corfu--frame-parameters) 0)
+        (alist-get 'child-frame-border-width corfu--frame-parameters) 1)
   (global-corfu-mode 1))
 
 (use-package corfu-popupinfo
@@ -175,7 +175,7 @@ That is 64 pixels down in a graphical frame and 2 rows down in a terminal."
   :custom
   (vertico-posframe-poshandler #'deus-posframe-top-center)
   (vertico-posframe-size-function #'deus-posframe-size)
-  (vertico-posframe-border-width 0)
+  (vertico-posframe-border-width 1)
   (vertico-posframe-parameters `((left-fringe . 12) (right-fringe . 12)
                                  (alpha-background . ,deus-glass)))
   :config
