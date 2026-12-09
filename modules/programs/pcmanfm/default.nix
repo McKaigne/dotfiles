@@ -156,25 +156,26 @@ in {
         })
         types);
     pcmanfm = "pcmanfm.desktop";
+    style = import ../../appearance/_style.nix;
     m = import ../../appearance/_modus.nix;
-    # A little clearer than foot's style.opacity (0.6): its big empty panes
-    # read as more solid than a terminal's text at the same tint.
-    glass = m.rgba m.bg-main 0.45;
-    # PCManFM in one layer of glass: adw-gtk3-dark with every pane,
-    # view and bar inside the window transparent, a 1px divider (in a wider
-    # grab area) beside the tree, and the path field as a dim pill. Only PCManFM loads it, through
-    # GTK_THEME, so other GTK apps keep the shared theme.
-    themeName = "Modus-PCManFM";
-    theme = ''
-      @import url("file://${pkgs.adw-gtk3}/share/themes/adw-gtk3-dark/gtk-3.0/gtk.css");
-
-      window.background {
+    glass = m.rgba m.bg-main style.opacity;
+    # Single-layer glass + uniform grey selection matching foot and Emacs: loaded
+    # via a tiny GTK3 module at priority USER+1 so it outranks ~/.config/gtk-3.0/gtk.css
+    # (which otherwise adds double glass on panes/toolbars and blue selection on
+    # focused views), then clears GTK3_MODULES so apps PCManFM opens skip it.
+    pcmanfmCss = pkgs.writeText "pcmanfm-modus.css" ''
+      window.background,
+      window.background:backdrop {
         background-color: ${glass};
+        color: ${m.fg-main};
       }
-      menubar, toolbar, .toolbar, .primary-toolbar, statusbar,
-      scrolledwindow, viewport, notebook, notebook > header, notebook > stack,
-      .sidebar, .view:not(:selected), iconview:not(:selected),
-      treeview.view:not(:selected), treeview.view header button {
+      menubar, menubar:backdrop,
+      toolbar, toolbar:backdrop, .toolbar, .primary-toolbar, statusbar,
+      paned, scrolledwindow, viewport, notebook, notebook > header, notebook > stack,
+      .sidebar,
+      .view, .view:backdrop, .view text,
+      iconview, iconview:backdrop, iconview text,
+      treeview.view, treeview.view:backdrop, treeview.view header button {
         background-color: transparent;
         background-image: none;
         box-shadow: none;
@@ -193,21 +194,25 @@ in {
       }
       toolbar entry, .toolbar entry {
         background-color: ${m.bg-dim};
+        color: ${m.fg-main};
         border: none;
         box-shadow: none;
         border-radius: 6px;
       }
-    '';
-    # Selected files and folders in grey rather than the shared dark blue.
-    # The user gtk.css outranks any theme, so a GTK module adds this one
-    # rule above it, then clears GTK3_MODULES so apps PCManFM opens skip it.
-    greySelection = pkgs.writeText "pcmanfm-selection.css" ''
-      treeview.view:selected, .view:selected, iconview:selected {
+      toolbar entry selection, .toolbar entry selection {
+        background-color: ${m.bg-region};
+        color: ${m.fg-main};
+      }
+      treeview.view:selected, treeview.view:selected:focus, treeview.view:selected:backdrop,
+      .view:selected, .view:selected:focus, .view:selected:backdrop,
+      iconview:selected, iconview:selected:focus, iconview:selected:backdrop,
+      .view text:selected, iconview text:selected,
+      .view text selection, iconview text selection {
         background-color: ${m.bg-active};
         color: ${m.fg-main};
       }
     '';
-    selectionModule = pkgs.runCommandCC "pcmanfm-selection-module" {
+    pcmanfmModule = pkgs.runCommandCC "pcmanfm-modus-module" {
       nativeBuildInputs = [pkgs.pkg-config];
       buildInputs = [pkgs.gtk3];
     } ''
@@ -216,13 +221,13 @@ in {
       G_MODULE_EXPORT void gtk_module_init(gint *argc, gchar ***argv) {
         g_unsetenv("GTK3_MODULES");
         GtkCssProvider *css = gtk_css_provider_new();
-        gtk_css_provider_load_from_path(css, "${greySelection}", NULL);
+        gtk_css_provider_load_from_path(css, "${pcmanfmCss}", NULL);
         gtk_style_context_add_provider_for_screen(gdk_screen_get_default(),
           GTK_STYLE_PROVIDER(css), GTK_STYLE_PROVIDER_PRIORITY_USER + 1);
       }
       EOF
       mkdir -p $out/lib
-      $CC -shared -fPIC module.c -o $out/lib/libpcmanfm-selection.so \
+      $CC -shared -fPIC module.c -o $out/lib/libpcmanfm-modus.so \
         $(pkg-config --cflags --libs gtk+-3.0)
     '';
     wrapped = pkgs.symlinkJoin {
@@ -230,8 +235,8 @@ in {
       paths = [pkgs.pcmanfm];
       nativeBuildInputs = [pkgs.makeWrapper];
       postBuild = ''
-        wrapProgram $out/bin/pcmanfm --set GTK_THEME ${themeName} \
-          --set GTK3_MODULES ${selectionModule}/lib/libpcmanfm-selection.so
+        wrapProgram $out/bin/pcmanfm \
+          --set GTK3_MODULES ${pcmanfmModule}/lib/libpcmanfm-modus.so
       '';
     };
     # libfm's thumbnailer for PDFs: the first page, through pdftoppm (which
@@ -242,7 +247,6 @@ in {
     '';
   in {
     home.packages = [wrapped];
-    xdg.dataFile."themes/${themeName}/gtk-3.0/gtk.css".text = theme;
 
     # The terminal for Tools > Open Current Folder in Terminal (F4) and the
     # archiver for Compress/Extract in the context menu. libfm.conf stays
