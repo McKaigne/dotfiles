@@ -182,7 +182,9 @@
   :config
   (setf (alist-get 'python-ts-mode apheleia-mode-alist) 'ruff
         (alist-get 'go-ts-mode apheleia-mode-alist) 'gofumpt
+        (alist-get 'templ-ts-mode apheleia-mode-alist) 'templ
         (alist-get 'nix-ts-mode apheleia-mode-alist) 'nixfmt
+        (alist-get 'templ apheleia-formatters) '("templ" "fmt")
         (alist-get 'rustfmt apheleia-formatters)
         '("rustfmt" "--quiet" "--emit" "stdout" "--edition" (deus-rust-edition)
           "--config" (format "max_width=%d" fill-column))

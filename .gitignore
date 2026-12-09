@@ -10,3 +10,4 @@ __pycache__/
 .syncthing.*.tmp
 # Noctalia's live settings; Syncthing keeps them in step, Nix holds the rest.
 /modules/programs/noctalia/config/gui.toml
+.direnv/
