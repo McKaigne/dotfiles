@@ -4,7 +4,6 @@
       comment-auto-fill-only-comments t)
 (setq-default display-fill-column-indicator-character ?│)
 (add-hook 'prog-mode-hook #'display-line-numbers-mode)
-(add-hook 'prog-mode-hook #'display-fill-column-indicator-mode)
 (add-hook 'prog-mode-hook #'auto-fill-mode)
 
 (setq-default fringe-indicator-alist

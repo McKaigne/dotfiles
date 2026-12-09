@@ -177,12 +177,20 @@
 
 (use-package apheleia
   :demand t
+  :custom
+  (apheleia-formatters-respect-fill-column t)
   :config
   (setf (alist-get 'python-ts-mode apheleia-mode-alist) 'ruff
         (alist-get 'go-ts-mode apheleia-mode-alist) 'gofumpt
         (alist-get 'nix-ts-mode apheleia-mode-alist) 'nixfmt
         (alist-get 'rustfmt apheleia-formatters)
-        '("rustfmt" "--quiet" "--emit" "stdout" "--edition" (deus-rust-edition)))
+        '("rustfmt" "--quiet" "--emit" "stdout" "--edition" (deus-rust-edition)
+          "--config" (format "max_width=%d" fill-column))
+        (alist-get 'nixfmt apheleia-formatters)
+        '("nixfmt" (apheleia-formatters-fill-column "--width") "-")
+        (alist-get 'taplo apheleia-formatters)
+        '("taplo" "format" "--colors" "never"
+          "-o" (format "column_width=%d" fill-column) "-"))
   (apheleia-global-mode 1))
 
 (defvar-local deus-format-deferred nil)
