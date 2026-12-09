@@ -16,15 +16,16 @@
   iconFont = "Symbols Nerd Font Mono";
 
   # Font sizes (pt for native apps, px for web engines) on a unified 96 DPI
-  # baseline across both hyde and castor so pixel sizing stays consistent:
-  # - 10.5pt code/terminal: exact 14px grid at 96 DPI
-  # - 10pt UI chrome: compact menus/bars (13.3px at 96 DPI)
-  # - 16px web body / 15px web mono / 12px min
-  fontSize = 10.5;
-  uiFontSize = 10;
-  webFontSize = 16;
-  webMonoFontSize = 15;
-  webMinFontSize = 12;
+  # baseline across both hyde and castor for comfortable low-strain reading:
+  # - 12.75pt code/terminal (17px @ 96 DPI, 10px cell width / ~192 cols on 1080p,
+  #   >1.15px stems, 21.2' cap on hyde @ 70cm & 12.1'/16.3' on castor @ 45cm)
+  # - 11.5pt UI chrome (15.3px @ 96 DPI)
+  # - 18px web body / 17px web mono / 14px min
+  fontSize = 12.75;
+  uiFontSize = 11.5;
+  webFontSize = 18;
+  webMonoFontSize = 17;
+  webMinFontSize = 14;
 
   # Background translucency for the bar, panels, terminals and GTK apps. The
   # tint is Modus Vivendi Tinted's deep navy-black, so at 0.6 the wallpaper still shows as
