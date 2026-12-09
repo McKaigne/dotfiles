@@ -238,6 +238,7 @@
         proselintShim
         pandoc
         unzip
+        rsync
         deusSheet
       ];
     };

@@ -155,7 +155,8 @@ With HERE, open it in `default-directory' instead."
 
 (use-package dirvish
   :defer 0.3
-  :commands (dirvish dirvish-side dirvish-dwim dired dired-jump)
+  :commands (dirvish dirvish-side dirvish-dwim dirvish-quick-access
+             dirvish-fd dirvish-dispatch dired dired-jump)
   :custom
   (dirvish-attributes '(vc-state subtree-state nerd-icons collapse file-time file-size))
   (dirvish-side-attributes '(vc-state subtree-state nerd-icons collapse file-size))
@@ -168,32 +169,69 @@ With HERE, open it in `default-directory' instead."
   (dirvish-header-line-height '(24 . 28))
   (dirvish-side-header-line-format '(:left (project) :right (vc-info omit index)))
   (dirvish-header-line-format '(:left (path) :right (sort omit vc-info free-space index)))
+  (dirvish-default-layout '(1 0.14 0.55))
+  (dirvish-yank-new-name-style 'append-to-filename)
+  (dirvish-quick-access-entries
+   '(("h" "~/" "Home")
+     ("d" "~/Downloads/" "Downloads")
+     ("p" "~/Projects/" "Projects")
+     ("n" "/etc/nixos/" "NixOS")
+     ("o" "~/Areas/Org/" "Org")
+     ("D" "~/Documents/" "Documents")
+     ("t" "/tmp/" "Temp")))
   (dired-listing-switches "-l --almost-all --human-readable --group-directories-first --no-group")
   (dired-dwim-target t)
+  (dired-recursive-copies 'always)
+  (dired-recursive-deletes 'top)
+  (dired-create-destination-dirs 'ask)
+  (dired-auto-revert-buffer t)
+  (dired-mouse-drag-files t)
+  (mouse-drag-and-drop-region-cross-program t)
+  (wdired-allow-to-change-permissions t)
+  (dired-omit-files "\\`[.]?#\\|\\`[.][.]?\\'\\|\\`\\.\\(?:git\\|DS_Store\\|stversions\\)\\'\\|\\`__pycache__\\'")
   (delete-by-moving-to-trash t)
   (dired-kill-when-opening-new-dired-buffer t)
   (dirvish-side-open-file-action #'deus-dirvish-side-select-last)
   :config
-  (require 'dirvish-side)
-  (require 'dirvish-subtree)
-  (require 'dirvish-collapse)
-  (require 'dirvish-vc)
+  (dolist (lib '(dirvish-side dirvish-subtree dirvish-collapse dirvish-vc
+                 dirvish-widgets dirvish-icons dirvish-yank dirvish-quick-access
+                 dirvish-fd dirvish-narrow dirvish-history dirvish-ls
+                 dirvish-peek dirvish-emerge dirvish-extras dired-x wdired))
+    (require lib))
   (define-fringe-bitmap 'dirvish-vc-gutter [7] nil 3 '(center repeated))
-  (require 'dirvish-widgets)
-  (require 'dirvish-icons)
   (keymap-set dirvish-mode-map "DEL" #'dired-up-directory)
   (keymap-set dirvish-mode-map "TAB" #'dirvish-subtree-toggle)
+  (keymap-set dirvish-mode-map "<backtab>" #'dirvish-subtree-remove)
   (keymap-set dirvish-mode-map "h" #'dired-up-directory)
   (keymap-set dirvish-mode-map "l" #'dired-find-file)
   (dolist (key '("L" "o" "S-<return>"))
     (keymap-set dirvish-mode-map key #'dired-find-file-other-window))
+  (keymap-set dirvish-mode-map "?" #'dirvish-dispatch)
+  (keymap-set dirvish-mode-map "a" #'dirvish-quick-access)
+  (keymap-set dirvish-mode-map "f" #'dirvish-layout-toggle)
+  (keymap-set dirvish-mode-map "i" #'dirvish-file-info-menu)
+  (keymap-set dirvish-mode-map "y" #'dirvish-yank-menu)
+  (keymap-set dirvish-mode-map "W" #'wdired-change-to-wdired-mode)
+  (keymap-set dirvish-mode-map "N" #'dirvish-narrow)
+  (keymap-set dirvish-mode-map "F" #'dirvish-fd)
+  (keymap-set dirvish-mode-map "s" #'dirvish-quicksort)
+  (keymap-set dirvish-mode-map "S" #'dirvish-ls-switches-menu)
+  (keymap-set dirvish-mode-map "H" #'dirvish-history-jump)
+  (keymap-set dirvish-mode-map "M-p" #'dirvish-history-go-backward)
+  (keymap-set dirvish-mode-map "M-n" #'dirvish-history-go-forward)
+  (keymap-set dirvish-mode-map "M" #'dirvish-mark-menu)
+  (keymap-set dirvish-mode-map "v" #'dirvish-vc-menu)
+  (keymap-set dirvish-mode-map "E" #'dirvish-emerge-menu)
+  (keymap-set dirvish-mode-map "." #'dired-omit-mode)
+  (keymap-set dirvish-mode-map "M-t" #'dirvish-setup-menu)
   (dolist (hook '(dirvish-mode-hook
                   dirvish-setup-hook
                   dirvish-find-entry-hook
                   dired-after-readin-hook))
     (add-hook hook #'deus-dirvish-reset-hscroll))
   (dirvish-override-dired-mode 1)
-  (dirvish-side-follow-mode 1))
+  (dirvish-side-follow-mode 1)
+  (dirvish-peek-mode 1))
 
 (defvar deus-dirvish-follow-timer nil)
 
