@@ -360,7 +360,7 @@ right half stays transparent glass; when unselected, both halves stay hollow."
   (let ((page (face-background 'default nil t)))
     (list :foreground (if filled page color) :background (if filled color page)
           :stroke (if filled 0 1) :radius 4 :padding 1 :margin 0 :height 0.9
-          :font-family deus-condensed-font :font-weight 500
+          :font-family deus-sans-font :font-weight 500
           :font-size (round (* (/ (face-attribute 'default :height nil t) 10.0)
                                (/ (float (window-font-height)) (frame-char-height)))))))
 
@@ -369,16 +369,16 @@ right half stays transparent glass; when unselected, both halves stay hollow."
   (let* ((ch (+ (window-font-height) (or line-spacing 0)))
          (pt (* (/ (face-attribute 'default :height nil t) 10.0)
                 (/ (float (window-font-height)) (frame-char-height))))
-         (info (font-info (format "%s-%.1f" deus-condensed-font pt)))
-         (fsize (* (aref info 2) 0.78))
-         (tcw (* (aref info 11) 0.84))
-         (h (max 19 (round (* ch 0.96)))))
+         (info (font-info (format "%s-%.1f" deus-sans-font pt)))
+         (fsize (* (aref info 2) 0.82))
+         (tcw (* (aref info 11) 0.92))
+         (h (max 20 (round (* ch 1.0)))))
     (list :h h :fsize fsize :tcw tcw)))
 
 (defun deus-svg-tag (label color &optional filled font-family &rest args)
   "Return an svg tag showing LABEL in COLOR, FILLED or hollow (transparent).
-Optional FONT-FAMILY overrides `deus-condensed-font'.  ARGS are forwarded to `svg-lib-tag'."
-  (let ((family (or font-family deus-condensed-font)))
+Optional FONT-FAMILY overrides `deus-sans-font'.  ARGS are forwarded to `svg-lib-tag'."
+  (let ((family (or font-family deus-sans-font)))
     (deus-svg-cached
      (list 'tag label color filled family args)
      (lambda ()
@@ -393,7 +393,8 @@ Optional FONT-FAMILY overrides `deus-condensed-font'.  ARGS are forwarded to `sv
                 (w (max 28 (round (+ (* (length label) tcw) 14))))
                 (r 5)
                 (page (or (deus-hex-color (face-background 'default nil t) 'bg-main) "#0d0e1c"))
-                (svg (svg-create w h)))
+                (svg (svg-create (* w 2) (* h 2)
+                                 :viewBox (format "0 0 %d %d" w h))))
            (if filled
                (svg-rectangle svg 0 0 w h :fill color :rx r)
              (svg-rectangle svg 0.5 0.5 (- w 1.0) (- h 1.0)
@@ -403,12 +404,12 @@ Optional FONT-FAMILY overrides `deus-condensed-font'.  ARGS are forwarded to `sv
                      :font-family family
                      :font-weight (if filled 700 600)
                      :font-size (format "%.2f" fsize)
-                     :letter-spacing "0.06em"
+                     :letter-spacing "0.04em"
                      :text-anchor "middle"
                      :dominant-baseline "central"
                      :fill (if filled page color)
                      :x (/ w 2.0) :y (+ (/ h 2.0) 0.5))
-           (svg-image svg :ascent 'center :mask 'heuristic)))))))
+           (svg-image svg :ascent 'center :scale 0.5 :mask 'heuristic)))))))
 
 (defun deus-svg-dom (image)
   "Return the svg document of IMAGE."
@@ -428,15 +429,16 @@ both halves stay hollow with a center divider and transparent background."
             (h (plist-get m :h))
             (fsize (plist-get m :fsize))
             (tcw (plist-get m :tcw))
-            (left-w (max 34 (round (+ (* (length left) tcw) 14))))
-            (right-w (max 28 (round (+ (* (length right) tcw) 14))))
+            (left-w (max 36 (round (+ (* (length left) tcw) 14))))
+            (right-w (max 28 (round (+ (* (length right) tcw) 12))))
             (total-w (+ left-w right-w))
             (r 5.5)
             (page (or (deus-hex-color (face-background 'default nil t) 'bg-main) "#0d0e1c"))
             (stroke-color (if left-filled color
                             (or (modus-themes-get-color-value 'border) color)))
             (stroke-alpha (if left-filled "0.85" "0.55"))
-            (svg (svg-create total-w h)))
+            (svg (svg-create (* total-w 2) (* h 2)
+                             :viewBox (format "0 0 %d %d" total-w h))))
        (when left-filled
          (dom-append-child
           svg
@@ -453,24 +455,24 @@ both halves stay hollow with a center divider and transparent background."
          (svg-line svg (+ left-w 0.5) 0.5 (+ left-w 0.5) (- h 0.5)
                    :stroke stroke-color :stroke-width 1 :stroke-opacity stroke-alpha))
        (svg-text svg left
-                 :font-family deus-condensed-font
+                 :font-family deus-sans-font
                  :font-weight (if left-filled 700 600)
                  :font-size (format "%.2f" fsize)
-                 :letter-spacing "0.06em"
+                 :letter-spacing "0.04em"
                  :text-anchor "middle"
                  :dominant-baseline "central"
                  :fill (if left-filled page color)
                  :x (/ left-w 2.0) :y (+ (/ h 2.0) 0.5))
        (svg-text svg right
-                 :font-family deus-condensed-font
+                 :font-family deus-sans-font
                  :font-weight 600
                  :font-size (format "%.2f" fsize)
-                 :letter-spacing "0.06em"
+                 :letter-spacing "0.04em"
                  :text-anchor "middle"
                  :dominant-baseline "central"
                  :fill color
                  :x (+ left-w (/ right-w 2.0)) :y (+ (/ h 2.0) 0.5))
-       (svg-image svg :ascent 'center :mask 'heuristic)))))
+       (svg-image svg :ascent 'center :scale 0.5 :mask 'heuristic)))))
 
 (defun deus-svg-progress (text value color)
   "Return a progress bar filled to VALUE joined to a tag showing TEXT, in COLOR."
@@ -535,8 +537,6 @@ both halves stay hollow with a center divider and transparent background."
             (blue-warmer (or (modus-themes-get-color-value 'blue-warmer) salient))
             (yellow-warmer (or (modus-themes-get-color-value 'yellow-warmer) popout))
             (cyan-cooler (or (modus-themes-get-color-value 'cyan-cooler) salient))
-            (cyan-faint (or (modus-themes-get-color-value 'cyan-faint) salient))
-            (blue-faint (or (modus-themes-get-color-value 'blue-faint) salient))
             (magenta-warmer (or (modus-themes-get-color-value 'magenta-warmer) popout))
             (bg-blue-intense (or (modus-themes-get-color-value 'bg-blue-intense) selection))
             (bg-blue-subtle (or (modus-themes-get-color-value 'bg-blue-subtle) selection))
@@ -578,17 +578,14 @@ both halves stay hollow with a center divider and transparent background."
                         meow-position-highlight-reverse-number-1))
           (deus-set-face face :inherit nil :family deus-font
                             :background 'unspecified :box nil :height 'unspecified
-                            :foreground cyan-faint :weight 'bold))
+                            :foreground fg-dim :weight 'regular))
         (dolist (face '(meow-position-highlight-number-2
-                        meow-position-highlight-reverse-number-2))
-          (deus-set-face face :inherit nil :family deus-font
-                            :background 'unspecified :box nil :height 'unspecified
-                            :foreground blue-faint :weight 'bold))
-        (dolist (face '(meow-position-highlight-number-3
+                        meow-position-highlight-reverse-number-2
+                        meow-position-highlight-number-3
                         meow-position-highlight-reverse-number-3))
           (deus-set-face face :inherit nil :family deus-font
                             :background 'unspecified :box nil :height 'unspecified
-                            :foreground fg-dim :weight 'semibold))
+                            :foreground faded :weight 'regular))
         (deus-set-face 'meow-region-cursor-1 :inherit nil :background bg-blue-intense
                           :foreground text)
         (deus-set-face 'meow-region-cursor-2 :inherit nil :background selection
@@ -685,9 +682,9 @@ both halves stay hollow with a center divider and transparent background."
       (face-spec-set 'eglot-code-action-indicator-face `((t :foreground ,faded))
                      'face-override-spec)
       (set-face-attribute 'deus-pulse nil :background strong :extend t)
-      (deus-set-face 'line-number :family deus-condensed-font)
+      (deus-set-face 'line-number :family deus-font)
       (face-spec-set 'line-number-current-line
-                     `((t :inherit line-number :family ,deus-condensed-font
+                     `((t :inherit line-number :family ,deus-font
                           :foreground ,text :background unspecified
                           :weight bold))
                      'face-override-spec)

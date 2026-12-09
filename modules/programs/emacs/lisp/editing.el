@@ -292,6 +292,23 @@ wrap in a tag, a function call or bold markup."
   (let ((strings (deus-surround-strings char)))
     (deus-surround-everywhere (lambda () (deus-surround-replace strings)))))
 
+(defconst deus-meow-superscript-digits "⁰¹²³⁴⁵⁶⁷⁸⁹"
+  "Superscript digit glyphs indexed 0..9 for quiet Meow expand hints.")
+
+(defun deus-meow-superscript-hints (&rest _)
+  "Replace ASCII digit hint overlays in `meow--expand-overlays' with superscripts."
+  (dolist (ov meow--expand-overlays)
+    (when-let* ((disp (overlay-get ov 'display))
+                ((stringp disp))
+                ((> (length disp) 0))
+                (ch (aref disp 0))
+                ((<= ?0 ch ?9)))
+      (let* ((face (get-text-property 0 'face disp))
+             (rest (substring disp 1))
+             (sup (propertize (string (aref deus-meow-superscript-digits (- ch ?0)))
+                              'face face)))
+        (overlay-put ov 'display (concat sup rest))))))
+
 (use-package meow
   :demand t
   :custom
@@ -332,6 +349,7 @@ wrap in a tag, a function call or bold markup."
   (define-key meow-beacon-state-keymap [remap deus-delete] #'deus-beacon-delete)
   (meow-thing-register 'angle '(pair ("<") (">")) '(pair ("<") (">")))
   (add-to-list 'meow-char-thing-table '(?< . angle))
+  (advice-add 'meow--highlight-num-positions-1 :after #'deus-meow-superscript-hints)
   (meow-global-mode 1)
   (setq-default cursor-in-non-selected-windows 'hollow)
   (deus-quiet-faces))
@@ -374,6 +392,23 @@ wrap in a tag, a function call or bold markup."
 (electric-pair-mode 1)
 (delete-selection-mode 1)
 (global-so-long-mode 1)
+
+(defconst deus-meow-superscript-digits "⁰¹²³⁴⁵⁶⁷⁸⁹"
+  "Superscript digit glyphs indexed 0..9 for quiet Meow expand hints.")
+
+(defun deus-meow-superscript-hints (&rest _)
+  "Replace ASCII digit hint overlays in `meow--expand-overlays' with superscripts."
+  (dolist (ov meow--expand-overlays)
+    (when-let* ((disp (overlay-get ov 'display))
+                ((stringp disp))
+                ((> (length disp) 0))
+                (ch (aref disp 0))
+                ((<= ?0 ch ?9)))
+      (let* ((face (get-text-property 0 'face disp))
+             (rest (substring disp 1))
+             (sup (propertize (string (aref deus-meow-superscript-digits (- ch ?0)))
+                              'face face)))
+        (overlay-put ov 'display (concat sup rest))))))
 
 (use-package meow-tree-sitter
   :after meow

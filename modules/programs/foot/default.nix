@@ -19,10 +19,7 @@
           line-height = "14.2";
           letter-spacing = 0;
           box-drawings-uses-font-glyphs = "no";
-          dpi-aware =
-            if config.workstation.hostname == "castor"
-            then "yes"
-            else "no";
+          dpi-aware = "no";
           gamma-correct-blending = "yes";
           pad = "12x12";
           initial-color-theme = "dark";

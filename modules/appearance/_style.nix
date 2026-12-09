@@ -15,11 +15,11 @@
   boldItalicFont = "Lilex";
   iconFont = "Symbols Nerd Font Mono";
 
-  # Font sizes (pt for native apps, px for web engines), matched to visual
-  # angles across hyde (31.5" 1080p @ 70cm, 96 DPI) and castor (15.6" 1080p @ 50cm, 141 DPI):
-  # - 10.5pt code/terminal: exact 14px grid on hyde, ~12.8-13.1' x-height (above 12' CPS)
-  # - 10pt UI chrome: compact menus/bars (~12.2-12.4' x-height, >16' ISO cap-height)
-  # - 16px web body / 15px web mono / 12px min: matches ISO ~21' sustained reading optimum
+  # Font sizes (pt for native apps, px for web engines) on a unified 96 DPI
+  # baseline across both hyde and castor so pixel sizing stays consistent:
+  # - 10.5pt code/terminal: exact 14px grid at 96 DPI
+  # - 10pt UI chrome: compact menus/bars (13.3px at 96 DPI)
+  # - 16px web body / 15px web mono / 12px min
   fontSize = 10.5;
   uiFontSize = 10;
   webFontSize = 16;

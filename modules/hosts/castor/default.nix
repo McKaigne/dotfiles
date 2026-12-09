@@ -69,7 +69,7 @@ in {
     };
     environment.sessionVariables = {
       LIBVA_DRIVER_NAME = "iHD";
-      XFT_DPI = "141";
+      XFT_DPI = "96";
     };
 
     services.displayManager.noctalia-greeter.settings.output.name = "eDP-1";
