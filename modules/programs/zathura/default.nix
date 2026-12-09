@@ -6,6 +6,7 @@ in {
   };
 
   flake.modules.homeManager.zathura = let
+    style = import ../../appearance/_style.nix;
     m = import ../../appearance/_modus.nix;
     glass = color: m.rgba color (import ../../appearance/_style.nix).opacity;
     clear = color: m.rgba color 0;
@@ -13,7 +14,7 @@ in {
     programs.zathura = {
       enable = true;
       options = {
-        font = "Roboto Mono 10";
+        font = "${style.font} 10";
         recolor = "true";
         recolor-keephue = "true";
         # Recolored pages take the glass background from the theme; pictures

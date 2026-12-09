@@ -1,12 +1,14 @@
 # Tridactyl's command line, completions, hints and own pages in Modus
 # Vivendi, loaded by `colourscheme modus` from ~/.config/tridactyl/themes.
-m: ''
+m: let
+  style = import ../../appearance/_style.nix;
+in ''
   :root {
-    --tridactyl-font-family: "Roboto Mono", monospace;
-    --tridactyl-cmdl-font-family: "Roboto Mono", monospace;
-    --tridactyl-cmplt-font-family: "Roboto Mono", monospace;
-    --tridactyl-hintspan-font-family: "Roboto Mono", monospace;
-    --tridactyl-status-font-family: "Roboto Mono", monospace;
+    --tridactyl-font-family: "${style.font}", monospace;
+    --tridactyl-cmdl-font-family: "${style.font}", monospace;
+    --tridactyl-cmplt-font-family: "${style.font}", monospace;
+    --tridactyl-hintspan-font-family: "${style.font}", monospace;
+    --tridactyl-status-font-family: "${style.font}", monospace;
     --tridactyl-border-radius: 4px;
     --tridactyl-status-border-radius: 4px;
 

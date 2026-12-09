@@ -14,6 +14,7 @@
     pkgs,
     ...
   }: let
+    style = import ../_style.nix;
     m = import ../_modus.nix;
     # qt5ct/qt6ct palette, in QPalette's role order: windowText, button,
     # light, midlight, dark, mid, text, brightText, buttonText, base, window,
@@ -44,8 +45,8 @@
       stylesheets=${qss}
 
       [Fonts]
-      fixed="Roboto Mono,10,-1,5,50,0,0,0,0,0"
-      general="Roboto Mono,10,-1,5,50,0,0,0,0,0"
+      fixed="${style.font},10,-1,5,50,0,0,0,0,0"
+      general="${style.sansFont},10,-1,5,50,0,0,0,0,0"
     '';
 
     # KDE's color scheme, for Kirigami apps such as EasyEffects that read

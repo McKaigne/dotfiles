@@ -303,7 +303,12 @@ wrap in a tag, a function call or bold markup."
   :config
   (meow-setup)
   (setq meow--kbd-raise-sexp #'raise-sexp
-        meow--kbd-join-sexp #'ignore)
+        meow--kbd-join-sexp #'ignore
+        meow-cursor-type-normal 'box
+        meow-cursor-type-insert 'bar
+        meow-cursor-type-motion 'hbar
+        meow-cursor-type-keypad 'box
+        meow-cursor-type-beacon 'box)
   (dolist (entry '((ghostel-mode . insert)
                    (agent-shell-mode . insert)
                    (eshell-mode . insert)
@@ -322,6 +327,7 @@ wrap in a tag, a function call or bold markup."
   (meow-thing-register 'angle '(pair ("<") (">")) '(pair ("<") (">")))
   (add-to-list 'meow-char-thing-table '(?< . angle))
   (meow-global-mode 1)
+  (setq-default cursor-in-non-selected-windows 'hollow)
   (deus-quiet-faces))
 
 (defun deus-tty-cursor-sequence (buffer)

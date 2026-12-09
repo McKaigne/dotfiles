@@ -10,12 +10,17 @@ in {
     pkgs,
     ...
   }: let
+    style = import ../../appearance/_style.nix;
     ff = pkgs.firefox-addons;
 
     xpiPath = addon: "file://${addon}/share/mozilla/extensions/{ec8030f7-c20a-464f-9b0e-13a3a9e97384}/${addon.addonId}.xpi";
     socialfocusXpi = pkgs.fetchurl {
       url = "https://addons.mozilla.org/firefox/downloads/file/4947601/socialfocus-8.0.xpi";
       hash = "sha256-XpRGk0Ku2MyJDisNmxgIBGg1cP/YZlVE58zeP86CET8=";
+    };
+    enhancerForYoutubeXpi = pkgs.fetchurl {
+      url = "https://addons.mozilla.org/firefox/downloads/file/4933627/enhancer_for_youtube-2.0.136.xpi";
+      hash = "sha256-OKBCCATQgiT8ROg4rsQy6UfraIsTAPQj7uy7RNMwN/o=";
     };
   in {
     home-manager.sharedModules = [
@@ -79,7 +84,7 @@ in {
           };
           "enhancerforyoutube@maximerf.addons.mozilla.org" = {
             installation_mode = "force_installed";
-            install_url = xpiPath ff.enhancer-for-youtube;
+            install_url = "file://${enhancerForYoutubeXpi}";
           };
           "{26b4f076-089c-4c69-8497-44b7e5c9faef}" = {
             installation_mode = "force_installed";
@@ -240,15 +245,15 @@ in {
             Status = "locked";
           };
           "font.name.sans-serif.x-western" = {
-            Value = "Roboto Mono";
+            Value = style.sansFont;
             Status = "locked";
           };
           "font.name.serif.x-western" = {
-            Value = "Roboto Mono";
+            Value = style.serifFont;
             Status = "locked";
           };
           "font.name.monospace.x-western" = {
-            Value = "Roboto Mono";
+            Value = style.font;
             Status = "locked";
           };
           "font.default.x-western" = {
@@ -271,10 +276,12 @@ in {
     # The chrome sheets take their colors from Modus Vivendi and their glass
     # percentage from the shared style.
     m = import ../../appearance/_modus.nix;
+    style = import ../../appearance/_style.nix;
     fillCss = file:
-      builtins.replaceStrings ["@GLASS_PERCENT@" "@RADIUS@" "@BG@" "@FG@" "@CARD@" "@BORDER@" "@ACCENT@" "@ACTIVE@" "@INACTIVE@" "@SELECTED@" "@HOVER@"] [
-        (toString (builtins.floor ((import ../../appearance/_style.nix).opacity * 100)))
-        (toString (import ../../appearance/_style.nix).radius)
+      builtins.replaceStrings ["@FONT@" "@GLASS_PERCENT@" "@RADIUS@" "@BG@" "@FG@" "@CARD@" "@BORDER@" "@ACCENT@" "@ACTIVE@" "@INACTIVE@" "@SELECTED@" "@HOVER@"] [
+        style.font
+        (toString (builtins.floor (style.opacity * 100)))
+        (toString style.radius)
         m.bg-main
         m.fg-main
         m.bg-dim

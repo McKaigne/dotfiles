@@ -7,7 +7,7 @@
       enable = true;
       settings = {
         main = {
-          font = "${style.font}:size=11";
+          font = "${style.font}:size=11:fontfeatures=calt,liga,ss01,ss02,ss03,ss04,ss05,ss06,ss07,ss08,ss09,ss10";
           pad = "8x8";
           initial-color-theme = "dark";
         };

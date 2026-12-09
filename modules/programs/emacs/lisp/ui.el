@@ -7,18 +7,16 @@
 (set-fringe-mode '(6 . 0))
 
 (set-face-attribute 'default nil :family deus-font :weight 'regular)
-(dolist (face '(fixed-pitch fixed-pitch-serif variable-pitch))
-  (set-face-attribute face nil :family deus-font))
-(setq face-font-rescale-alist `((,deus-unicode-font . 1.14) (,(concat deus-icon-font "-") . 0.86)))
+(set-face-attribute 'fixed-pitch nil :family deus-font)
+(set-face-attribute 'fixed-pitch-serif nil :family deus-serif-font)
+(set-face-attribute 'variable-pitch nil :family deus-sans-font)
 
 (defun deus-fontsets (&optional frame)
-  "Fill glyphs Roboto Mono lacks from the unicode, icon and emoji fonts on FRAME."
+  "Ensure Nerd icons, braille and emoji glyphs resolve cleanly on FRAME."
   (when (display-graphic-p frame)
-    (set-fontset-font t 'unicode (font-spec :family deus-unicode-font) frame 'prepend)
     (set-fontset-font t '(#xe000 . #xffdd) (font-spec :family deus-icon-font) frame 'prepend)
     (set-fontset-font t '(#xf0000 . #xfffff) (font-spec :family deus-icon-font) frame 'prepend)
-    (set-fontset-font t '(#x2800 . #x28ff) (font-spec :family (concat deus-icon-font " Mono"))
-                      frame 'prepend)
+    (set-fontset-font t '(#x2800 . #x28ff) (font-spec :family deus-icon-font) frame 'prepend)
     (set-fontset-font t 'emoji (font-spec :family "Noto Color Emoji") frame 'prepend)))
 
 (add-hook 'after-make-frame-functions #'deus-fontsets)
@@ -105,56 +103,27 @@
   (when (bound-and-true-p meow--current-state)
     (upcase (symbol-name meow--current-state))))
 
-(defun deus-tty-status (state status active)
-  "Return a styled two-part badge showing Meow STATE and buffer STATUS in TTY."
-  (let* ((bg-main (or (modus-themes-get-color-value 'bg-main) "#0d0e1c"))
-         (bg-dim (or (modus-themes-get-color-value 'bg-dim) "#1d2235"))
-         (fg-main (or (modus-themes-get-color-value 'fg-main) "#ffffff"))
-         (fg-dim (or (modus-themes-get-color-value 'fg-dim) "#989898"))
-         (state-face
-          (if active
-              `(:background ,fg-main :foreground ,bg-main :weight bold)
-            `(:background ,bg-dim :foreground ,fg-dim)))
-         (status-face
-          (cond ((equal status "**") '(:inherit deus-popout :weight bold))
-                (t 'deus-faded))))
-    (concat (propertize (format " %s " (or state status)) 'face state-face)
-            (if state
-                (propertize (format " %s " status) 'face status-face)
-              ""))))
-
 (defun deus-modeline-status ()
-  "Return the Meow state and buffer status as a hollow/half-filled badge.
-Uses native text `:box' rather than an SVG image so hollow parts stay truly
-transparent over `alpha-background' glass with no opaque dark box behind."
-  (let* ((state (deus-meow-state))
-         (status (cond (buffer-read-only "RO") ((buffer-modified-p) "**") (t "RW")))
+  "Return the NANO buffer status badge (`RW', `**', `RO') for GUI and TTY.
+No mode name is shown here: cursor color and shape show the active Meow state.
+When this pane and frame are selected, editable buffers are filled; when
+unselected or read-only, the badge stays hollowed out with no background."
+  (let* ((status (cond (buffer-read-only "RO") ((buffer-modified-p) "**") (t "RW")))
          (focused (not (eq (frame-focus-state) nil)))
          (active (and focused (eq (get-buffer-window) nano-modeline--selected-window)))
-         (bg-main (deus-hex-color (face-background 'default nil t) 'bg-main))
-         (fg-main (deus-hex-color (face-foreground 'default nil t) 'fg-main))
+         (bg-main (or (deus-hex-color (face-background 'default nil t) 'bg-main) "#0d0e1c"))
+         (fg-main (or (deus-hex-color (face-foreground 'default nil t) 'fg-main) "#ffffff"))
          (fg-dim (or (modus-themes-get-color-value 'fg-dim) "#989898"))
-         (border (or (modus-themes-get-color-value 'border) fg-dim)))
-    (if (not (display-graphic-p))
-        (deus-tty-status state status active)
-      (let* ((box-color (if active fg-main border))
-             (text-color (if active fg-main fg-dim))
-             (mode-face
-              (if active
-                  `(:background ,fg-main :foreground ,bg-main :weight bold
-                    :height 0.85 :box (:line-width (-1 . -1) :color ,fg-main))
-                `(:background unspecified :foreground ,fg-dim :weight semibold
-                  :height 0.85 :box (:line-width (-1 . -1) :color ,border))))
-             (status-face
-              `(:background unspecified :foreground ,text-color :weight semibold
-                :height 0.85 :box (:line-width (-1 . -1) :color ,box-color))))
-        (if state
-            (concat
-             (propertize (format " %s " state) 'face mode-face 'display '(raise 0.08))
-             (propertize (format " %s " status) 'face status-face 'display '(raise 0.08)))
-          (propertize (format " %s " status)
-                      'face (if active mode-face status-face)
-                      'display '(raise 0.08)))))))
+         (face (cond ((and active (not buffer-read-only))
+                      `(:family ,deus-sans-font :background ,fg-main
+                        :foreground ,bg-main :weight bold))
+                     (active
+                      `(:family ,deus-sans-font :background unspecified
+                        :foreground ,fg-main :weight semibold))
+                     (t
+                      `(:family ,deus-sans-font :background unspecified
+                        :foreground ,fg-dim :weight semibold)))))
+    (propertize (format " %s " status) 'face face)))
 
 (defun deus-refresh-header-on-focus ()
   "Redraw header-line status pills when frame focus changes."
@@ -465,7 +434,7 @@ both halves are hollow with a center divider and no background behind."
                    (not (eq face 'marginalia-key)))
           (set-face-attribute face nil :inherit 'deus-faded :foreground 'unspecified
                               :background 'unspecified :weight 'normal :slant 'normal)))
-      (deus-set-face 'marginalia-key :inherit nil :foreground text :weight 'semibold)
+      (deus-set-face 'marginalia-key :family deus-sans-font :inherit nil :foreground text :weight 'semibold)
       (let ((bg-main (or (modus-themes-get-color-value 'bg-main) background))
             (bg-dim (or (modus-themes-get-color-value 'bg-dim) subtle))
             (bg-inactive (or (modus-themes-get-color-value 'bg-inactive) subtle))
@@ -480,28 +449,29 @@ both halves are hollow with a center divider and no background behind."
             (bg-blue-subtle (or (modus-themes-get-color-value 'bg-blue-subtle) selection))
             (bg-hover (or (modus-themes-get-color-value 'bg-hover) selection)))
         (deus-set-face 'fill-column-indicator :foreground bg-inactive :background 'unspecified)
-        (deus-set-face 'corfu-default :background bg-dim :foreground text)
+        (deus-set-face 'corfu-default :family deus-sans-font :background bg-dim :foreground text)
         (deus-set-face 'corfu-popupinfo :inherit 'corfu-default :background bg-dim :foreground text)
         (deus-set-face 'corfu-bar :background fg-dim)
         (deus-set-face 'corfu-annotations :inherit nil :foreground annot :slant 'normal)
         (deus-set-face 'child-frame-border :background border)
         (deus-set-face 'deus-tty-border :foreground border)
-        (deus-set-face 'which-key-key-face :inherit nil :foreground salient :weight 'bold)
+        (deus-set-face 'which-key-key-face :family deus-sans-font :inherit nil :foreground salient :weight 'bold)
         (deus-set-face 'which-key-separator-face :inherit 'deus-faded)
-        (deus-set-face 'which-key-group-description-face :inherit 'deus-strong)
-        (deus-set-face 'which-key-command-description-face :inherit nil :foreground text)
+        (deus-set-face 'which-key-group-description-face :family deus-sans-font :inherit 'deus-strong)
+        (deus-set-face 'which-key-command-description-face :family deus-sans-font :inherit nil :foreground text)
         (deus-set-face 'which-key-note-face :inherit 'deus-faded)
         (deus-set-face 'which-key-special-key-face :inherit 'deus-faded)
-        (deus-set-face 'which-key-posframe :background bg-dim :foreground text)
+        (deus-set-face 'which-key-posframe :family deus-sans-font :background bg-dim :foreground text)
         (deus-set-face 'which-key-posframe-border :background border)
-        (deus-set-face 'vertico-posframe :background bg-dim :foreground text)
+        (deus-set-face 'vertico-posframe :family deus-sans-font :background bg-dim :foreground text)
         (deus-set-face 'cursor :background text)
-        (deus-set-face 'meow-normal-cursor :background text)
-        (deus-set-face 'meow-unknown-cursor :background text)
-        (deus-set-face 'meow-insert-cursor :background blue-cooler)
-        (deus-set-face 'meow-beacon-cursor :background yellow-warmer)
-        (deus-set-face 'meow-motion-cursor :background cyan-cooler)
-        (deus-set-face 'meow-keypad-cursor :background magenta-warmer)
+        (dolist (cursor-face '(meow-normal-cursor
+                               meow-unknown-cursor
+                               meow-insert-cursor
+                               meow-beacon-cursor
+                               meow-motion-cursor
+                               meow-keypad-cursor))
+          (deus-set-face cursor-face :background text))
         (deus-set-face 'meow-beacon-fake-cursor :inherit nil :background yellow-warmer
                           :foreground bg-main :weight 'bold :extend nil)
         (deus-set-face 'meow-beacon-fake-selection :inherit nil :background selection
@@ -578,6 +548,17 @@ both halves are hollow with a center divider and no background behind."
       (deus-set-face 'bold-italic :family deus-italic-font :weight 'semibold :slant 'italic)
       (deus-reset-face 'italic 'deus-faded)
       (deus-set-face 'italic :family deus-italic-font :weight 'medium :slant 'italic)
+      (dolist (face '(font-lock-comment-face font-lock-doc-face))
+        (deus-set-face face :family deus-italic-font :slant 'italic))
+      (dolist (face '(org-document-title
+                      org-level-1 org-level-2 org-level-3 org-level-4
+                      org-level-5 org-level-6 org-level-7 org-level-8
+                      outline-1 outline-2 outline-3 outline-4
+                      outline-5 outline-6 outline-7 outline-8
+                      markdown-header-face-1 markdown-header-face-2
+                      markdown-header-face-3 markdown-header-face-4
+                      markdown-header-face-5 markdown-header-face-6))
+        (deus-set-face face :family deus-serif-font))
       (dolist (face (face-list))
         (when (and (eq (face-attribute face :slant nil) 'italic)
                    (eq (face-attribute face :family nil) 'unspecified))
@@ -593,8 +574,10 @@ both halves are hollow with a center divider and no background behind."
       (face-spec-set 'eglot-code-action-indicator-face `((t :foreground ,faded))
                      'face-override-spec)
       (set-face-attribute 'deus-pulse nil :background strong :extend t)
+      (deus-set-face 'line-number :family deus-sans-font)
       (face-spec-set 'line-number-current-line
-                     `((t :inherit line-number :foreground ,text :background unspecified
+                     `((t :inherit line-number :family ,deus-sans-font
+                          :foreground ,text :background unspecified
                           :weight bold))
                      'face-override-spec)
       (deus-set-face 'nano-modeline-active :inherit nil :foreground text
@@ -862,16 +845,21 @@ terminal's own background, so it gets the theme's for the derivation."
 (use-package ligature
   :demand t
   :config
-  (ligature-set-ligatures
-   'prog-mode
-   '("<--" "<---" "<<-" "<-" "->" "-->" "--->" "->>" "-<" ">-" "-<<" ">>-"
-     "<==" "<===" "<<=" "<=" "=>" "==>" "===>" "=>>" "=<" ">=" "=<<" ">>="
-     "<=>" "<==>" "<->" "<-->" "==" "===" "!=" "!==" "=/=" "=!=" "::" ":::"
-     ":=" "=:" ":>" "<:" "..." ".." "..<" ".=" "&&" "||" "|>" "<|" "<|>"
-     "||>" "<||" "//" "///" "/*" "*/" "/**" "++" "+++" "--" "---" "<>" "</"
-     "/>" "</>" "<<" ">>" "<<<" ">>>" "##" "###" "####" "#{" "#[" "#(" "#?"
-     "#!" "#:" "#=" "#_" "#_(" "{{" "}}" "[|" "|]" ";;" "~~" "~>" "<~" "~-"
-     "-~" "??" "?." "?:" "!!" "%%" "__" "_|_" "|-" "-|" "\\\\" "0x"))
+  (let ((texture-healing
+         (mapcar (lambda (c) (list (char-to-string c) "[A-Za-z0-9_]+"))
+                 (append (number-sequence ?a ?z) (number-sequence ?A ?Z))))
+        (code-ligatures
+         '("<--" "<---" "<<-" "<-" "->" "-->" "--->" "->>" "-<" ">-" "-<<" ">>-"
+           "<==" "<===" "<<=" "<=" "=>" "==>" "===>" "=>>" "=<" ">=" "=<<" ">>="
+           "<=>" "<==>" "<->" "<-->" "==" "===" "!=" "!==" "=/=" "=!=" "::" ":::"
+           ":=" "=:" ":>" "<:" "..." ".." "..<" ".=" "&&" "||" "|>" "<|" "<|>"
+           "||>" "<||" "//" "///" "/*" "*/" "/**" "++" "+++" "--" "---" "<>" "</"
+           "/>" "</>" "<<" ">>" "<<<" ">>>" "##" "###" "####" "#{" "#[" "#(" "#?"
+           "#!" "#:" "#=" "#_" "#_(" "{{" "}}" "[|" "|]" ";;" "~~" "~>" "<~" "~-"
+           "-~" "??" "?." "?:" "!!" "%%" "__" "_|_" "|-" "-|" "\\\\" "0x" "<!--"
+           "www" "***" "**" "</>" "=~" "!~" "===" "!==")))
+    (ligature-set-ligatures 'prog-mode (append texture-healing code-ligatures))
+    (ligature-set-ligatures 'text-mode texture-healing))
   (global-ligature-mode 1))
 
 (setq scroll-margin 8

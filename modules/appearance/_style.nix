@@ -1,13 +1,16 @@
 # One place for the desktop's shared look. Umbriel, the Noctalia bar and panels,
 # foot, GTK and the fonts all read from here. Ignored by import-tree (leading _).
 {
-  # NANO font stack. `font` is used everywhere: terminals, GTK, Qt, Noctalia,
-  # the greeter, LibreWolf and Emacs. Emacs alone also uses the other three:
-  # italics, glyphs Roboto Mono lacks, and Nerd icons.
-  font = "Roboto Mono";
-  italicFont = "Maple Mono";
-  unicodeFont = "Inconsolata";
-  iconFont = "RobotoMono Nerd Font";
+  # Monaspace superfamily stack (Neon, Argon, Xenon share identical metrics and
+  # built-in Nerd Font icons; calt texture healing + liga + ss01-ss10 are baked in):
+  # - Neon: primary code, terminal & Nerd icons
+  # - Argon: humanist sans-serif UI
+  # - Xenon: slab-serif headings, serif & italics (comments, docstrings, prose)
+  font = "Monaspace Neon NF";
+  sansFont = "Monaspace Argon NF";
+  serifFont = "Monaspace Xenon NF";
+  italicFont = "Monaspace Xenon NF";
+  iconFont = "Monaspace Neon NF";
 
   # Background translucency for the bar, panels, terminals and GTK apps. The
   # tint is Modus Vivendi Tinted's deep navy-black, so at 0.6 the wallpaper still shows as
