@@ -19,10 +19,10 @@
   # baseline across both hyde and castor for comfortable low-strain reading:
   # - 12.75pt code/terminal (17px @ 96 DPI, 10px cell width / ~192 cols on 1080p,
   #   >1.15px stems, 21.2' cap on hyde @ 70cm & 12.1'/16.3' on castor @ 45cm)
-  # - 11.5pt UI chrome (15.3px @ 96 DPI)
+  # - 12pt UI chrome (16px @ 96 DPI)
   # - 18px web body / 17px web mono / 14px min
   fontSize = 12.75;
-  uiFontSize = 11.5;
+  uiFontSize = 12;
   webFontSize = 18;
   webMonoFontSize = 17;
   webMinFontSize = 14;
