@@ -166,11 +166,7 @@
       (when (and (stringp faded) (string-prefix-p "#" faded))
         (face-spec-set 'org-ellipsis
                        `((t :inherit nil :foreground ,faded :underline nil))
-                       'face-override-spec))
-      (face-spec-set 'olivetti-fringe
-                     `((t :background ,(or (modus-themes-get-color-value 'bg-main)
-                                           (face-background 'default nil t))))
-                     'face-override-spec))))
+                       'face-override-spec)))))
 
 (add-hook 'enable-theme-functions #'deus-org-heading-faces 96)
 (with-eval-after-load 'org
@@ -556,3 +552,9 @@ Use `S-TAB' for global cycling."
                    (nano-agenda-mouse . deus-subtle)))
     (set-face-attribute face nil :inherit role))
   (add-hook 'nano-agenda-mode-hook #'meow-motion-mode))
+
+(use-package ox-pandoc
+  :after ox)
+
+(use-package ox-epub
+  :after ox)

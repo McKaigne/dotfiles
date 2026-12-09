@@ -74,15 +74,49 @@ With FORCE, recount anyway."
 (use-package typo
   :commands typo-mode)
 
+(use-package logos
+  :bind (("C-x ]" . logos-forward-page-dwim)
+         ("C-x [" . logos-backward-page-dwim))
+  :custom
+  (logos-outlines-are-pages t)
+  (logos-outline-regexp-alist
+   '((org-mode . "^\\*+ +")
+     (markdown-mode . "^#+ +")
+     (t . "^L")))
+  (logos-hide-buffer-boundaries t)
+  (logos-hide-fringe t)
+  (logos-olivetti nil))
+
+(use-package flymake-proselint
+  :commands (flymake-proselint-setup flymake-proselint-backend)
+  :custom
+  (flymake-proselint-executable "deus-proselint"))
+
+(define-minor-mode deus-prose-lint-mode
+  "Check prose with Harper (via Eglot) and Proselint (via Flymake)."
+  :lighter nil
+  (if deus-prose-lint-mode
+      (progn
+        (flymake-proselint-setup)
+        (flymake-mode 1)
+        (when buffer-file-name
+          (eglot-ensure)))
+    (remove-hook 'flymake-diagnostic-functions #'flymake-proselint-backend t)
+    (when-let* ((server (and (fboundp 'eglot-current-server) (eglot-current-server))))
+      (when (string-match-p "harper-ls" (mapconcat #'identity (process-command (jsonrpc--process server)) " "))
+        (ignore-errors (eglot-shutdown server))))
+    (flymake-mode -1)))
+
 (define-minor-mode deus-writing-mode
-  "Write prose: dim all but the current paragraph, keep the cursor line
-centered, type curly quotes and dashes, set dialogue in semibold and run the prose checks."
+  "Write prose: dim all but the current paragraph, narrow cleanly with
+Logos, keep the cursor centered vertically, type curly quotes and dashes,
+and check style with Harper and Proselint."
   :lighter nil
   (let ((arg (if deus-writing-mode 1 -1)))
     (focus-mode arg)
     (typo-mode arg)
-    (deus-dialogue-mode arg)
-    (deus-prose-check-mode arg))
+    (logos-focus-mode arg)
+    (deus-prose-lint-mode arg))
   (if deus-writing-mode
       (setq-local scroll-margin 9999
                   maximum-scroll-margin 0.5)

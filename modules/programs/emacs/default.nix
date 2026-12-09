@@ -10,6 +10,42 @@
     orgDir = "${config.home.homeDirectory}/Areas/Org";
     ghostelDir = "${config.xdg.dataHome}/emacs/ghostel";
     ghostelModule = (pkgs.emacsPackagesFor pkgs.emacs-pgtk).ghostel.module;
+    proselintShim = pkgs.writers.writePython3Bin "deus-proselint" {doCheck = false;} ''
+      import json
+      import os
+      import subprocess
+      import sys
+
+      proselint = "${pkgs.proselint}/bin/proselint"
+      if "--dump-config" in sys.argv:
+          os.execvp(proselint, [proselint, "dump-config"])
+
+      text = sys.stdin.read()
+      res = subprocess.run(
+          [proselint, "check", "--output-format", "json"],
+          input=text,
+          text=True,
+          capture_output=True,
+      )
+      payload = json.loads(res.stdout) if res.stdout.strip() else {}
+      entry = payload.get("result", {}).get("<stdin>", {})
+      if "error" in entry:
+          print(json.dumps({"status": "error", "data": {"errors": []}}))
+          sys.exit(0)
+      diags = entry.get("diagnostics", [])
+      errors = [
+          {
+              "start": d["span"][0],
+              "end": d["span"][1],
+              "severity": "warning",
+              "message": d["message"],
+              "check": d["check_path"],
+              "replacements": d.get("replacements"),
+          }
+          for d in diags
+      ]
+      print(json.dumps({"status": "success", "data": {"errors": errors}}))
+    '';
     tools = pkgs.buildEnv {
       name = "emacs-tools";
       pathsToLink = ["/bin"];
@@ -25,6 +61,10 @@
         ffmpegthumbnailer
         poppler-utils
         vips
+        harper
+        proselint
+        proselintShim
+        pandoc
       ];
     };
     textTypes = [
@@ -202,10 +242,13 @@
           spacious-padding
           breadcrumb
           ligature
-          olivetti
+          logos
           typo
           focus
           binder
+          flymake-proselint
+          ox-pandoc
+          ox-epub
           ws-butler
           devdocs
           move-text
@@ -300,6 +343,7 @@
 
     xdg.configFile = {
       "enchant/hunspell".source = spellDictionaries;
+      "harper-ls/dictionary.txt".source = ./words.txt;
       "emacs/init.el" = {
         source = ./init.el;
         force = true;

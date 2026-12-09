@@ -349,30 +349,18 @@
   ("w" "delete trailing whitespace" delete-trailing-whitespace)
   ("x" "debug" dape))
 
-(deus-define-menu deus-prose-map
-  ("k" "all prose checks" deus-prose-check-mode)
-  ("c" "clichés" deus-prose-toggle-cliche)
-  ("f" "filler words" deus-prose-toggle-filler)
-  ("i" "lexical illusions" deus-prose-toggle-doubled)
-  ("l" "loose pronouns" deus-prose-toggle-vague)
-  ("m" "commonly misused" deus-prose-toggle-confused)
-  ("p" "passive voice" deus-prose-toggle-passive)
-  ("r" "repetition radar" deus-prose-toggle-repeat)
-  ("s" "sentence rhythm" deus-prose-toggle-rhythm))
-
 (deus-define-menu deus-novel-map
+  ("[" "previous section" logos-backward-page-dwim)
+  ("]" "next section" logos-forward-page-dwim)
   ("a" "add chapter" binder-add-file)
   ("b" "chapter sidebar" binder-toggle-sidebar)
   ("c" "compile and export" deus-novel-compile)
-  ("d" "semibold dialogue" deus-dialogue-mode)
-  ("f" "focus one word class" deus-word-colors-focus)
+  ("f" "focus section" logos-focus-mode)
   ("g" "session word goal" deus-writing-goal)
   ("i" "chapter notes" binder-toggle-notes)
-  ("k" "prose checks" deus-prose-map)
+  ("k" "prose lint (harper + proselint)" deus-prose-lint-mode)
   ("n" "next chapter" binder-next)
-  ("o" "pronoun colors" deus-word-colors-pronouns)
   ("p" "previous chapter" binder-previous)
-  ("s" "word colors" deus-word-colors-mode)
   ("w" "writing mode" deus-writing-mode))
 
 (deus-define-menu deus-notes-map
@@ -487,7 +475,7 @@
   ("s" "spell checker" jinx-mode)
   ("v" "visible mode" visible-mode)
   ("w" "soft line wrapping" visual-line-mode)
-  ("z" "zen mode" olivetti-mode))
+  ("z" "focus section" logos-focus-mode))
 
 (deus-define-menu deus-git-find-map
   ("c" "find commit" magit-show-commit)

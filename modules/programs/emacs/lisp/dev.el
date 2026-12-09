@@ -112,7 +112,8 @@
                    (templ-ts-mode . ("templ" "lsp"))
                    (cmake-ts-mode . ("neocmakelsp" "stdio"))
                    (toml-ts-mode . ("taplo" "lsp" "stdio"))
-                   (dockerfile-ts-mode . ("docker-langserver" "--stdio"))))
+                   (dockerfile-ts-mode . ("docker-langserver" "--stdio"))
+                   ((org-mode text-mode) . ("harper-ls" "--stdio"))))
     (add-to-list 'eglot-server-programs entry)))
 
 (use-package docker

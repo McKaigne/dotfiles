@@ -295,43 +295,26 @@ Escape to the program. ~C-.~ stays with DeusEmachina.
 
 ** ~SPC n w~ writing
 
-A novel is a folder with a ~.binder.el~ file listing its chapter files in order; ~SPC n w a~ in a new folder offers to start one. Opening a chapter turns on writing mode: the current paragraph stays bright and the rest dims, the cursor line stays centered, ~"~ types curly quotes and ~--~ / ~---~ type dashes, and text in quotes and ~/italic/~ inner speech is set in semibold. The prose checks underline, each in its own color, filler words, passive voice, lexical illusions (the same word twice in a row), clichés, commonly misused words, the repetition radar's uncommon words used again within about 200 words, and loose pronouns (a sentence opening on /This/, /That/, /These/ or /Those/ plus a verb). Sentence rhythm tints each sentence's background by its length: short (1–7 words), medium (8–16), long (17–25) and very long (26+). With the cursor on a mark, the echo area says what it found. Word colors (~SPC n w s~) color the words themselves by class.
+A novel is a folder with a ~.binder.el~ file listing its chapter files in order; ~SPC n w a~ in a new folder offers to start one. Opening a chapter turns on writing mode: the current paragraph stays bright and the rest dims (~focus-mode~), ~logos-focus-mode~ enables clean section-by-section narrowing without changing margins, the cursor line stays centered vertically, ~"~ types curly quotes and ~--~ / ~---~ type dashes (~typo-mode~), and ~harper-ls~ (via Eglot) + ~proselint~ (via Flymake) run prose and grammar diagnostics. Resize and center the frame with Umbriel (~Mod+R~, ~Mod+C~).
 
-Chapters look like any other Org file. Every Org buffer wraps long lines, and its header counts the words of the visible text (the narrowed scene when narrowed). After ~SPC n w g~ it also shows the words added this session against the goal, counted across all Org buffers.
+Chapters look like any other Org file. Every Org buffer wraps long lines, and its header counts the words of the visible text (the narrowed section when narrowed). After ~SPC n w g~ it also shows the words added this session against the goal, counted across all Org buffers.
 
 | Key | Action | Command |
 |-----+--------+---------|
+| ~SPC n w [~ | previous section | ~logos-backward-page-dwim~ |
+| ~SPC n w ]~ | next section | ~logos-forward-page-dwim~ |
 | ~SPC n w a~ | add chapter | ~binder-add-file~ |
 | ~SPC n w b~ | chapter sidebar | ~binder-toggle-sidebar~ |
 | ~SPC n w c~ | compile and export | ~deus-novel-compile~ |
-| ~SPC n w d~ | semibold dialogue | ~deus-dialogue-mode~ |
-| ~SPC n w f~ | focus one word class | ~deus-word-colors-focus~ |
+| ~SPC n w f~ | focus section | ~logos-focus-mode~ |
 | ~SPC n w g~ | session word goal | ~deus-writing-goal~ |
 | ~SPC n w i~ | chapter notes | ~binder-toggle-notes~ |
-| ~SPC n w k~ | prose checks | /menu below/ |
+| ~SPC n w k~ | prose lint (harper + proselint) | ~deus-prose-lint-mode~ |
 | ~SPC n w n~ | next chapter | ~binder-next~ |
-| ~SPC n w o~ | pronoun colors | ~deus-word-colors-pronouns~ |
 | ~SPC n w p~ | previous chapter | ~binder-previous~ |
-| ~SPC n w s~ | word colors | ~deus-word-colors-mode~ |
 | ~SPC n w w~ | writing mode | ~deus-writing-mode~ |
 
-Word colors (off until ~SPC n w s~) give nouns, verbs, adjectives, adverbs and conjunctions their own color, from a built-in word list, suffix rules and the neighboring words; pronouns count as nouns until ~SPC n w o~. ~SPC n w f~ fades every class but one. Compile saves the novel's buffers, joins its chapters in order into ~manuscript.org~ (rewritten each time) and opens the Org export menu; ODT, HTML and plain text work offline. In the sidebar: ~RET~ open, ~a~ add, ~M-n~ / ~M-p~ move, ~r~ rename, ~d~ remove, ~?~ all keys.
-
-*** ~SPC n w k~ prose checks
-
-Each key turns one check on or off in every buffer; ~k~ turns the whole set on or off in this one.
-
-| Key | Action | Command |
-|-----+--------+---------|
-| ~SPC n w k k~ | all prose checks | ~deus-prose-check-mode~ |
-| ~SPC n w k c~ | clichés | ~deus-prose-toggle-cliche~ |
-| ~SPC n w k f~ | filler words | ~deus-prose-toggle-filler~ |
-| ~SPC n w k i~ | lexical illusions | ~deus-prose-toggle-doubled~ |
-| ~SPC n w k l~ | loose pronouns | ~deus-prose-toggle-vague~ |
-| ~SPC n w k m~ | commonly misused | ~deus-prose-toggle-confused~ |
-| ~SPC n w k p~ | passive voice | ~deus-prose-toggle-passive~ |
-| ~SPC n w k r~ | repetition radar | ~deus-prose-toggle-repeat~ |
-| ~SPC n w k s~ | sentence rhythm | ~deus-prose-toggle-rhythm~ |
+Compile saves the novel's buffers, joins its chapters in order into ~manuscript.org~ (rewritten each time) and opens the Org export menu; Pandoc (DOCX, etc.), EPUB (~ox-epub~), ODT, HTML and plain text are available. In the sidebar: ~RET~ open, ~a~ add, ~M-n~ / ~M-p~ move, ~r~ rename, ~d~ remove, ~?~ all keys.
 
 ** ~SPC o~ open
 
@@ -436,7 +419,7 @@ Each key turns one check on or off in every buffer; ~k~ turns the whole set on o
 | ~SPC t s~ | spell checker | ~jinx-mode~ |
 | ~SPC t v~ | visible mode | ~visible-mode~ |
 | ~SPC t w~ | soft line wrapping | ~visual-line-mode~ |
-| ~SPC t z~ | zen mode | ~olivetti-mode~ |
+| ~SPC t z~ | focus section | ~logos-focus-mode~ |
 
 ** ~SPC v~ git
 
