@@ -242,7 +242,7 @@ Pick one of the splashes at random when none is chosen."
 
 (defun deus-splash-quote ()
   "Return the DeusEmachina dashboard greeting."
-  "Welcome to DeusEmachina")
+  "Welcome to DeusEmachina.")
 
 (defun deus-splash-draw ()
   "Draw the dashboard centered in the window showing it."
