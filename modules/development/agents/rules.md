@@ -21,3 +21,17 @@
   dependent spacing (`line-spacing`, terminal `line-height`); keep
   column-aligned elements (line numbers, tabular data, code buffers)
   strictly monospace across regular, bold, and italic weights.
+- Design keybindings for my actual hardware (no F-key row; thumb `SPC` and
+  right-thumb one-shot Shift `@osr`, so Shift is a sequential tap, not a
+  held chord) by scoring chords continuously with published keymap-analyzer
+  weights (Oxeylyzer rolls > alternation, per-finger strength
+  `index > middle > ring > pinky`, SFB vs SKB vs SFS, natural/inverted row
+  changes, lateral stretch, redirects) rather than ad-hoc heuristics or
+  blanket bans (strong home-row SKBs can beat off-home pinky/shifted chords).
+- Whenever adding a feature or package, wire full cross-feature
+  compatibility (e.g., modal states, multi-cursor/Beacon, surround, `Esc`,
+  jump history) and style its faces/overlays to match the rest of the
+  system, verifying both interactions and visuals live.
+- Document non-obvious design decisions (ergonomic tradeoffs, font metrics,
+  compatibility quirks) in concise inline comments (`;;;` sections in Elisp,
+  `#` in Nix) right beside the code.
