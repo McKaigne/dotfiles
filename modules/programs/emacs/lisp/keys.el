@@ -372,9 +372,10 @@
   ("f" "focus section" logos-focus-mode)
   ("g" "session word goal" deus-writing-goal)
   ("i" "chapter notes" binder-toggle-notes)
-  ("k" "prose lint (harper + proselint)" deus-prose-lint-mode)
+  ("k" "prose lint (harper)" deus-prose-lint-mode)
   ("n" "next chapter" binder-next)
   ("p" "previous chapter" binder-previous)
+  ("t" "typewriter centering" deus-typewriter-mode)
   ("w" "writing mode" deus-writing-mode))
 
 (deus-define-menu deus-org-table-map

@@ -341,7 +341,7 @@ Escape to the program. ~C-.~ stays with DeusEmachina.
 
 ** ~SPC n w~ writing
 
-A novel is a folder with a ~.binder.el~ file listing its chapter files in order; ~SPC n w a~ in a new folder offers to start one. Opening a chapter turns on writing mode: the current paragraph stays bright and the rest dims (~focus-mode~), ~logos-focus-mode~ enables clean section-by-section narrowing without changing margins, the cursor line stays centered vertically, ~"~ types curly quotes and ~--~ / ~---~ type dashes (~typo-mode~), and ~harper-ls~ (via Eglot) + ~proselint~ (via Flymake) run prose and grammar diagnostics. Resize and center the frame with Umbriel (~Mod+R~, ~Mod+C~).
+A novel is a folder with a ~.binder.el~ file listing its chapter files in order; ~SPC n w a~ in a new folder offers to start one. Opening a chapter turns on writing mode: the current paragraph stays bright and the rest dims (~focus-mode~), ~logos-focus-mode~ enables clean section-by-section narrowing without changing margins, ~"~ types curly quotes and ~--~ / ~---~ type dashes (~typo-mode~), and ~harper-ls~ (via Eglot + Flymake) runs prose and grammar diagnostics. ~SPC n w t~ optionally keeps the cursor line centered vertically. Resize and center the frame with Umbriel (~Mod+R~, ~Mod+C~).
 
 Chapters look like any other Org file. Every Org buffer wraps long lines, and its header counts the words of the visible text (the narrowed section when narrowed). After ~SPC n w g~ it also shows the words added this session against the goal, counted across all Org buffers.
 
@@ -355,9 +355,10 @@ Chapters look like any other Org file. Every Org buffer wraps long lines, and it
 | ~SPC n w f~ | focus section | ~logos-focus-mode~ |
 | ~SPC n w g~ | session word goal | ~deus-writing-goal~ |
 | ~SPC n w i~ | chapter notes | ~binder-toggle-notes~ |
-| ~SPC n w k~ | prose lint (harper + proselint) | ~deus-prose-lint-mode~ |
+| ~SPC n w k~ | prose lint (harper) | ~deus-prose-lint-mode~ |
 | ~SPC n w n~ | next chapter | ~binder-next~ |
 | ~SPC n w p~ | previous chapter | ~binder-previous~ |
+| ~SPC n w t~ | typewriter centering | ~deus-typewriter-mode~ |
 | ~SPC n w w~ | writing mode | ~deus-writing-mode~ |
 
 Compile saves the novel's buffers, joins its chapters in order into ~manuscript.org~ (rewritten each time) and opens the Org export menu; Pandoc (DOCX, etc.), EPUB (~ox-epub~), ODT, HTML and plain text are available. In the sidebar: ~RET~ open, ~a~ add, ~M-n~ / ~M-p~ move, ~r~ rename, ~d~ remove, ~?~ all keys.

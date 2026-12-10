@@ -10,42 +10,6 @@
     orgDir = "${config.home.homeDirectory}/Areas/Org";
     ghostelDir = "${config.xdg.dataHome}/emacs/ghostel";
     ghostelModule = (pkgs.emacsPackagesFor pkgs.emacs-pgtk).ghostel.module;
-    proselintShim = pkgs.writers.writePython3Bin "deus-proselint" {doCheck = false;} ''
-      import json
-      import os
-      import subprocess
-      import sys
-
-      proselint = "${pkgs.proselint}/bin/proselint"
-      if "--dump-config" in sys.argv:
-          os.execvp(proselint, [proselint, "dump-config"])
-
-      text = sys.stdin.read()
-      res = subprocess.run(
-          [proselint, "check", "--output-format", "json"],
-          input=text,
-          text=True,
-          capture_output=True,
-      )
-      payload = json.loads(res.stdout) if res.stdout.strip() else {}
-      entry = payload.get("result", {}).get("<stdin>", {})
-      if "error" in entry:
-          print(json.dumps({"status": "error", "data": {"errors": []}}))
-          sys.exit(0)
-      diags = entry.get("diagnostics", [])
-      errors = [
-          {
-              "start": d["span"][0],
-              "end": d["span"][1],
-              "severity": "warning",
-              "message": d["message"],
-              "check": d["check_path"],
-              "replacements": d.get("replacements"),
-          }
-          for d in diags
-      ]
-      print(json.dumps({"status": "success", "data": {"errors": errors}}))
-    '';
     deusSheet = pkgs.writers.writePython3Bin "deus-sheet" {
       libraries = with pkgs.python3Packages; [openpyxl odfpy xlrd];
       doCheck = false;
@@ -234,8 +198,6 @@
         poppler-utils
         vips
         harper
-        proselint
-        proselintShim
         pandoc
         unzip
         rsync
@@ -427,7 +389,6 @@
           typo
           focus
           binder
-          flymake-proselint
           ox-pandoc
           ox-epub
           ws-butler
