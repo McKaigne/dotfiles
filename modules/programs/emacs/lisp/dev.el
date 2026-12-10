@@ -308,7 +308,7 @@
   (magit-todos-mode 1))
 
 (use-package dape
-  :commands dape
+  :commands (dape dape-breakpoint-toggle dape-breakpoint-remove-all dape-watch-dwim)
   :custom
   (dape-buffer-window-arrangement 'right)
   :config

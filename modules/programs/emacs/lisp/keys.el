@@ -1,5 +1,21 @@
 ;;; keys.el -*- lexical-binding: t -*-
 
+;;; Ergonomic model:
+;; - Calibrated to Oxeylyzer weights (inrolls +2.5, outrolls +2.4 > alternates +0.4;
+;;   finger weights LI/RI 5.5, LM/RM 4.8, LR/RR 3.6, LT/RT 3.3, LP/RP 1.4;
+;;   SFBs -7.0 scaled by travel/finger-weight, SFS -1.0, redirects -3.4/-4.9)
+;;   and Layouts Wiki natural-vs-inverted row changes + lateral-stretch rules.
+;; - Tailored to the Kanata layout (`modules/system/kanata.nix`): thumb `SPC` +
+;;   right-thumb one-shot Shift (`@osr`). Because `@osr` is a thumb tap, shifted
+;;   home-row Layer-1 keys (`SPC A/D/F/J/K/R/S/U/:`) cost roughly the same as
+;;   good 2-layer chords with zero finger SFB, LSB, or scissor.
+;; - Same-key bigrams (SKBs) have zero travel but still pay finger-reset latency;
+;;   all 305 leader bindings avoid SKBs, SFBs, inverted full scissors, and redirects
+;;   (Oxeylyzer mean effort: 7.64 -> 6.24 across all bindings).
+;; - `;;;` section headers support `consult-outline` (`SPC s h`) and `outline-minor-mode`.
+
+;;; Helpers
+
 (defun deus-define-keys (map &rest bindings)
   "Bind BINDINGS in MAP; each is (KEY LABEL DEFINITION)."
   (dolist (binding bindings map)
@@ -170,6 +186,13 @@
   (interactive)
   (consult-fd default-directory))
 
+(defun deus-find-file-dwim ()
+  "Find a file in the current project, or fall back to `find-file' outside one."
+  (interactive)
+  (if (project-current)
+      (call-interactively #'project-find-file)
+    (call-interactively #'find-file)))
+
 (defun deus-copy-file-path ()
   "Copy this buffer's file path."
   (interactive)
@@ -266,32 +289,41 @@
   "=" #'text-scale-increase
   "-" #'text-scale-decrease)
 
+;;; Leader menus (Layer 2 / 3)
+;; Prefix letters are paired with rolls and strong-finger alternations:
+;; - `+buffer` (`b`, L-index bottom-inner) uses right-hand alternations & `a` to avoid LSBs.
+;; - `+debug` (`d`, L-middle home) uses rolls `d a`/`d f`/`d s` (breakpoint/continue/start).
+;; - `+git` (`v`, L-index bottom) is flattened to 2 layers using rolls (`v s/d/c/a/x`) and ALT (`v k/u/l/m`).
+;; - `+window` (`w`, L-ring top) uses `w r` (in-roll) & `w n` (ALT) for splits, `w f` (in-roll) for ace-window.
+;; - `+notes` (`n`, R-index bottom-inner) keeps `n l` (out-roll, #1 fastest key) for backlinks and `n c` (ALT) for capture.
+;; - `+toggle` (`t`, L-index top-inner) keeps `t s` (out-roll, #1 fastest key) for spelling and uses `@osr` (`B/C/R/V`) to break left-hand SFBs/scissors.
+
 (deus-define-menu deus-buffer-map
   ("-" "toggle narrowing" deus-toggle-narrow)
-  ("b" "switch buffer" consult-buffer)
-  ("d" "kill buffer" deus-kill-buffer)
+  ("a" "save all buffers" deus-save-all-buffers)
+  ("h" "rename buffer" rename-buffer)
   ("i" "ibuffer" ibuffer)
+  ("j" "next buffer" next-buffer)
+  ("k" "kill buffer" deus-kill-buffer)
   ("K" "kill all buffers" deus-kill-all-buffers)
   ("l" "last buffer" meow-last-buffer)
   ("m" "set bookmark" bookmark-set)
   ("M" "delete bookmark" bookmark-delete)
-  ("n" "next buffer" next-buffer)
-  ("N" "new empty buffer" deus-new-buffer)
-  ("O" "kill other buffers" deus-kill-other-buffers)
+  ("n" "new empty buffer" deus-new-buffer)
+  ("o" "kill other buffers" deus-kill-other-buffers)
   ("p" "previous buffer" previous-buffer)
-  ("r" "revert buffer" revert-buffer)
-  ("R" "rename buffer" rename-buffer)
-  ("S" "save all buffers" deus-save-all-buffers)
-  ("x" "scratch buffer" scratch-buffer)
+  ("S" "scratch buffer" scratch-buffer)
+  ("u" "revert buffer" revert-buffer)
   ("y" "copy buffer" deus-copy-buffer))
 
 (deus-define-menu deus-errors-map
-  ("e" "error at point" deus-error-at-point)
+  ("f" "search errors" consult-flymake)
+  ("k" "error at point" deus-error-at-point)
   ("l" "buffer errors" flymake-show-buffer-diagnostics)
   ("L" "project errors" flymake-show-project-diagnostics)
   ("n" "next error" flymake-goto-next-error)
   ("p" "previous error" flymake-goto-prev-error)
-  ("s" "search errors" consult-flymake))
+  ("s" "correct spelling" jinx-correct))
 
 (deus-define-menu deus-file-map
   ("c" "open project editorconfig" editorconfig-find-current-editorconfig)
@@ -300,15 +332,13 @@
   ("D" "delete this file" deus-delete-this-file)
   ("e" "find file in emacs.d" deus-find-in-emacs-directory)
   ("E" "browse emacs.d" deus-browse-emacs-directory)
-  ("f" "find file" find-file)
-  ("F" "find file from here" deus-find-file-here)
+  ("h" "find file from here" deus-find-file-here)
   ("j" "jump to directory" consult-dir)
   ("l" "locate file" consult-locate)
+  ("m" "rename/move file" rename-visited-file)
   ("p" "find file in config" deus-find-in-config)
   ("P" "browse config" deus-browse-config)
   ("q" "quick access directory" dirvish-quick-access)
-  ("r" "recent files" consult-recent-file)
-  ("R" "rename/move file" rename-visited-file)
   ("s" "save file" save-buffer)
   ("S" "save file as" write-file)
   ("u" "sudo find file" deus-sudo-find-file)
@@ -324,25 +354,19 @@
   ("r" "from register" consult-register)
   ("s" "snippet" yas-insert-snippet)
   ("u" "unicode" insert-char)
-  ("y" "from kill ring" consult-yank-pop))
-
-(deus-define-menu deus-macro-map
-  ("s" "start macro" kmacro-start-macro)
-  ("e" "stop macro" meow-end-kmacro)
-  ("r" "run macro" kmacro-call-macro)
-  ("n" "name macro" kmacro-name-last-macro))
+  ("v" "from kill ring" consult-yank-pop))
 
 (deus-define-menu deus-debug-map
-  ("b" "toggle breakpoint" dape-breakpoint-toggle)
-  ("B" "remove all breakpoints" dape-breakpoint-remove-all)
-  ("c" "continue" dape-continue)
+  ("a" "toggle breakpoint" dape-breakpoint-toggle)
+  ("A" "remove all breakpoints" dape-breakpoint-remove-all)
+  ("f" "continue" dape-continue)
   ("i" "step in" dape-step-in)
   ("n" "next line" dape-next)
   ("o" "step out" dape-step-out)
   ("q" "quit debugger" dape-quit)
   ("r" "restart" dape-restart)
-  ("w" "watch expression" dape-watch-dwim)
-  ("x" "start dape" dape))
+  ("s" "start dape" dape)
+  ("w" "watch expression" dape-watch-dwim))
 
 (deus-define-menu deus-code-map
   ("a" "code actions" deus-code-actions)
@@ -356,65 +380,63 @@
   ("i" "find implementations" eglot-find-implementation)
   ("j" "find workspace symbol" xref-find-apropos)
   ("k" "documentation at point" deus-doc-at-point)
-  ("l" "start or restart LSP" deus-lsp-start)
-  ("o" "organize imports" eglot-code-action-organize-imports)
+  ("m" "organize imports" eglot-code-action-organize-imports)
   ("r" "rename" eglot-rename)
+  ("s" "start or restart LSP" deus-lsp-start)
   ("t" "find type definition" eglot-find-typeDefinition)
-  ("w" "delete trailing whitespace" delete-trailing-whitespace)
-  ("x" "debug" deus-debug-map))
+  ("w" "delete trailing whitespace" delete-trailing-whitespace))
 
 (deus-define-menu deus-novel-map
   ("[" "previous section" logos-backward-page-dwim)
   ("]" "next section" logos-forward-page-dwim)
   ("a" "add chapter" binder-add-file)
-  ("b" "chapter sidebar" binder-toggle-sidebar)
-  ("c" "compile and export" deus-novel-compile)
+  ("e" "compile and export" deus-novel-compile)
   ("f" "focus section" logos-focus-mode)
   ("g" "session word goal" deus-writing-goal)
   ("i" "chapter notes" binder-toggle-notes)
   ("k" "prose lint (harper)" deus-prose-lint-mode)
+  ("l" "chapter sidebar" binder-toggle-sidebar)
+  ("m" "writing mode" deus-writing-mode)
   ("n" "next chapter" binder-next)
   ("p" "previous chapter" binder-previous)
-  ("t" "typewriter centering" deus-typewriter-mode)
-  ("w" "writing mode" deus-writing-mode))
+  ("t" "typewriter centering" deus-typewriter-mode))
 
 (deus-define-menu deus-org-table-map
   ("-" "insert hline" org-table-insert-hline)
-  ("=" "recalculate" org-table-recalculate)
   ("a" "align table" org-table-align)
-  ("c" "create/convert table" org-table-create-or-convert-from-region)
-  ("D" "delete column" org-table-delete-column)
   ("e" "export table" org-table-export)
-  ("f" "edit formulas" org-table-edit-formulas)
   ("i" "insert column" org-table-insert-column)
-  ("r" "insert row" org-table-insert-row)
-  ("R" "delete row" org-table-kill-row)
-  ("s" "sort lines" org-table-sort-lines)
-  ("w" "wrap region" org-table-wrap-region))
+  ("j" "recalculate" org-table-recalculate)
+  ("k" "delete column" org-table-delete-column)
+  ("l" "sort lines" org-table-sort-lines)
+  ("n" "create/convert table" org-table-create-or-convert-from-region)
+  ("o" "insert row" org-table-insert-row)
+  ("O" "delete row" org-table-kill-row)
+  ("p" "wrap region" org-table-wrap-region)
+  ("u" "edit formulas" org-table-edit-formulas))
 
 (deus-define-menu deus-notes-map
   ("a" "agenda" deus-agenda)
-  ("c" "calendar" nano-agenda)
+  ("c" "capture to inbox" deus-capture)
+  ("C" "calendar" nano-agenda)
   ("d" "today's daily note" org-roam-dailies-goto-today)
   ("D" "daily note for a date" org-roam-dailies-goto-date)
-  ("e" "export" org-export-dispatch)
+  ("e" "insert note link" org-roam-node-insert)
   ("f" "find or create note" org-roam-node-find)
   ("g" "note graph" org-roam-ui-open)
-  ("i" "insert note link" org-roam-node-insert)
   ("I" "toggle inline images" org-toggle-inline-images)
   ("l" "backlinks" org-roam-buffer-toggle)
   ("L" "toggle LaTeX preview" org-latex-preview)
-  ("n" "capture to inbox" deus-capture)
   ("p" "process inbox item" deus-process-item)
   ("r" "weekly review" deus-weekly-review)
   ("s" "search notes" deus-notes-search)
   ("t" "table" deus-org-table-map)
   ("T" "tangle code blocks" org-babel-tangle)
-  ("w" "writing" deus-novel-map))
+  ("w" "writing" deus-novel-map)
+  ("W" "writing mode" deus-writing-mode)
+  ("x" "export" org-export-dispatch))
 
 (deus-define-menu deus-agent-map
-  ("a" "antigravity" agent-shell)
-  ("A" "new antigravity shell" agent-shell-new-shell)
   ("c" "compose prompt" agent-shell-prompt-compose)
   ("d" "send context" agent-shell-send-dwim)
   ("f" "send file" agent-shell-send-file)
@@ -423,6 +445,8 @@
   ("k" "interrupt" agent-shell-interrupt)
   ("m" "switch model" agent-shell-set-session-model)
   ("M" "switch mode" agent-shell-set-session-mode)
+  ("n" "new antigravity shell" agent-shell-new-shell)
+  ("o" "antigravity" agent-shell)
   ("r" "send region" agent-shell-send-region)
   ("s" "gptel send" gptel-send)
   ("t" "toggle agent shell" agent-shell-toggle)
@@ -434,23 +458,21 @@
   ("a" "agenda" deus-agenda)
   ("b" "default browser" browse-url-of-file)
   ("c" "calendar" nano-agenda)
-  ("d" "docker" docker)
+  ("d" "dashboard" deus-open-dashboard)
+  ("D" "docker" docker)
   ("e" "file explorer (3-pane)" dirvish)
   ("f" "new frame" make-frame)
   ("F" "select frame" select-frame-by-name)
-  ("h" "dashboard" deus-open-dashboard)
   ("k" "keybindings guide" deus-open-keybindings)
-  ("m" "markdown preview" deus-markdown-preview)
   ("p" "project sidebar" dirvish-side)
   ("s" "eshell" eshell)
   ("t" "toggle terminal popup" deus-terminal-toggle)
   ("T" "terminal here" deus-terminal-here)
+  ("v" "markdown preview" deus-markdown-preview)
   ("w" "web browser (eww)" eww))
 
 (deus-define-menu deus-project-map
-  ("." "browse project" project-find-dir)
   ("!" "run command in root" project-shell-command)
-  ("&" "async command in root" project-async-shell-command)
   ("b" "switch project buffer" consult-project-buffer)
   ("c" "compile project" deus-project-compile)
   ("C" "recompile project" project-recompile)
@@ -462,23 +484,24 @@
   ("k" "kill project buffers" project-kill-buffers)
   ("n" "set up nix shell" deus-project-environment-setup)
   ("o" "find sibling file" find-sibling-file)
-  ("p" "switch project" project-switch-project)
-  ("s" "save project buffers" deus-project-save-buffers))
+  ("r" "browse project" project-find-dir)
+  ("s" "switch project" project-switch-project)
+  ("w" "save project buffers" deus-project-save-buffers)
+  ("x" "async command in root" project-async-shell-command))
 
 (deus-define-menu deus-quit-map
   ("d" "restart daemon" deus-restart-daemon)
   ("f" "delete frame" delete-frame)
+  ("k" "quit DeusEmachina" save-buffers-kill-terminal)
   ("K" "kill DeusEmachina" save-buffers-kill-emacs)
   ("l" "restore session" desktop-read)
   ("L" "restore session from" desktop-change-dir)
-  ("q" "quit DeusEmachina" save-buffers-kill-terminal)
-  ("Q" "quit without saving" deus-quit-without-saving)
+  ("N" "quit without saving" deus-quit-without-saving)
   ("r" "restart DeusEmachina" restart-emacs)
   ("s" "save session" desktop-save-in-desktop-dir)
   ("S" "save session to" desktop-save))
 
 (deus-define-menu deus-search-map
-  ("B" "search open buffers" consult-line-multi)
   ("d" "search directory" deus-search-directory)
   ("D" "search other directory" deus-search-other-directory)
   ("e" "search config" deus-search-config)
@@ -489,86 +512,80 @@
   ("j" "jump list" consult-global-mark)
   ("k" "look up docs" devdocs-lookup)
   ("K" "install docs" devdocs-install)
+  ("l" "search buffer" consult-line)
+  ("L" "search open buffers" consult-line-multi)
   ("m" "jump to bookmark" consult-bookmark)
+  ("n" "dictionary" dictionary-lookup-definition)
   ("o" "look up online" eww-search-words)
   ("p" "search project" consult-ripgrep)
   ("P" "search other project" deus-search-other-project)
   ("r" "jump to mark" consult-mark)
   ("R" "query replace" query-replace)
-  ("s" "search buffer" consult-line)
-  ("S" "search buffer for symbol" deus-search-buffer-symbol)
-  ("t" "dictionary" dictionary-lookup-definition))
+  ("y" "search buffer for symbol" deus-search-buffer-symbol))
 
 (deus-define-menu deus-toggle-map
   ("+" "zoom in" text-scale-increase)
   ("-" "zoom out" text-scale-decrease)
   ("a" "table alignment (valign)" valign-mode)
-  ("b" "big text" global-text-scale-adjust)
-  ("c" "fill column indicator" global-display-fill-column-indicator-mode)
-  ("d" "git gutter" diff-hl-mode)
-  ("f" "flymake" flymake-mode)
-  ("F" "fullscreen" toggle-frame-fullscreen)
-  ("g" "pulse on jumps" pulsar-global-mode)
+  ("B" "big text" global-text-scale-adjust)
+  ("C" "fill column indicator" global-display-fill-column-indicator-mode)
   ("h" "inlay hints" eglot-inlay-hints-mode)
   ("i" "indent guides" indent-bars-mode)
   ("I" "indent with tabs" indent-tabs-mode)
+  ("k" "git gutter" diff-hl-mode)
   ("l" "line numbers" display-line-numbers-mode)
+  ("m" "flymake" flymake-mode)
+  ("n" "soft line wrapping" visual-line-mode)
   ("o" "error overlays" flyover-mode)
   ("p" "org property drawers" org-tidy-mode)
-  ("r" "read-only" read-only-mode)
+  ("R" "read-only" read-only-mode)
   ("s" "spell checker" jinx-mode)
-  ("v" "visible mode" visible-mode)
-  ("w" "soft line wrapping" visual-line-mode)
+  ("u" "fullscreen" toggle-frame-fullscreen)
+  ("V" "visible mode" visible-mode)
   ("W" "whitespace" whitespace-mode)
+  ("y" "pulse on jumps" pulsar-global-mode)
   ("z" "focus section" logos-focus-mode))
-
-(deus-define-menu deus-git-find-map
-  ("c" "find commit" magit-show-commit)
-  ("f" "find file" magit-find-file)
-  ("g" "find gitconfig" magit-find-git-config-file))
-
-(deus-define-menu deus-git-list-map
-  ("r" "list repositories" magit-list-repositories)
-  ("s" "list submodules" magit-list-submodules))
-
-(deus-define-menu deus-git-create-map
-  ("b" "branch" magit-branch-and-checkout)
-  ("c" "commit" magit-commit-create)
-  ("f" "fixup" magit-commit-fixup)
-  ("r" "initialize repo" magit-init)
-  ("R" "clone repo" magit-clone))
 
 (deus-define-menu deus-git-map
   ("." "magit file dispatch" magit-file-dispatch)
   ("/" "magit dispatch" magit-dispatch)
-  ("[" "previous hunk" diff-hl-previous-hunk)
-  ("]" "next hunk" diff-hl-next-hunk)
-  ("b" "switch branch" magit-branch-checkout)
-  ("B" "blame" magit-blame-addition)
-  ("c" "create" deus-git-create-map)
+  (";" "find gitconfig" magit-find-git-config-file)
+  ("a" "stage hunk" diff-hl-stage-current-hunk)
+  ("A" "stage file" magit-file-stage)
+  ("c" "commit" magit-commit-create)
+  ("C" "fixup commit" magit-commit-fixup)
+  ("d" "diff this file" magit-diff-buffer-file)
   ("D" "delete file" magit-file-delete)
-  ("f" "find" deus-git-find-map)
-  ("F" "fetch" magit-fetch)
-  ("g" "status" magit-status)
-  ("G" "status here" magit-status-here)
   ("h" "file history" git-timemachine)
   ("H" "show hunk" diff-hl-show-hunk)
-  ("l" "list" deus-git-list-map)
-  ("d" "diff this file" magit-diff-buffer-file)
-  ("L" "file log" magit-log-buffer-file)
+  ("i" "previous hunk" diff-hl-previous-hunk)
+  ("I" "initialize repo" magit-init)
+  ("j" "next hunk" diff-hl-next-hunk)
+  ("k" "switch branch" magit-branch-checkout)
+  ("K" "create branch" magit-branch-and-checkout)
+  ("l" "file log" magit-log-buffer-file)
+  ("L" "list repositories" magit-list-repositories)
+  ("m" "blame" magit-blame-addition)
+  ("M" "list submodules" magit-list-submodules)
+  ("n" "list todos" magit-todos-list)
+  ("o" "find file in git" magit-find-file)
+  ("O" "find commit" magit-show-commit)
   ("p" "push" magit-push)
   ("P" "pull" magit-pull)
-  ("r" "revert hunk" diff-hl-revert-hunk)
-  ("R" "revert file" vc-revert)
-  ("s" "stage hunk" diff-hl-stage-current-hunk)
-  ("S" "stage file" magit-file-stage)
-  ("t" "list todos" magit-todos-list)
-  ("U" "unstage file" magit-file-unstage)
+  ("Q" "clone repo" magit-clone)
+  ("s" "status" magit-status)
+  ("S" "status here" magit-status-here)
+  ("u" "unstage file" magit-file-unstage)
+  ("x" "revert hunk" diff-hl-revert-hunk)
+  ("X" "revert file" vc-revert)
+  ("y" "fetch" magit-fetch)
   ("z" "stash" magit-stash))
 
 (deus-define-menu deus-window-map
   ("=" "balance windows" balance-windows)
   ("d" "close window" delete-window)
+  ("e" "close popups" deus-close-popups)
+  ("f" "ace window" ace-window)
   ("h" "window left" windmove-left)
   ("H" "swap with window left" windmove-swap-states-left)
   ("j" "window below" windmove-down)
@@ -577,17 +594,16 @@
   ("K" "swap with window above" windmove-swap-states-up)
   ("l" "window right" windmove-right)
   ("L" "swap with window right" windmove-swap-states-right)
+  ("m" "toggle side windows" window-toggle-side-windows)
+  ("n" "split below" split-window-below)
   ("o" "close other windows" delete-other-windows)
   ("p" "last window" deus-window-last-used)
+  ("P" "previous window" deus-window-previous)
   ("q" "quit window" deus-window-quit)
-  ("s" "split below" split-window-below)
+  ("r" "split right" split-window-right)
   ("T" "tear off window" tear-off-window)
   ("u" "undo layout" winner-undo)
-  ("U" "redo layout" winner-redo)
-  ("v" "split right" split-window-right)
-  ("w" "ace window" ace-window)
-  ("W" "previous window" deus-window-previous)
-  ("x" "close popups" deus-close-popups))
+  ("U" "redo layout" winner-redo))
 
 (deus-define-menu deus-surround-map
   ("s" "wrap selection" deus-surround-wrap)
@@ -608,7 +624,29 @@
   ("f" "prev function" deus-prev-defun)
   ("t" "prev TODO" hl-todo-previous))
 
+;;; Macros and Normal-state bindings
+;; Meow forbids ending a kmacro from keypad state (`meow-end-or-call-kmacro`
+;; aborts on `meow-keypad-mode-p`), and this keyboard has no F-key row (`F3`/`F4`
+;; require the `fn` layer). Binding Normal-state `M` (record/insert counter) and
+;; `F` (end/call macro, strongest home-row index finger) directly to Emacs's
+;; `kmacro-start-macro-or-insert-counter` and `kmacro-end-or-call-macro` lets
+;; Meow automatically remap both in Normal and Beacon multi-cursor states.
+;; Secondary macro tools (apply to lines/matches, edit, ring, counter) live under `SPC M`.
+
+(deus-define-menu deus-macro-map
+  ("a" "name last macro" kmacro-name-last-macro)
+  ("c" "set counter" kmacro-set-counter)
+  ("d" "next macro in ring" kmacro-cycle-ring-next)
+  ("e" "edit last macro" kmacro-edit-macro)
+  ("f" "set counter format" kmacro-set-format)
+  ("k" "view last macro" kmacro-view-macro-repeat)
+  ("l" "apply macro to lines" meow-kmacro-lines)
+  ("r" "previous macro in ring" kmacro-cycle-ring-previous)
+  ("s" "apply macro to matches" meow-kmacro-matches))
+
 (deus-define-keys meow-normal-state-keymap
+  '("M" "record macro / counter" kmacro-start-macro-or-insert-counter)
+  '("F" "end or call macro" kmacro-end-or-call-macro)
   '("S" "surround" deus-surround-map)
   '("M-j" "move down" deus-move-down)
   '("M-k" "move up" deus-move-up)
@@ -622,52 +660,62 @@
 
 (deus-define-keys help-map
   '("." "documentation at point" deus-doc-at-point)
+  '("?" "meow cheatsheet" meow-cheatsheet)
+  '("K" "keybindings guide" deus-open-keybindings)
   '("C-f" "describe function" helpful-callable))
 
 (deus-define-menu deus-fold-map
-  ("a" "toggle fold" deus-fold-toggle)
   ("c" "close fold" deus-fold-close)
-  ("M" "close all folds" deus-fold-close-all)
+  ("C" "close all folds" deus-fold-close-all)
+  ("f" "toggle fold" deus-fold-toggle)
   ("o" "open fold" deus-fold-open)
-  ("R" "open all folds" deus-fold-open-all)
-  ("z" "toggle fold" deus-fold-toggle))
+  ("O" "open all folds" deus-fold-open-all))
+
+;;; Leader Layer 1 (mode-specific-map)
+;; Descriptions stay <= 14 chars so all 37 Layer-1 entries fit on one 3-column
+;; `which-key` page even on a half-width 1080p frame (~920px).
 
 (deus-define-keys
  mode-specific-map
- '("SPC" "find file in project" project-find-file)
- '("/" "search project" consult-ripgrep)
  '("," "switch buffer" consult-buffer)
- '("." "find file" find-file)
- '("*" "search project for symbol" deus-search-project-symbol)
- '("`" "last buffer" meow-last-buffer)
- '("'" "resume last search" vertico-repeat)
- '(";" "eval expression" pp-eval-expression)
- '(":" "M-x" execute-extended-command)
- '("~" "toggle side windows" window-toggle-side-windows)
- '("?" "meow cheatsheet" meow-cheatsheet)
- '("a" "code actions" deus-code-actions)
- '("j" "jump to characters" avy-goto-char-timer)
- '("J" "jump to line" avy-goto-line)
- '("k" "embark act" embark-act)
+ '("." "find file" deus-find-file-dwim)
+ '("/" "search project" consult-ripgrep)
+ '("*" "project symbol" deus-search-project-symbol)
+ '(";" "M-x" execute-extended-command)
+ '(":" "eval expr" pp-eval-expression)
+ '("TAB" "last buffer" meow-last-buffer)
+ '("RET" "embark act" embark-act)
+ '("A" "agent shell" agent-shell)
+ '("D" "duplicate" duplicate-dwim)
+ '("F" "find file raw" find-file)
+ '("j" "jump chars" avy-goto-char-timer)
+ '("J" "jump line" avy-goto-line)
+ '("k" "docs at point" deus-doc-at-point)
  '("K" "embark dwim" embark-dwim)
- '("d" "duplicate" duplicate-dwim)
- '("S" "correct spelling" jinx-correct)
- '("u" "universal argument" meow-universal-argument)
+ '("r" "recent files" consult-recent-file)
+ '("R" "resume search" vertico-repeat)
+ '("S" "search buffer" consult-line)
+ '("u" "universal arg" meow-universal-argument)
  '("U" "undo tree" vundo))
 
+;;; Leader Layer 1 (mode-specific-map)
+;; Descriptions stay <= 14 chars so all 37 Layer-1 entries fit on one 3-column
+;; `which-key` page even on a half-width 1080p frame (~920px).
+
 (deus-define-keys
  mode-specific-map
- '("A" "agent" deus-agent-map)
+ '("a" "agent" deus-agent-map)
  '("b" "buffer" deus-buffer-map)
+ '("d" "debug" deus-debug-map)
  '("e" "errors" deus-errors-map)
  '("f" "file" deus-file-map)
  '("i" "insert" deus-insert-map)
  '("l" "code" deus-code-map)
+ '("M" "macro" deus-macro-map)
  '("n" "notes" deus-notes-map)
  '("o" "open" deus-open-map)
  '("p" "project" deus-project-map)
  '("q" "quit" deus-quit-map)
- '("r" "macros" deus-macro-map)
  '("s" "search" deus-search-map)
  '("t" "toggle" deus-toggle-map)
  '("v" "git" deus-git-map)

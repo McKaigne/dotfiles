@@ -971,6 +971,7 @@ terminal's own background, so it gets the theme's for the derivation."
 
 (defun deus-close-popups ()
   "Close the bottom popup; return non-nil when one was open."
+  (interactive)
   (let ((popups (seq-filter (lambda (window) (eq (window-parameter window 'window-side) 'bottom))
                             (window-list nil 'never))))
     (mapc #'delete-window popups)

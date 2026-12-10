@@ -73,10 +73,10 @@
   (add-hook 'post-command-hook #'deus-splash-follow nil t))
 
 (defvar deus-splash-menu
-  '(("nf-md-file_find_outline" "Find file" "SPC f f" find-file)
-    ("nf-md-history" "Recent files" "SPC f r" consult-recent-file)
-    ("nf-md-magnify" "Search project" "SPC s p" consult-ripgrep)
-    ("nf-md-folder_multiple_outline" "Projects" "SPC p p" project-switch-project)
+  '(("nf-md-file_find_outline" "Find file" "SPC ." deus-find-file-dwim)
+    ("nf-md-history" "Recent files" "SPC r" consult-recent-file)
+    ("nf-md-magnify" "Search project" "SPC /" consult-ripgrep)
+    ("nf-md-folder_multiple_outline" "Projects" "SPC p s" project-switch-project)
     ("nf-md-restore" "Restore session" "SPC q l" deus-restore-session)))
 
 (defvar deus-splash-width 44)
