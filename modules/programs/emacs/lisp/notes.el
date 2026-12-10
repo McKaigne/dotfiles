@@ -430,7 +430,7 @@ Use `S-TAB' for global cycling."
 
 (defvar deus-agenda-inbox-block
   '(tags "LEVEL=2+CATEGORY=\"inbox\""
-         ((org-agenda-overriding-header "Inbox · SPC n p sorts it"))))
+         ((org-agenda-overriding-header "Inbox · SPC n v sorts it"))))
 
 (with-eval-after-load 'org-agenda
   (setq org-agenda-custom-commands

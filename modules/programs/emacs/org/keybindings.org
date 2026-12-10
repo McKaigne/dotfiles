@@ -236,15 +236,15 @@ home-row Layer-1 pairs.
 | Key | Action | Command |
 |-----+--------+---------|
 | ~SPC d a~ | toggle breakpoint | ~dape-breakpoint-toggle~ |
-| ~SPC d A~ | remove all breakpoints | ~dape-breakpoint-remove-all~ |
+| ~SPC d d~ | remove all breakpoints | ~dape-breakpoint-remove-all~ |
 | ~SPC d f~ | continue | ~dape-continue~ |
 | ~SPC d i~ | step in | ~dape-step-in~ |
-| ~SPC d n~ | next line | ~dape-next~ |
+| ~SPC d j~ | next line | ~dape-next~ |
+| ~SPC d k~ | quit debugger | ~dape-quit~ |
+| ~SPC d l~ | watch expression | ~dape-watch-dwim~ |
 | ~SPC d o~ | step out | ~dape-step-out~ |
-| ~SPC d q~ | quit debugger | ~dape-quit~ |
 | ~SPC d r~ | restart | ~dape-restart~ |
 | ~SPC d s~ | start dape | ~dape~ |
-| ~SPC d w~ | watch expression | ~dape-watch-dwim~ |
 
 ** ~SPC e~ errors
 
@@ -262,19 +262,20 @@ home-row Layer-1 pairs.
 
 | Key | Action | Command |
 |-----+--------+---------|
+| ~SPC f a~ | quick access directory | ~dirvish-quick-access~ |
 | ~SPC f c~ | open project editorconfig | ~editorconfig-find-current-editorconfig~ |
 | ~SPC f C~ | copy this file | ~deus-copy-this-file~ |
 | ~SPC f d~ | find directory | ~dired~ |
 | ~SPC f D~ | delete this file | ~deus-delete-this-file~ |
 | ~SPC f e~ | find file in emacs.d | ~deus-find-in-emacs-directory~ |
 | ~SPC f E~ | browse emacs.d | ~deus-browse-emacs-directory~ |
+| ~SPC f f~ | find file | ~find-file~ |
 | ~SPC f h~ | find file from here | ~deus-find-file-here~ |
 | ~SPC f j~ | jump to directory | ~consult-dir~ |
+| ~SPC f k~ | find file in config | ~deus-find-in-config~ |
+| ~SPC f K~ | browse config | ~deus-browse-config~ |
 | ~SPC f l~ | locate file | ~consult-locate~ |
 | ~SPC f m~ | rename/move file | ~rename-visited-file~ |
-| ~SPC f p~ | find file in config | ~deus-find-in-config~ |
-| ~SPC f P~ | browse config | ~deus-browse-config~ |
-| ~SPC f q~ | quick access directory | ~dirvish-quick-access~ |
 | ~SPC f s~ | save file | ~save-buffer~ |
 | ~SPC f S~ | save file as | ~write-file~ |
 | ~SPC f u~ | sudo find file | ~deus-sudo-find-file~ |
@@ -348,11 +349,11 @@ home-row Layer-1 pairs.
 | ~SPC n I~ | toggle inline images | ~org-toggle-inline-images~ |
 | ~SPC n l~ | backlinks | ~org-roam-buffer-toggle~ |
 | ~SPC n L~ | toggle LaTeX preview | ~org-latex-preview~ |
-| ~SPC n p~ | process inbox item | ~deus-process-item~ |
 | ~SPC n r~ | weekly review | ~deus-weekly-review~ |
 | ~SPC n s~ | search notes | ~deus-notes-search~ |
 | ~SPC n t~ | table | /menu below/ |
 | ~SPC n T~ | tangle code blocks | ~org-babel-tangle~ |
+| ~SPC n v~ | process inbox item | ~deus-process-item~ |
 | ~SPC n w~ | writing | /menu below/ |
 | ~SPC n W~ | writing mode | ~deus-writing-mode~ |
 | ~SPC n x~ | export | ~org-export-dispatch~ |
@@ -432,8 +433,8 @@ Compile saves the novel's buffers, joins its chapters in order into ~manuscript.
 | ~SPC p e~ | edit .dir-locals | ~deus-project-edit-dir-locals~ |
 | ~SPC p f~ | find file in project | ~project-find-file~ |
 | ~SPC p F~ | find file in other project | ~deus-project-find-file-other~ |
+| ~SPC p i~ | set up nix shell | ~deus-project-environment-setup~ |
 | ~SPC p k~ | kill project buffers | ~project-kill-buffers~ |
-| ~SPC p n~ | set up nix shell | ~deus-project-environment-setup~ |
 | ~SPC p o~ | find sibling file | ~find-sibling-file~ |
 | ~SPC p r~ | browse project | ~project-find-dir~ |
 | ~SPC p s~ | switch project | ~project-switch-project~ |
@@ -464,6 +465,7 @@ Compile saves the novel's buffers, joins its chapters in order into ~manuscript.
 | ~SPC s D~ | search other directory | ~deus-search-other-directory~ |
 | ~SPC s e~ | search config | ~deus-search-config~ |
 | ~SPC s f~ | find files | ~consult-fd~ |
+| ~SPC s g~ | search other project | ~deus-search-other-project~ |
 | ~SPC s h~ | jump to heading/outline | ~consult-outline~ |
 | ~SPC s i~ | jump to symbol | ~consult-imenu~ |
 | ~SPC s I~ | jump to symbol in buffers | ~consult-imenu-multi~ |
@@ -476,9 +478,9 @@ Compile saves the novel's buffers, joins its chapters in order into ~manuscript.
 | ~SPC s n~ | dictionary | ~dictionary-lookup-definition~ |
 | ~SPC s o~ | look up online | ~eww-search-words~ |
 | ~SPC s p~ | search project | ~consult-ripgrep~ |
-| ~SPC s P~ | search other project | ~deus-search-other-project~ |
 | ~SPC s r~ | jump to mark | ~consult-mark~ |
 | ~SPC s R~ | query replace | ~query-replace~ |
+| ~SPC s s~ | search buffer | ~consult-line~ |
 | ~SPC s v~ | focus matching lines | ~consult-focus-lines~ |
 | ~SPC s y~ | search buffer for symbol | ~deus-search-buffer-symbol~ |
 
@@ -489,22 +491,22 @@ Compile saves the novel's buffers, joins its chapters in order into ~manuscript.
 | ~SPC t +~ | zoom in | ~text-scale-increase~ |
 | ~SPC t -~ | zoom out | ~text-scale-decrease~ |
 | ~SPC t a~ | table alignment (valign) | ~valign-mode~ |
-| ~SPC t B~ | big text | ~global-text-scale-adjust~ |
 | ~SPC t C~ | fill column indicator | ~global-display-fill-column-indicator-mode~ |
+| ~SPC t d~ | visible mode | ~visible-mode~ |
+| ~SPC t e~ | read-only | ~read-only-mode~ |
 | ~SPC t h~ | inlay hints | ~eglot-inlay-hints-mode~ |
 | ~SPC t i~ | indent guides | ~indent-bars-mode~ |
 | ~SPC t I~ | indent with tabs | ~indent-tabs-mode~ |
+| ~SPC t j~ | big text | ~global-text-scale-adjust~ |
 | ~SPC t k~ | git gutter | ~diff-hl-mode~ |
 | ~SPC t l~ | line numbers | ~display-line-numbers-mode~ |
 | ~SPC t m~ | flymake | ~flymake-mode~ |
 | ~SPC t n~ | soft line wrapping | ~visual-line-mode~ |
 | ~SPC t o~ | error overlays | ~flyover-mode~ |
 | ~SPC t p~ | org property drawers | ~org-tidy-mode~ |
-| ~SPC t R~ | read-only | ~read-only-mode~ |
 | ~SPC t s~ | spell checker | ~jinx-mode~ |
 | ~SPC t u~ | fullscreen | ~toggle-frame-fullscreen~ |
-| ~SPC t V~ | visible mode | ~visible-mode~ |
-| ~SPC t W~ | whitespace | ~whitespace-mode~ |
+| ~SPC t w~ | whitespace | ~whitespace-mode~ |
 | ~SPC t y~ | pulse on jumps | ~pulsar-global-mode~ |
 | ~SPC t z~ | focus section | ~logos-focus-mode~ |
 
@@ -513,7 +515,6 @@ Compile saves the novel's buffers, joins its chapters in order into ~manuscript.
 | Key | Action | Command |
 |-----+--------+---------|
 | ~SPC v .~ | magit file dispatch | ~magit-file-dispatch~ |
-| ~SPC v /~ | magit dispatch | ~magit-dispatch~ |
 | ~SPC v ;~ | find gitconfig | ~magit-find-git-config-file~ |
 | ~SPC v a~ | stage hunk | ~diff-hl-stage-current-hunk~ |
 | ~SPC v A~ | stage file | ~magit-file-stage~ |
@@ -521,6 +522,7 @@ Compile saves the novel's buffers, joins its chapters in order into ~manuscript.
 | ~SPC v C~ | fixup commit | ~magit-commit-fixup~ |
 | ~SPC v d~ | diff this file | ~magit-diff-buffer-file~ |
 | ~SPC v D~ | delete file | ~magit-file-delete~ |
+| ~SPC v e~ | pull | ~magit-pull~ |
 | ~SPC v h~ | file history | ~git-timemachine~ |
 | ~SPC v H~ | show hunk | ~diff-hl-show-hunk~ |
 | ~SPC v i~ | previous hunk | ~diff-hl-previous-hunk~ |
@@ -536,11 +538,11 @@ Compile saves the novel's buffers, joins its chapters in order into ~manuscript.
 | ~SPC v o~ | find file in git | ~magit-find-file~ |
 | ~SPC v O~ | find commit | ~magit-show-commit~ |
 | ~SPC v p~ | push | ~magit-push~ |
-| ~SPC v P~ | pull | ~magit-pull~ |
-| ~SPC v Q~ | clone repo | ~magit-clone~ |
 | ~SPC v s~ | status | ~magit-status~ |
 | ~SPC v S~ | status here | ~magit-status-here~ |
 | ~SPC v u~ | unstage file | ~magit-file-unstage~ |
+| ~SPC v v~ | magit dispatch | ~magit-dispatch~ |
+| ~SPC v w~ | clone repo | ~magit-clone~ |
 | ~SPC v x~ | revert hunk | ~diff-hl-revert-hunk~ |
 | ~SPC v X~ | revert file | ~vc-revert~ |
 | ~SPC v y~ | fetch | ~magit-fetch~ |

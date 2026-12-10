@@ -9,9 +9,11 @@
 ;;   right-thumb one-shot Shift (`@osr`). Because `@osr` is a thumb tap, shifted
 ;;   home-row Layer-1 keys (`SPC A/D/F/J/K/R/S/U/:`) cost roughly the same as
 ;;   good 2-layer chords with zero finger SFB, LSB, or scissor.
-;; - Same-key bigrams (SKBs) have zero travel but still pay finger-reset latency;
-;;   all 305 leader bindings avoid SKBs, SFBs, inverted full scissors, and redirects
-;;   (Oxeylyzer mean effort: 7.64 -> 6.24 across all bindings).
+;; - Same-key bigrams (SKBs) are scored continuously rather than banned:
+;;   strong home-row SKBs (`f f` 4.60, `d d` 4.99, `s s` 6.03, `v v` 7.44)
+;;   beat off-home pinky/shifted chords and are used where mnemonic, while
+;;   pinky SKBs (`a a`/`p p`/`q q`/`z z`), SFBs, Layer-2 SFSs, 2-row inverted
+;;   scissors, and redirects are eliminated (312 bindings, mean effort 5.77).
 ;; - `;;;` section headers support `consult-outline` (`SPC s h`) and `outline-minor-mode`.
 
 ;;; Helpers
@@ -296,7 +298,7 @@
 ;; - `+git` (`v`, L-index bottom) is flattened to 2 layers using rolls (`v s/d/c/a/x`) and ALT (`v k/u/l/m`).
 ;; - `+window` (`w`, L-ring top) uses `w r` (in-roll) & `w n` (ALT) for splits, `w f` (in-roll) for ace-window.
 ;; - `+notes` (`n`, R-index bottom-inner) keeps `n l` (out-roll, #1 fastest key) for backlinks and `n c` (ALT) for capture.
-;; - `+toggle` (`t`, L-index top-inner) keeps `t s` (out-roll, #1 fastest key) for spelling and uses `@osr` (`B/C/R/V`) to break left-hand SFBs/scissors.
+;; - `+toggle` (`t`, L-index top-inner) keeps `t s` (out-roll) for spelling and uses `j/d/e/w` to eliminate left-index SFSs (`t B/V/R`).
 
 (deus-define-menu deus-buffer-map
   ("-" "toggle narrowing" deus-toggle-narrow)
@@ -326,19 +328,20 @@
   ("s" "correct spelling" jinx-correct))
 
 (deus-define-menu deus-file-map
+  ("a" "quick access directory" dirvish-quick-access)
   ("c" "open project editorconfig" editorconfig-find-current-editorconfig)
   ("C" "copy this file" deus-copy-this-file)
   ("d" "find directory" dired)
   ("D" "delete this file" deus-delete-this-file)
   ("e" "find file in emacs.d" deus-find-in-emacs-directory)
   ("E" "browse emacs.d" deus-browse-emacs-directory)
+  ("f" "find file" find-file)
   ("h" "find file from here" deus-find-file-here)
   ("j" "jump to directory" consult-dir)
+  ("k" "find file in config" deus-find-in-config)
+  ("K" "browse config" deus-browse-config)
   ("l" "locate file" consult-locate)
   ("m" "rename/move file" rename-visited-file)
-  ("p" "find file in config" deus-find-in-config)
-  ("P" "browse config" deus-browse-config)
-  ("q" "quick access directory" dirvish-quick-access)
   ("s" "save file" save-buffer)
   ("S" "save file as" write-file)
   ("u" "sudo find file" deus-sudo-find-file)
@@ -358,15 +361,15 @@
 
 (deus-define-menu deus-debug-map
   ("a" "toggle breakpoint" dape-breakpoint-toggle)
-  ("A" "remove all breakpoints" dape-breakpoint-remove-all)
+  ("d" "remove all breakpoints" dape-breakpoint-remove-all)
   ("f" "continue" dape-continue)
   ("i" "step in" dape-step-in)
-  ("n" "next line" dape-next)
+  ("j" "next line" dape-next)
+  ("k" "quit debugger" dape-quit)
+  ("l" "watch expression" dape-watch-dwim)
   ("o" "step out" dape-step-out)
-  ("q" "quit debugger" dape-quit)
   ("r" "restart" dape-restart)
-  ("s" "start dape" dape)
-  ("w" "watch expression" dape-watch-dwim))
+  ("s" "start dape" dape))
 
 (deus-define-menu deus-code-map
   ("=" "align regexp" align-regexp)
@@ -430,11 +433,11 @@
   ("I" "toggle inline images" org-toggle-inline-images)
   ("l" "backlinks" org-roam-buffer-toggle)
   ("L" "toggle LaTeX preview" org-latex-preview)
-  ("p" "process inbox item" deus-process-item)
   ("r" "weekly review" deus-weekly-review)
   ("s" "search notes" deus-notes-search)
   ("t" "table" deus-org-table-map)
   ("T" "tangle code blocks" org-babel-tangle)
+  ("v" "process inbox item" deus-process-item)
   ("w" "writing" deus-novel-map)
   ("W" "writing mode" deus-writing-mode)
   ("x" "export" org-export-dispatch))
@@ -484,8 +487,8 @@
   ("e" "edit .dir-locals" deus-project-edit-dir-locals)
   ("f" "find file in project" project-find-file)
   ("F" "find file in other project" deus-project-find-file-other)
+  ("i" "set up nix shell" deus-project-environment-setup)
   ("k" "kill project buffers" project-kill-buffers)
-  ("n" "set up nix shell" deus-project-environment-setup)
   ("o" "find sibling file" find-sibling-file)
   ("r" "browse project" project-find-dir)
   ("s" "switch project" project-switch-project)
@@ -510,6 +513,7 @@
   ("D" "search other directory" deus-search-other-directory)
   ("e" "search config" deus-search-config)
   ("f" "find files" consult-fd)
+  ("g" "search other project" deus-search-other-project)
   ("h" "jump to heading/outline" consult-outline)
   ("i" "jump to symbol" consult-imenu)
   ("I" "jump to symbol in buffers" consult-imenu-multi)
@@ -522,9 +526,9 @@
   ("n" "dictionary" dictionary-lookup-definition)
   ("o" "look up online" eww-search-words)
   ("p" "search project" consult-ripgrep)
-  ("P" "search other project" deus-search-other-project)
   ("r" "jump to mark" consult-mark)
   ("R" "query replace" query-replace)
+  ("s" "search buffer" consult-line)
   ("v" "focus matching lines" consult-focus-lines)
   ("y" "search buffer for symbol" deus-search-buffer-symbol))
 
@@ -532,28 +536,27 @@
   ("+" "zoom in" text-scale-increase)
   ("-" "zoom out" text-scale-decrease)
   ("a" "table alignment (valign)" valign-mode)
-  ("B" "big text" global-text-scale-adjust)
   ("C" "fill column indicator" global-display-fill-column-indicator-mode)
+  ("d" "visible mode" visible-mode)
+  ("e" "read-only" read-only-mode)
   ("h" "inlay hints" eglot-inlay-hints-mode)
   ("i" "indent guides" indent-bars-mode)
   ("I" "indent with tabs" indent-tabs-mode)
+  ("j" "big text" global-text-scale-adjust)
   ("k" "git gutter" diff-hl-mode)
   ("l" "line numbers" display-line-numbers-mode)
   ("m" "flymake" flymake-mode)
   ("n" "soft line wrapping" visual-line-mode)
   ("o" "error overlays" flyover-mode)
   ("p" "org property drawers" org-tidy-mode)
-  ("R" "read-only" read-only-mode)
   ("s" "spell checker" jinx-mode)
   ("u" "fullscreen" toggle-frame-fullscreen)
-  ("V" "visible mode" visible-mode)
-  ("W" "whitespace" whitespace-mode)
+  ("w" "whitespace" whitespace-mode)
   ("y" "pulse on jumps" pulsar-global-mode)
   ("z" "focus section" logos-focus-mode))
 
 (deus-define-menu deus-git-map
   ("." "magit file dispatch" magit-file-dispatch)
-  ("/" "magit dispatch" magit-dispatch)
   (";" "find gitconfig" magit-find-git-config-file)
   ("a" "stage hunk" diff-hl-stage-current-hunk)
   ("A" "stage file" magit-file-stage)
@@ -561,6 +564,7 @@
   ("C" "fixup commit" magit-commit-fixup)
   ("d" "diff this file" magit-diff-buffer-file)
   ("D" "delete file" magit-file-delete)
+  ("e" "pull" magit-pull)
   ("h" "file history" git-timemachine)
   ("H" "show hunk" diff-hl-show-hunk)
   ("i" "previous hunk" diff-hl-previous-hunk)
@@ -576,11 +580,11 @@
   ("o" "find file in git" magit-find-file)
   ("O" "find commit" magit-show-commit)
   ("p" "push" magit-push)
-  ("P" "pull" magit-pull)
-  ("Q" "clone repo" magit-clone)
   ("s" "status" magit-status)
   ("S" "status here" magit-status-here)
   ("u" "unstage file" magit-file-unstage)
+  ("v" "magit dispatch" magit-dispatch)
+  ("w" "clone repo" magit-clone)
   ("x" "revert hunk" diff-hl-revert-hunk)
   ("X" "revert file" vc-revert)
   ("y" "fetch" magit-fetch)
