@@ -70,7 +70,8 @@ command works on the selection.
 During ~SPC j~ (~avy-goto-char-timer~), press a dispatch key before picking a
 label to act remotely in any split without moving point: ~.~ embark, ~y~ yank
 to point, ~w~ copy sexp, ~t~ teleport sexp to point, ~x~ kill sexp, ~X~ kill
-line, ~m~ mark. ~SPC s a~ (~avy-resume~) repeats the last Avy jump.
+line, ~m~ mark, ~v~ select from point to target. ~SPC s a~ (~avy-resume~)
+repeats the last Avy jump.
 
 For ~S s~ and ~S c~, an opening bracket ~(~ ~[~ ~{~ adds inner spaces and
 a closing one doesn't; ~t~ asks for an HTML tag, ~f~ for a function name and
@@ -80,7 +81,8 @@ every one is changed at once.
 
 Typing ~(~ ~[~ ~{~ or ~"~ in insert state adds the closing half. To edit
 search results across files: ~SPC /~ (or ~SPC s p~), ~C-.~ ~E~ to export, ~e~
-to edit (~wgrep~), then ~C-c C-c~ to apply and auto-save every touched file.
+to edit (~wgrep~, which switches Meow into normal state automatically), then
+~C-c C-c~ to apply and auto-save every touched file.
 
 * Windows
 
@@ -146,15 +148,17 @@ Escape to the program. ~C-.~ stays with DeusEmachina.
 
 * Leader (SPC)
 
-The leader favors inward rolls and hand alternation, avoids double-taps and
-same-finger bigrams, and uses the thumb one-shot Shift (~@osr~) for fast
-home-row Layer-1 pairs.
+The leader favors inward rolls and hand alternation, weights double-taps
+continuously (~SPC SPC~, ~SPC f f~, ~SPC d d~, ~SPC s s~, ~SPC v v~) against
+off-home chords via Oxeylyzer scores, and uses thumb one-shot Shift (~@osr~)
+for fast home-row Layer-1 pairs.
 
 | Key | Action | Command |
 |-----+--------+---------|
+| ~SPC SPC~ | project file | ~deus-find-file-dwim~ |
 | ~SPC ,~ | switch buffer | ~consult-buffer~ |
-| ~SPC .~ | find file | ~deus-find-file-dwim~ |
-| ~SPC /~ | search project | ~consult-ripgrep~ |
+| ~SPC .~ | find file | ~find-file~ |
+| ~SPC /~ | search project | ~deus-search-project~ |
 | ~SPC *~ | project symbol | ~deus-search-project-symbol~ |
 | ~SPC ;~ | M-x | ~execute-extended-command~ |
 | ~SPC :~ | eval expr | ~pp-eval-expression~ |
@@ -167,7 +171,6 @@ home-row Layer-1 pairs.
 | ~SPC D~ | duplicate | ~duplicate-dwim~ |
 | ~SPC e~ | +errors | |
 | ~SPC f~ | +file | |
-| ~SPC F~ | find file raw | ~find-file~ |
 | ~SPC i~ | +insert | |
 | ~SPC j~ | jump chars | ~avy-goto-char-timer~ |
 | ~SPC J~ | jump line | ~avy-goto-line~ |
@@ -182,7 +185,7 @@ home-row Layer-1 pairs.
 | ~SPC r~ | recent files | ~consult-recent-file~ |
 | ~SPC R~ | resume search | ~vertico-repeat~ |
 | ~SPC s~ | +search | |
-| ~SPC S~ | search buffer | ~consult-line~ |
+| ~SPC S~ | search buffer | ~deus-search-buffer~ |
 | ~SPC t~ | +toggle | |
 | ~SPC u~ | universal arg | ~meow-universal-argument~ |
 | ~SPC U~ | undo tree | ~vundo~ |
@@ -300,7 +303,7 @@ home-row Layer-1 pairs.
 
 | Key | Action | Command |
 |-----+--------+---------|
-| ~SPC l =~ | align regexp | ~align-regexp~ |
+| ~SPC l =~ | align regexp | ~deus-align-regexp~ |
 | ~SPC l a~ | code actions | ~deus-code-actions~ |
 | ~SPC l b~ | go back | ~xref-go-back~ |
 | ~SPC l c~ | compile | ~compile~ |
@@ -472,15 +475,15 @@ Compile saves the novel's buffers, joins its chapters in order into ~manuscript.
 | ~SPC s j~ | jump list | ~consult-global-mark~ |
 | ~SPC s k~ | look up docs | ~devdocs-lookup~ |
 | ~SPC s K~ | install docs | ~devdocs-install~ |
-| ~SPC s l~ | search buffer | ~consult-line~ |
+| ~SPC s l~ | search buffer | ~deus-search-buffer~ |
 | ~SPC s L~ | search open buffers | ~consult-line-multi~ |
 | ~SPC s m~ | jump to bookmark | ~consult-bookmark~ |
 | ~SPC s n~ | dictionary | ~dictionary-lookup-definition~ |
 | ~SPC s o~ | look up online | ~eww-search-words~ |
-| ~SPC s p~ | search project | ~consult-ripgrep~ |
+| ~SPC s p~ | search project | ~deus-search-project~ |
 | ~SPC s r~ | jump to mark | ~consult-mark~ |
 | ~SPC s R~ | query replace | ~query-replace~ |
-| ~SPC s s~ | search buffer | ~consult-line~ |
+| ~SPC s s~ | search buffer | ~deus-search-buffer~ |
 | ~SPC s v~ | focus matching lines | ~consult-focus-lines~ |
 | ~SPC s y~ | search buffer for symbol | ~deus-search-buffer-symbol~ |
 

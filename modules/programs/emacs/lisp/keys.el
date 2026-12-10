@@ -10,10 +10,11 @@
 ;;   home-row Layer-1 keys (`SPC A/D/F/J/K/R/S/U/:`) cost roughly the same as
 ;;   good 2-layer chords with zero finger SFB, LSB, or scissor.
 ;; - Same-key bigrams (SKBs) are scored continuously rather than banned:
-;;   strong home-row SKBs (`f f` 4.60, `d d` 4.99, `s s` 6.03, `v v` 7.44)
-;;   beat off-home pinky/shifted chords and are used where mnemonic, while
-;;   pinky SKBs (`a a`/`p p`/`q q`/`z z`), SFBs, Layer-2 SFSs, 2-row inverted
-;;   scissors, and redirects are eliminated (312 bindings, mean effort 5.77).
+;;   thumb `SPC SPC` (2.70) and strong home-row SKBs (`f f` 4.60, `d d` 4.99,
+;;   `s s` 6.03, `v v` 7.44) beat off-home pinky/shifted chords and are used
+;;   where mnemonic, while pinky SKBs (`a a`/`p p`/`q q`/`z z`), SFBs, Layer-2
+;;   SFSs, 2-row inverted scissors, and redirects are eliminated (312 bindings,
+;;   mean effort 5.77).
 ;; - `;;;` section headers support `consult-outline` (`SPC s h`) and `outline-minor-mode`.
 
 ;;; Helpers
@@ -61,10 +62,15 @@
       (message "%s" (mapconcat #'flymake-diagnostic-text diagnostics "\n"))
     (message "No error at point")))
 
-(defun deus-search-project-symbol ()
-  "Search the project for the symbol at point."
+(defun deus-search-project ()
+  "Search the project, pre-filling any active single-line Meow selection."
   (interactive)
-  (consult-ripgrep nil (thing-at-point 'symbol t)))
+  (consult-ripgrep nil (deus-selected-text)))
+
+(defun deus-search-project-symbol ()
+  "Search the project for the selection, or else the symbol at point."
+  (interactive)
+  (consult-ripgrep nil (or (deus-selected-text) (thing-at-point 'symbol t))))
 
 (defun deus-search-directory ()
   "Search the current directory."
@@ -86,10 +92,27 @@
   (interactive)
   (consult-ripgrep (project-prompt-project-dir)))
 
-(defun deus-search-buffer-symbol ()
-  "Search this buffer for the symbol at point."
+(defun deus-search-buffer ()
+  "Search this buffer, pre-filling any active single-line Meow selection."
   (interactive)
-  (consult-line (thing-at-point 'symbol t)))
+  (consult-line (deus-selected-text)))
+
+(defun deus-search-buffer-symbol ()
+  "Search this buffer for the selection, or else the symbol at point."
+  (interactive)
+  (consult-line (or (deus-selected-text) (thing-at-point 'symbol t))))
+
+(defun deus-align-regexp ()
+  "Align the active Meow selection by regexp, or fall back to the current paragraph."
+  (interactive)
+  (let ((bounds (if (use-region-p)
+                    (cons (region-beginning) (region-end))
+                  (bounds-of-thing-at-point 'paragraph))))
+    (unless bounds
+      (user-error "Nothing to align"))
+    (let ((regexp (read-string "Align regexp: ")))
+      (align-regexp (car bounds) (cdr bounds)
+                    (concat "\\(\\s-*\\)" regexp) 1 align-default-spacing nil))))
 
 (defun deus-toggle-narrow ()
   "Widen a narrowed buffer, or narrow to the region or the defun."
@@ -372,7 +395,7 @@
   ("s" "start dape" dape))
 
 (deus-define-menu deus-code-map
-  ("=" "align regexp" align-regexp)
+  ("=" "align regexp" deus-align-regexp)
   ("a" "code actions" deus-code-actions)
   ("b" "go back" xref-go-back)
   ("c" "compile" compile)
@@ -520,15 +543,15 @@
   ("j" "jump list" consult-global-mark)
   ("k" "look up docs" devdocs-lookup)
   ("K" "install docs" devdocs-install)
-  ("l" "search buffer" consult-line)
+  ("l" "search buffer" deus-search-buffer)
   ("L" "search open buffers" consult-line-multi)
   ("m" "jump to bookmark" consult-bookmark)
   ("n" "dictionary" dictionary-lookup-definition)
   ("o" "look up online" eww-search-words)
-  ("p" "search project" consult-ripgrep)
+  ("p" "search project" deus-search-project)
   ("r" "jump to mark" consult-mark)
   ("R" "query replace" query-replace)
-  ("s" "search buffer" consult-line)
+  ("s" "search buffer" deus-search-buffer)
   ("v" "focus matching lines" consult-focus-lines)
   ("y" "search buffer for symbol" deus-search-buffer-symbol))
 
@@ -693,9 +716,10 @@
 
 (deus-define-keys
  mode-specific-map
+ '("SPC" "project file" deus-find-file-dwim)
  '("," "switch buffer" consult-buffer)
- '("." "find file" deus-find-file-dwim)
- '("/" "search project" consult-ripgrep)
+ '("." "find file" find-file)
+ '("/" "search project" deus-search-project)
  '("*" "project symbol" deus-search-project-symbol)
  '(";" "M-x" execute-extended-command)
  '(":" "eval expr" pp-eval-expression)
@@ -703,14 +727,13 @@
  '("RET" "embark act" embark-act)
  '("A" "agent shell" agent-shell)
  '("D" "duplicate" duplicate-dwim)
- '("F" "find file raw" find-file)
  '("j" "jump chars" avy-goto-char-timer)
  '("J" "jump line" avy-goto-line)
  '("k" "docs at point" deus-doc-at-point)
  '("K" "embark dwim" embark-dwim)
  '("r" "recent files" consult-recent-file)
  '("R" "resume search" vertico-repeat)
- '("S" "search buffer" consult-line)
+ '("S" "search buffer" deus-search-buffer)
  '("u" "universal arg" meow-universal-argument)
  '("U" "undo tree" vundo))
 

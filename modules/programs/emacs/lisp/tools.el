@@ -202,8 +202,8 @@ With HERE, open it in `default-directory' instead."
   :commands (dirvish dirvish-side dirvish-dwim dirvish-quick-access
              dirvish-fd dirvish-dispatch dired dired-jump)
   :custom
-  (dirvish-attributes '(vc-state subtree-state nerd-icons collapse file-time file-size))
-  (dirvish-side-attributes '(vc-state subtree-state nerd-icons collapse file-size))
+  (dirvish-attributes '(vc-state subtree-state catppuccin-icons collapse file-time file-size))
+  (dirvish-side-attributes '(vc-state subtree-state catppuccin-icons collapse file-size))
   (dirvish-side-width 38)
   (dirvish-window-fringe 6)
   (dirvish-subtree-state-style 'nerd)
@@ -242,6 +242,24 @@ With HERE, open it in `default-directory' instead."
                  dirvish-fd dirvish-narrow dirvish-history dirvish-ls
                  dirvish-peek dirvish-emerge dirvish-extras dired-x wdired))
     (require lib))
+  (dirvish-define-attribute catppuccin-icons
+    "File and folder icons from the Catppuccin Mocha SVG icon pack."
+    :width (+ (length dirvish-icon-delimiter) 2)
+    (let* ((is-dir (eq (car f-type) 'dir))
+           (expanded (and is-dir (fboundp 'dirvish-subtree--expanded-p)
+                          (dirvish-subtree--expanded-p)))
+           (icon (if (display-graphic-p)
+                     (if is-dir
+                         (deus-svg-icon-for-dir f-str expanded 18 hl-face)
+                       (deus-svg-icon-for-file f-str 18 hl-face))
+                   (let ((icon-attrs (when hl-face `(:face ,hl-face))))
+                     (if is-dir
+                         (apply #'nerd-icons-icon-for-dir f-name icon-attrs)
+                       (apply #'nerd-icons-icon-for-file f-str icon-attrs)))))
+           (icon-str (concat icon (propertize dirvish-icon-delimiter 'face hl-face)))
+           (ov (make-overlay (1- f-beg) f-beg)))
+      (overlay-put ov 'after-string icon-str)
+      `(ov . ,ov)))
   (define-fringe-bitmap 'dirvish-vc-gutter [7] nil 3 '(center repeated))
   (keymap-set dirvish-mode-map "DEL" #'dired-up-directory)
   (keymap-set dirvish-mode-map "TAB" #'dirvish-subtree-toggle)

@@ -7,6 +7,7 @@
   }: let
     emacs = config.programs.emacs.finalPackage;
     style = import ../../appearance/_style.nix;
+    catppuccinIcons = "${pkgs.vscode-extensions.catppuccin.catppuccin-vsc-icons}/share/vscode/extensions/catppuccin.catppuccin-vsc-icons/dist/mocha";
     orgDir = "${config.home.homeDirectory}/Areas/Org";
     ghostelDir = "${config.xdg.dataHome}/emacs/ghostel";
     ghostelModule = (pkgs.emacsPackagesFor pkgs.emacs-pgtk).ghostel.module;
@@ -524,6 +525,7 @@
         (defvar deus-italic-font "${style.italicFont}")
         (defvar deus-bold-italic-font "${style.boldItalicFont}")
         (defvar deus-icon-font "${style.iconFont}")
+        (defvar deus-catppuccin-icons-dir "${catppuccinIcons}")
         (defvar deus-glass ${toString (builtins.floor (style.opacity * 100))})
         (defvar deus-splash-directory "${deusSplashes}")
       '';

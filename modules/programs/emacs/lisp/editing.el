@@ -381,6 +381,7 @@ wrap in a tag, a function call or bold markup."
                    (eshell-mode . insert)
                    (deus-splash-mode . motion)
                    (dired-mode . motion)
+                   (wdired-mode . normal)
                    (help-mode . motion)
                    (helpful-mode . motion)
                    (magit-mode . motion)
@@ -451,6 +452,13 @@ wrap in a tag, a function call or bold markup."
 (use-package move-text
   :commands (move-text-up move-text-down))
 
+(defun deus-selected-text ()
+  "Return the active single-line Meow selection text, or nil."
+  (when (use-region-p)
+    (let ((text (buffer-substring-no-properties (region-beginning) (region-end))))
+      (unless (or (string-empty-p text) (string-search "\n" text))
+        text))))
+
 ;;; Avy remote actions (Karthinks-style dispatch without leaving point)
 (defun deus-avy-action-embark (pt)
   "Run `embark-act' on the target at PT, preserving window unless action switched buffers."
@@ -512,13 +520,49 @@ wrap in a tag, a function call or bold markup."
   (select-window (cdr (ring-ref avy-ring 0)))
   t)
 
+(defun deus-avy-action-yank (pt)
+  "Yank line at PT to point, replacing any active Meow selection."
+  (let (text)
+    (save-excursion
+      (goto-char pt)
+      (let* ((beg (line-beginning-position))
+             (end (if (region-active-p)
+                      (line-end-position)
+                    (min (point-max) (1+ (line-end-position))))))
+        (setq text (buffer-substring-no-properties beg end))
+        (kill-new text)))
+    (select-window (cdr (ring-ref avy-ring 0)))
+    (when text
+      (when (region-active-p)
+        (delete-region (region-beginning) (region-end)))
+      (insert text)))
+  t)
+
+(defun deus-avy-action-select-to (pt)
+  "Create a Meow selection from the Avy origin point to PT (same buffer)."
+  (let* ((entry (ring-ref avy-ring 0))
+         (orig-marker (car entry))
+         (orig-win (cdr entry))
+         (orig-buf (and (markerp orig-marker) (marker-buffer orig-marker)))
+         (orig-pt (and orig-buf (marker-position orig-marker))))
+    (if (and orig-pt (eq orig-buf (current-buffer)))
+        (let* ((backward (< pt orig-pt))
+               (beg (min orig-pt pt))
+               (end (if backward orig-pt (min (point-max) (1+ pt)))))
+          (when (window-live-p orig-win)
+            (select-window orig-win))
+          (meow--select (meow--make-selection '(expand . char) beg end) t backward))
+      (goto-char pt)))
+  t)
+
 (defun deus-avy-action-mark (pt)
-  "Mark the target at PT as an active Meow selection."
+  "Mark the target at PT as an active Meow selection registered in history."
   (avy-action-mark pt)
   (when (region-active-p)
-    (setq meow--selection (meow--make-selection '(expand . char)
-                                                (region-beginning)
-                                                (region-end))))
+    (meow--select (meow--make-selection '(expand . char)
+                                        (region-beginning)
+                                        (region-end))
+                  t))
   t)
 
 (use-package avy
@@ -530,19 +574,23 @@ wrap in a tag, a function call or bold markup."
   (avy-timeout-seconds 0.35)
   (avy-dispatch-alist
    '((?. . deus-avy-action-embark)
-     (?y . avy-action-yank)
+     (?y . deus-avy-action-yank)
      (?w . deus-avy-action-copy-sexp)
      (?t . deus-avy-action-teleport-sexp)
      (?x . deus-avy-action-kill-sexp)
      (?X . deus-avy-action-kill-line)
-     (?m . deus-avy-action-mark))))
+     (?m . deus-avy-action-mark)
+     (?v . deus-avy-action-select-to))))
 
 (defun deus-expreg-expand ()
-  "Expand selection by tree-sitter AST node, syncing with Meow and Beacon."
+  "Expand selection by tree-sitter AST node, registering with Meow history and Beacon."
   (interactive)
   (expreg-expand)
   (when (region-active-p)
-    (setq meow--selection (meow--make-selection '(expand . char) (region-beginning) (region-end))))
+    (meow--select (meow--make-selection '(expand . char)
+                                        (region-beginning)
+                                        (region-end))
+                  t (< (point) (mark))))
   (when (bound-and-true-p meow-beacon-mode)
     (meow--beacon-apply-command #'expreg-expand)))
 
@@ -551,8 +599,11 @@ wrap in a tag, a function call or bold markup."
   (interactive)
   (expreg-contract)
   (if (region-active-p)
-      (setq meow--selection (meow--make-selection '(expand . char) (region-beginning) (region-end)))
-    (setq meow--selection nil))
+      (meow--select (meow--make-selection '(expand . char)
+                                          (region-beginning)
+                                          (region-end))
+                    t (< (point) (mark)))
+    (meow--cancel-selection))
   (when (bound-and-true-p meow-beacon-mode)
     (meow--beacon-apply-command #'expreg-contract)))
 
@@ -560,14 +611,21 @@ wrap in a tag, a function call or bold markup."
   :commands (expreg-expand expreg-contract))
 
 (defun deus-iedit-dwim (&optional arg)
-  "Toggle `iedit-mode', exiting Meow Beacon first to avoid double edits.
+  "Toggle `iedit-mode', exiting Beacon first and selecting the active occurrence.
 With prefix ARG, restrict occurrences to the current defun."
   (interactive "P")
   (when (bound-and-true-p meow-beacon-mode)
     (meow-beacon-mode -1))
   (if arg
       (iedit-mode 0)
-    (call-interactively #'iedit-mode)))
+    (call-interactively #'iedit-mode))
+  (when (and (bound-and-true-p iedit-mode)
+             (fboundp 'iedit-find-current-occurrence-overlay))
+    (when-let* ((ov (iedit-find-current-occurrence-overlay)))
+      (meow--select (meow--make-selection '(expand . char)
+                                          (overlay-start ov)
+                                          (overlay-end ov))
+                    t))))
 
 (defun deus-iedit-defun ()
   "Start `iedit-mode' restricted to the current defun."
@@ -581,6 +639,15 @@ With prefix ARG, restrict occurrences to the current defun."
 
 (use-package goto-last-change
   :commands (goto-last-change goto-last-change-reverse))
+
+(defun deus-cancel-selection-before-jump (&rest _)
+  "Clear any active Meow selection before jumping across the buffer."
+  (when (region-active-p)
+    (meow-cancel-selection)))
+
+(dolist (fn '(better-jumper-jump-backward better-jumper-jump-forward
+              goto-last-change goto-last-change-reverse))
+  (advice-add fn :before #'deus-cancel-selection-before-jump))
 
 (use-package better-jumper
   :demand t

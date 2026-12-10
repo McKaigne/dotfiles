@@ -75,6 +75,147 @@
 
 (add-hook 'enable-theme-functions #'deus-nerd-icons-faces 90)
 
+;;; Catppuccin Mocha SVG icons
+
+(defvar deus-catppuccin-theme nil
+  "Cached parsed `theme.json' hash-table from Catppuccin Mocha icons.")
+
+(defvar deus-catppuccin-image-cache (make-hash-table :test #'equal)
+  "Cache mapping (SVG-PATH . HEIGHT) to Emacs SVG image specs.")
+
+(defconst deus-catppuccin-extra-extensions
+  '(("el" . "lisp")
+    ("elc" . "lisp")
+    ("fish" . "bash")
+    ("templ" . "go-template")
+    ("org" . "org"))
+  "Extension overrides bridging Emacs modes to Catppuccin Mocha SVG keys.")
+
+(defconst deus-catppuccin-mode-alist
+  '((emacs-lisp-mode . "lisp")
+    (lisp-interaction-mode . "lisp")
+    (org-mode . "org")
+    (org-agenda-mode . "org")
+    (go-ts-mode . "go")
+    (go-mod-ts-mode . "go-mod")
+    (templ-ts-mode . "go-template")
+    (c++-ts-mode . "cpp")
+    (c++-mode . "cpp")
+    (c-ts-mode . "c")
+    (c-mode . "c")
+    (rust-ts-mode . "rust")
+    (rust-mode . "rust")
+    (python-ts-mode . "python")
+    (python-mode . "python")
+    (nix-ts-mode . "nix")
+    (nix-mode . "nix")
+    (markdown-mode . "markdown")
+    (gfm-mode . "markdown")
+    (fish-mode . "bash")
+    (sh-mode . "bash")
+    (bash-ts-mode . "bash")
+    (cmake-ts-mode . "cmake")
+    (dockerfile-ts-mode . "docker")
+    (LaTeX-mode . "latex")
+    (latex-mode . "latex")
+    (pdf-view-mode . "pdf")
+    (dired-mode . "_folder_open")
+    (magit-mode . "git")
+    (deus-sheet-mode . "csv")
+    (sqlite-mode . "database"))
+  "Major-mode to Catppuccin Mocha icon key fallback for non-file buffers.")
+
+(defun deus-catppuccin-theme-data ()
+  "Return the cached Catppuccin Mocha `theme.json' table, or nil when unavailable."
+  (or deus-catppuccin-theme
+      (when-let* ((dir (bound-and-true-p deus-catppuccin-icons-dir))
+                  (json-path (expand-file-name "theme.json" dir))
+                  ((file-readable-p json-path)))
+        (setq deus-catppuccin-theme
+              (with-temp-buffer
+                (insert-file-contents json-path)
+                (json-parse-buffer :object-type 'hash-table))))))
+
+(defun deus-catppuccin-def-path (key)
+  "Return full SVG path for Catppuccin definition KEY, or nil."
+  (when-let* ((key)
+              (theme (deus-catppuccin-theme-data))
+              (defs (gethash "iconDefinitions" theme))
+              (def (gethash key defs))
+              (rel (gethash "iconPath" def))
+              (full (expand-file-name rel deus-catppuccin-icons-dir))
+              ((file-exists-p full)))
+    full))
+
+(defun deus-catppuccin-icon-path (name &optional is-dir expanded)
+  "Resolve SVG icon path for file/directory NAME (with IS-DIR and EXPANDED)."
+  (when-let* ((theme (deus-catppuccin-theme-data))
+              (base (file-name-nondirectory (directory-file-name name)))
+              (lower (downcase base)))
+    (if is-dir
+        (let* ((fmap (gethash (if expanded "folderNamesExpanded" "folderNames") theme))
+               (fallback (gethash (if expanded "folderExpanded" "folder") theme))
+               (key (or (and fmap (gethash lower fmap))
+                        (and expanded (gethash lower (gethash "folderNames" theme)))
+                        fallback)))
+          (deus-catppuccin-def-path key))
+      (let* ((fnames (gethash "fileNames" theme))
+             (fexts (gethash "fileExtensions" theme))
+             (parts (split-string lower "\\."))
+             (ext-key nil))
+        (when (cdr parts)
+          (let ((i 1))
+            (while (and (< i (length parts)) (not ext-key))
+              (let ((sub (mapconcat #'identity (nthcdr i parts) ".")))
+                (setq ext-key (or (cdr (assoc sub deus-catppuccin-extra-extensions))
+                                  (and fexts (gethash sub fexts)))))
+              (setq i (1+ i)))))
+        (deus-catppuccin-def-path
+         (or (and fnames (gethash base fnames))
+             (and fnames (gethash lower fnames))
+             ext-key
+             (gethash "file" theme)))))))
+
+(defun deus-catppuccin-svg-string (svg-path &optional height face)
+  "Return a single-glyph propertized string displaying SVG-PATH at HEIGHT."
+  (when svg-path
+    (let* ((h (or height 18))
+           (key (cons svg-path h))
+           (img (or (gethash key deus-catppuccin-image-cache)
+                    (puthash key (create-image svg-path 'svg nil :height h :ascent 'center)
+                             deus-catppuccin-image-cache))))
+      (if face
+          (propertize " " 'display img 'face face)
+        (propertize " " 'display img)))))
+
+(defun deus-svg-icon-for-file (filename &optional height face)
+  "Return a Catppuccin Mocha SVG icon for FILENAME in GUI, or `nerd-icons' fallback."
+  (or (and (display-graphic-p)
+           (image-type-available-p 'svg)
+           (deus-catppuccin-svg-string (deus-catppuccin-icon-path filename nil nil) height face))
+      (nerd-icons-icon-for-file filename)))
+
+(defun deus-svg-icon-for-dir (dirname &optional expanded height face)
+  "Return a Catppuccin Mocha SVG icon for DIRNAME in GUI, or `nerd-icons' fallback."
+  (or (and (display-graphic-p)
+           (image-type-available-p 'svg)
+           (deus-catppuccin-svg-string (deus-catppuccin-icon-path dirname t expanded) height face))
+      (nerd-icons-icon-for-dir dirname)))
+
+(defun deus-svg-icon-for-buffer (&optional height face)
+  "Return a Catppuccin Mocha SVG icon for the current buffer, or `nerd-icons' fallback."
+  (or (and (display-graphic-p)
+           (image-type-available-p 'svg)
+           (deus-catppuccin-theme-data)
+           (if buffer-file-name
+               (deus-catppuccin-svg-string
+                (deus-catppuccin-icon-path buffer-file-name nil nil) height face)
+             (when-let* ((entry (seq-find (lambda (cell) (derived-mode-p (car cell)))
+                                          deus-catppuccin-mode-alist)))
+               (deus-catppuccin-svg-string
+                (deus-catppuccin-def-path (cdr entry)) height face))))
+      (nerd-icons-icon-for-buffer)))
+
 (defvar deus-flat-faces
   '(tab-bar tab-bar-tab tab-bar-tab-inactive tab-line tab-line-tab
     tab-line-tab-active tab-line-tab-inactive tab-line-tab-current))
@@ -191,7 +332,7 @@ right half stays transparent glass; when unselected, both halves stay hollow."
 
 (defun deus-modeline-icon ()
   "Return the buffer's file-type icon and a space."
-  (concat (nerd-icons-icon-for-buffer) " "))
+  (concat (deus-svg-icon-for-buffer 18) " "))
 
 (defun deus-modeline-crumbs ()
   "Return the breadcrumb to the definition at point, faded."
