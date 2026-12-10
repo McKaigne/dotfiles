@@ -55,24 +55,6 @@
   :demand t
   :hook (marginalia-mode . nerd-icons-completion-marginalia-setup)
   :config
-  (defun deus-completion-svg-icon (orig cand cat)
-    "Use Catppuccin Mocha SVG icons for file and buffer completion candidates in GUI."
-    (if (and (display-graphic-p) (fboundp 'deus-svg-icon-for-file))
-        (pcase cat
-          ((or 'file 'project-file)
-           (if (string-suffix-p "/" cand)
-               (concat (deus-svg-icon-for-dir
-                        (file-name-nondirectory (directory-file-name cand)) nil 18)
-                       " ")
-             (concat (deus-svg-icon-for-file cand 18) " ")))
-          ((or 'buffer 'project-buffer)
-           (if-let* ((buf (get-buffer cand)))
-               (with-current-buffer buf
-                 (concat (deus-svg-icon-for-buffer 18) " "))
-             (funcall orig cand cat)))
-          (_ (funcall orig cand cat)))
-      (funcall orig cand cat)))
-  (advice-add 'nerd-icons-completion-get-icon :around #'deus-completion-svg-icon)
   (nerd-icons-completion-mode 1))
 
 (use-package consult
