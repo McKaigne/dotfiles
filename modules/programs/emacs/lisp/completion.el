@@ -82,6 +82,15 @@
   :after (embark consult)
   :hook (embark-collect-mode . consult-preview-at-point-mode))
 
+(use-package wgrep
+  :commands (wgrep-change-to-wgrep-mode)
+  :custom
+  (wgrep-auto-save-buffer t)
+  (wgrep-enable-key "e")
+  :config
+  (with-eval-after-load 'grep
+    (keymap-set grep-mode-map "e" #'wgrep-change-to-wgrep-mode)))
+
 (use-package corfu
   :demand t
   :bind ("M-/" . completion-at-point)

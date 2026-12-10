@@ -369,6 +369,7 @@
   ("w" "watch expression" dape-watch-dwim))
 
 (deus-define-menu deus-code-map
+  ("=" "align regexp" align-regexp)
   ("a" "code actions" deus-code-actions)
   ("b" "go back" xref-go-back)
   ("c" "compile" compile)
@@ -384,6 +385,8 @@
   ("r" "rename" eglot-rename)
   ("s" "start or restart LSP" deus-lsp-start)
   ("t" "find type definition" eglot-find-typeDefinition)
+  ("u" "iedit occurrences" deus-iedit-dwim)
+  ("U" "iedit in defun" deus-iedit-defun)
   ("w" "delete trailing whitespace" delete-trailing-whitespace))
 
 (deus-define-menu deus-novel-map
@@ -502,6 +505,7 @@
   ("S" "save session to" desktop-save))
 
 (deus-define-menu deus-search-map
+  ("a" "resume avy jump" avy-resume)
   ("d" "search directory" deus-search-directory)
   ("D" "search other directory" deus-search-other-directory)
   ("e" "search config" deus-search-config)
@@ -521,6 +525,7 @@
   ("P" "search other project" deus-search-other-project)
   ("r" "jump to mark" consult-mark)
   ("R" "query replace" query-replace)
+  ("v" "focus matching lines" consult-focus-lines)
   ("y" "search buffer for symbol" deus-search-buffer-symbol))
 
 (deus-define-menu deus-toggle-map
@@ -612,16 +617,20 @@
 
 (deus-define-menu deus-next-map
   ("d" "next error" flymake-goto-next-error)
+  ("e" "next edit" goto-last-change-reverse)
   ("g" "next hunk" diff-hl-next-hunk)
   ("b" "next buffer" next-buffer)
   ("f" "next function" deus-next-defun)
+  ("j" "next jump" better-jumper-jump-forward)
   ("t" "next TODO" hl-todo-next))
 
 (deus-define-menu deus-prev-map
   ("d" "prev error" flymake-goto-prev-error)
+  ("e" "prev edit" goto-last-change)
   ("g" "prev hunk" diff-hl-previous-hunk)
   ("b" "prev buffer" previous-buffer)
   ("f" "prev function" deus-prev-defun)
+  ("j" "prev jump" better-jumper-jump-backward)
   ("t" "prev TODO" hl-todo-previous))
 
 ;;; Macros and Normal-state bindings
@@ -645,6 +654,9 @@
   ("s" "apply macro to matches" meow-kmacro-matches))
 
 (deus-define-keys meow-normal-state-keymap
+  '("V" "expand AST region" deus-expreg-expand)
+  '("C" "contract AST region" deus-expreg-contract)
+  '("N" "goto last change" goto-last-change)
   '("M" "record macro / counter" kmacro-start-macro-or-insert-counter)
   '("F" "end or call macro" kmacro-end-or-call-macro)
   '("S" "surround" deus-surround-map)
@@ -698,10 +710,6 @@
  '("u" "universal arg" meow-universal-argument)
  '("U" "undo tree" vundo))
 
-;;; Leader Layer 1 (mode-specific-map)
-;; Descriptions stay <= 14 chars so all 37 Layer-1 entries fit on one 3-column
-;; `which-key` page even on a half-width 1080p frame (~920px).
-
 (deus-define-keys
  mode-specific-map
  '("a" "agent" deus-agent-map)
@@ -723,6 +731,9 @@
  '("z" "folds" deus-fold-map))
 
 (keymap-global-set "C-." #'embark-act)
+(keymap-global-set "C-;" #'deus-iedit-dwim)
+(keymap-global-set "C-o" #'better-jumper-jump-backward)
+(keymap-global-set "M-o" #'better-jumper-jump-forward)
 (keymap-global-set "<remap> <describe-function>" #'helpful-callable)
 (keymap-global-set "<remap> <describe-variable>" #'helpful-variable)
 (keymap-global-set "<remap> <describe-key>" #'helpful-key)

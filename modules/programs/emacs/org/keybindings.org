@@ -36,6 +36,8 @@ letter to force it plain: ~SPC h SPC f~ is ~C-h f~ (plain ~SPC h f~ is
 |-------------------------+---------------------------------------------|
 | ~Esc~                   | leave a menu, prompt or popup; insert → normal |
 | ~C-.~                   | embark: act on the thing at point (GUI)     |
+| ~C-;~                   | iedit: live-edit all symbol occurrences     |
+| ~C-o~ ~M-o~             | jump backward / forward along jump trail    |
 | ~F2~                    | splash                                      |
 | ~C-h f~ ~v~ ~k~ ~x~     | helpful: function, variable, key, command   |
 | ~C-x C-d~               | in a prompt: jump to a recent directory     |
@@ -57,18 +59,28 @@ command works on the selection.
 |                 | ~/~ comment, ~t~ test, ~y~ entry; tree-sitter modes)      |
 | ~,<~ ~.<~       | inside / around angle brackets                           |
 | ~M-j~ ~M-k~     | move the selection or line down / up                     |
+| ~V~ ~C~         | expand / contract selection by tree-sitter AST node      |
+| ~N~             | jump back to the exact spot you last edited              |
+| ~{ j~ ~} j~     | previous / next jump in spatial jump history             |
+| ~{ e~ ~} e~     | previous / next edit location                            |
 | ~M~             | record macro / insert counter (also Beacon multi-cursor) |
 | ~F~             | stop recording or replay macro (no ~F3~/~F4~ needed)     |
 | ~SPC D~         | duplicate the selection or line                          |
 
+During ~SPC j~ (~avy-goto-char-timer~), press a dispatch key before picking a
+label to act remotely in any split without moving point: ~.~ embark, ~y~ yank
+to point, ~w~ copy sexp, ~t~ teleport sexp to point, ~x~ kill sexp, ~X~ kill
+line, ~m~ mark. ~SPC s a~ (~avy-resume~) repeats the last Avy jump.
+
 For ~S s~ and ~S c~, an opening bracket ~(~ ~[~ ~{~ adds inner spaces and
 a closing one doesn't; ~t~ asks for an HTML tag, ~f~ for a function name and
 ~b~ wraps in bold markup (~*~ in Org, ~**~ elsewhere). Any other character
-wraps in itself. With several beacon selections, each one is changed.
+wraps in itself. With several beacon selections or active ~iedit~ occurrences,
+every one is changed at once.
 
 Typing ~(~ ~[~ ~{~ or ~"~ in insert state adds the closing half. To edit
-search results across files: ~SPC s p~, ~C-.~ ~E~ to export, ~e~ to edit,
-~C-c C-c~ to finish, then ~SPC b a~ to save.
+search results across files: ~SPC /~ (or ~SPC s p~), ~C-.~ ~E~ to export, ~e~
+to edit (~wgrep~), then ~C-c C-c~ to apply and auto-save every touched file.
 
 * Windows
 
@@ -287,6 +299,7 @@ home-row Layer-1 pairs.
 
 | Key | Action | Command |
 |-----+--------+---------|
+| ~SPC l =~ | align regexp | ~align-regexp~ |
 | ~SPC l a~ | code actions | ~deus-code-actions~ |
 | ~SPC l b~ | go back | ~xref-go-back~ |
 | ~SPC l c~ | compile | ~compile~ |
@@ -302,6 +315,8 @@ home-row Layer-1 pairs.
 | ~SPC l r~ | rename | ~eglot-rename~ |
 | ~SPC l s~ | start or restart LSP | ~deus-lsp-start~ |
 | ~SPC l t~ | find type definition | ~eglot-find-typeDefinition~ |
+| ~SPC l u~ | iedit occurrences | ~deus-iedit-dwim~ |
+| ~SPC l U~ | iedit in defun | ~deus-iedit-defun~ |
 | ~SPC l w~ | delete trailing whitespace | ~delete-trailing-whitespace~ |
 
 ** ~SPC M~ macro
@@ -444,6 +459,7 @@ Compile saves the novel's buffers, joins its chapters in order into ~manuscript.
 
 | Key | Action | Command |
 |-----+--------+---------|
+| ~SPC s a~ | resume avy jump | ~avy-resume~ |
 | ~SPC s d~ | search directory | ~deus-search-directory~ |
 | ~SPC s D~ | search other directory | ~deus-search-other-directory~ |
 | ~SPC s e~ | search config | ~deus-search-config~ |
@@ -463,6 +479,7 @@ Compile saves the novel's buffers, joins its chapters in order into ~manuscript.
 | ~SPC s P~ | search other project | ~deus-search-other-project~ |
 | ~SPC s r~ | jump to mark | ~consult-mark~ |
 | ~SPC s R~ | query replace | ~query-replace~ |
+| ~SPC s v~ | focus matching lines | ~consult-focus-lines~ |
 | ~SPC s y~ | search buffer for symbol | ~deus-search-buffer-symbol~ |
 
 ** ~SPC t~ toggle

@@ -641,6 +641,36 @@ both halves stay hollow with a center divider and transparent background."
                           :foreground blue-cooler :weight 'bold)
         (deus-set-face 'meow-keypad-cannot-display :inherit 'deus-faded
                           :foreground 'unspecified)
+        (deus-set-face 'avy-background-face :inherit nil :foreground faded :background 'unspecified)
+        (deus-set-face 'avy-lead-face :inherit nil :family deus-font
+                          :background 'unspecified :box nil :foreground salient :weight 'bold)
+        (deus-set-face 'avy-lead-face-0 :inherit nil :family deus-font
+                          :background 'unspecified :box nil :foreground magenta-cooler :weight 'bold)
+        (deus-set-face 'avy-lead-face-1 :inherit nil :family deus-font
+                          :background 'unspecified :box nil :foreground fg-dim :weight 'regular)
+        (deus-set-face 'avy-lead-face-2 :inherit nil :family deus-font
+                          :background 'unspecified :box nil :foreground salient :weight 'bold)
+        (deus-set-face 'avy-goto-char-timer-face :inherit nil :background bg-hover
+                          :foreground 'unspecified :weight 'unspecified)
+        (deus-set-face 'aw-background-face :inherit nil :foreground faded :background 'unspecified)
+        (deus-set-face 'aw-leading-char-face :inherit nil :family deus-font
+                          :background 'unspecified :box nil :foreground salient
+                          :weight 'bold :height 1.8)
+        (deus-set-face 'iedit-occurrence :inherit nil :background bg-lavender
+                          :foreground text :box (list :line-width '(-1 . -1) :color magenta-cooler))
+        (deus-set-face 'iedit-read-only-occurrence :inherit nil :background bg-dim
+                          :foreground fg-dim :box (list :line-width '(-1 . -1) :color border))
+        (deus-set-face 'wgrep-face :inherit nil :background bg-blue-subtle :foreground text)
+        (deus-set-face 'wgrep-file-face :inherit nil :background bg-dim :foreground blue-cooler)
+        (deus-set-face 'wgrep-done-face :inherit nil
+                          :foreground (or (face-foreground 'success nil t) cyan-cooler)
+                          :background 'unspecified)
+        (deus-set-face 'wgrep-delete-face :inherit nil
+                          :foreground (or (face-foreground 'error nil t) magenta-warmer)
+                          :strike-through t :background 'unspecified)
+        (deus-set-face 'wgrep-reject-face :inherit nil
+                          :foreground (or (face-foreground 'error nil t) magenta-warmer)
+                          :weight 'bold :background 'unspecified)
         (deus-set-face 'dirvish-hl-line :inherit nil :background selection :extend t)
         (deus-set-face 'dirvish-hl-line-inactive :inherit nil :background bg-dim :extend t)
         (dolist (face '(dirvish-file-size dirvish-file-time))
@@ -743,7 +773,7 @@ both halves stay hollow with a center divider and transparent background."
           (lambda ()
             (dolist (feature '(org markdown-mode nov dirvish dirvish-widgets
                                corfu corfu-popupinfo marginalia which-key eldoc-box
-                               csv-mode))
+                               csv-mode avy ace-window iedit iedit-lib wgrep))
               (with-eval-after-load feature
                 (deus-quiet-faces)))))
 
@@ -985,9 +1015,11 @@ terminal's own background, so it gets the theme's for the derivation."
   (pulsar-iterations 8)
   (pulsar-face 'deus-pulse)
   :config
-  (dolist (command '(ace-window avy-goto-char-timer avy-goto-line
+  (dolist (command '(ace-window avy-goto-char-timer avy-goto-line avy-resume
                      windmove-left windmove-right windmove-up windmove-down
                      other-window deus-window-previous
+                     better-jumper-jump-backward better-jumper-jump-forward
+                     goto-last-change
                      xref-find-definitions xref-go-back consult-line
                      consult-imenu consult-ripgrep))
     (add-to-list 'pulsar-pulse-functions command))

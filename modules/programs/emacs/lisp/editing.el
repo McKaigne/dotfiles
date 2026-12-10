@@ -231,10 +231,35 @@ The pair may sit one space away from the selection on both sides."
           (t (user-error "Selection is not inside or around a pair")))))
 
 (defun deus-surround-everywhere (function)
-  "Call FUNCTION on the selection, then on every beacon selection."
-  (funcall function)
-  (when (bound-and-true-p meow-beacon-mode)
-    (meow--beacon-apply-command (lambda () (interactive) (funcall function)))))
+  "Call FUNCTION on the selection, across `iedit' occurrences or Beacon cursors."
+  (if (and (bound-and-true-p iedit-mode)
+           (bound-and-true-p iedit-occurrences-overlays))
+      (let ((iedit-updating t)
+            (orig-ov (iedit-find-current-occurrence-overlay))
+            (was-active (region-active-p))
+            (forward (>= (point) (or (mark t) (point))))
+            (ovs (sort (copy-sequence iedit-occurrences-overlays)
+                       (lambda (a b) (> (overlay-start a) (overlay-start b))))))
+        (dolist (ov ovs)
+          (when (overlay-buffer ov)
+            (set-mark (overlay-start ov))
+            (goto-char (overlay-end ov))
+            (activate-mark)
+            (funcall function)
+            (when (overlay-buffer ov)
+              (move-overlay ov (region-beginning) (region-end)))))
+        (if (and orig-ov (overlay-buffer orig-ov))
+            (progn
+              (if forward
+                  (progn (set-mark (overlay-start orig-ov))
+                         (goto-char (overlay-end orig-ov)))
+                (set-mark (overlay-end orig-ov))
+                (goto-char (overlay-start orig-ov)))
+              (if was-active (activate-mark) (deactivate-mark)))
+          (deactivate-mark)))
+    (funcall function)
+    (when (bound-and-true-p meow-beacon-mode)
+      (meow--beacon-apply-command (lambda () (interactive) (funcall function))))))
 
 (defun deus-surround-insert (strings)
   "Wrap the selection in STRINGS, (OPEN . CLOSE), keeping it selected."
@@ -321,7 +346,7 @@ wrap in a tag, a function call or bold markup."
   "Display Meow's search count at POS as a quiet gray superscript/subscript fraction."
   (goto-char pos)
   (goto-char (line-end-position))
-  (let ((tag (format " %s⁄%s"
+  (let ((tag (format " %s╱%s"
                      (deus-meow-map-digits idx deus-meow-superscript-digits)
                      (deus-meow-map-digits cnt deus-meow-subscript-digits))))
     (if (= (point) (point-max))
@@ -426,6 +451,155 @@ wrap in a tag, a function call or bold markup."
 (use-package move-text
   :commands (move-text-up move-text-down))
 
+;;; Avy remote actions (Karthinks-style dispatch without leaving point)
+(defun deus-avy-action-embark (pt)
+  "Run `embark-act' on the target at PT, preserving window unless action switched buffers."
+  (let* ((orig-win (cdr (ring-ref avy-ring 0)))
+         (orig-buf (and (window-live-p orig-win) (window-buffer orig-win))))
+    (unwind-protect
+        (save-excursion
+          (goto-char pt)
+          (embark-act))
+      (when (and (window-live-p orig-win)
+                 (eq (window-buffer (selected-window)) orig-buf))
+        (select-window orig-win))))
+  t)
+
+(defun deus-avy-action-copy-sexp (pt)
+  "Copy the sexp or symbol at PT to the kill ring without moving point."
+  (save-excursion
+    (goto-char pt)
+    (let ((bounds (or (bounds-of-thing-at-point 'sexp)
+                      (bounds-of-thing-at-point 'symbol))))
+      (when bounds
+        (kill-ring-save (car bounds) (cdr bounds))
+        (message "Copied %s" (buffer-substring-no-properties (car bounds) (cdr bounds))))))
+  (select-window (cdr (ring-ref avy-ring 0)))
+  t)
+
+(defun deus-avy-action-teleport-sexp (pt)
+  "Move the sexp or symbol at PT directly to point, replacing any active selection."
+  (let (text)
+    (save-excursion
+      (goto-char pt)
+      (let ((bounds (or (bounds-of-thing-at-point 'sexp)
+                        (bounds-of-thing-at-point 'symbol))))
+        (when bounds
+          (setq text (delete-and-extract-region (car bounds) (cdr bounds))))))
+    (select-window (cdr (ring-ref avy-ring 0)))
+    (when text
+      (when (region-active-p)
+        (delete-region (region-beginning) (region-end)))
+      (insert text)))
+  t)
+
+(defun deus-avy-action-kill-sexp (pt)
+  "Kill the sexp or symbol at PT without moving point."
+  (save-excursion
+    (goto-char pt)
+    (let ((bounds (or (bounds-of-thing-at-point 'sexp)
+                      (bounds-of-thing-at-point 'symbol))))
+      (when bounds
+        (kill-region (car bounds) (cdr bounds)))))
+  (select-window (cdr (ring-ref avy-ring 0)))
+  t)
+
+(defun deus-avy-action-kill-line (pt)
+  "Kill the whole line at PT without moving point."
+  (save-excursion
+    (goto-char pt)
+    (kill-whole-line))
+  (select-window (cdr (ring-ref avy-ring 0)))
+  t)
+
+(defun deus-avy-action-mark (pt)
+  "Mark the target at PT as an active Meow selection."
+  (avy-action-mark pt)
+  (when (region-active-p)
+    (setq meow--selection (meow--make-selection '(expand . char)
+                                                (region-beginning)
+                                                (region-end))))
+  t)
+
+(use-package avy
+  :commands (avy-goto-char-timer avy-goto-line avy-resume)
+  :custom
+  (avy-keys '(?a ?s ?d ?f ?g ?h ?j ?k ?l))
+  (avy-all-windows t)
+  (avy-background t)
+  (avy-timeout-seconds 0.35)
+  (avy-dispatch-alist
+   '((?. . deus-avy-action-embark)
+     (?y . avy-action-yank)
+     (?w . deus-avy-action-copy-sexp)
+     (?t . deus-avy-action-teleport-sexp)
+     (?x . deus-avy-action-kill-sexp)
+     (?X . deus-avy-action-kill-line)
+     (?m . deus-avy-action-mark))))
+
+(defun deus-expreg-expand ()
+  "Expand selection by tree-sitter AST node, syncing with Meow and Beacon."
+  (interactive)
+  (expreg-expand)
+  (when (region-active-p)
+    (setq meow--selection (meow--make-selection '(expand . char) (region-beginning) (region-end))))
+  (when (bound-and-true-p meow-beacon-mode)
+    (meow--beacon-apply-command #'expreg-expand)))
+
+(defun deus-expreg-contract ()
+  "Contract selection by tree-sitter AST node, syncing with Meow and Beacon."
+  (interactive)
+  (expreg-contract)
+  (if (region-active-p)
+      (setq meow--selection (meow--make-selection '(expand . char) (region-beginning) (region-end)))
+    (setq meow--selection nil))
+  (when (bound-and-true-p meow-beacon-mode)
+    (meow--beacon-apply-command #'expreg-contract)))
+
+(use-package expreg
+  :commands (expreg-expand expreg-contract))
+
+(defun deus-iedit-dwim (&optional arg)
+  "Toggle `iedit-mode', exiting Meow Beacon first to avoid double edits.
+With prefix ARG, restrict occurrences to the current defun."
+  (interactive "P")
+  (when (bound-and-true-p meow-beacon-mode)
+    (meow-beacon-mode -1))
+  (if arg
+      (iedit-mode 0)
+    (call-interactively #'iedit-mode)))
+
+(defun deus-iedit-defun ()
+  "Start `iedit-mode' restricted to the current defun."
+  (interactive)
+  (deus-iedit-dwim t))
+
+(use-package iedit
+  :commands (iedit-mode deus-iedit-dwim deus-iedit-defun)
+  :custom
+  (iedit-toggle-key-default nil))
+
+(use-package goto-last-change
+  :commands (goto-last-change goto-last-change-reverse))
+
+(use-package better-jumper
+  :demand t
+  :custom
+  (better-jumper-context 'window)
+  (better-jumper-use-evil-jump-advice nil)
+  :config
+  (defun deus-better-jumper-set (&rest _)
+    "Record point in `better-jumper' before a major jump."
+    (unless (minibufferp)
+      (better-jumper-set-jump)))
+  (dolist (fn '(xref-find-definitions xref-find-references
+                consult-ripgrep consult-line consult-imenu consult-outline
+                avy-goto-char-timer avy-goto-line
+                meow-visit meow-search meow-goto-line
+                beginning-of-buffer end-of-buffer))
+    (advice-add fn :before #'deus-better-jumper-set))
+  (better-jumper-mode 1))
+
 (use-package which-key
   :demand t
   :custom
@@ -470,9 +644,10 @@ wrap in a tag, a function call or bold markup."
     (meow-insert-exit)))
 
 (defun deus-escape-normal ()
-  "Cancel the selection, or close the documentation popup or the bottom popup."
+  "Cancel the selection, exit `iedit-mode', or close popups."
   (interactive)
   (cond ((region-active-p) (meow-cancel-selection))
+        ((bound-and-true-p iedit-mode) (iedit-mode -1))
         ((and (fboundp 'eldoc-box-quit-frame)
               (bound-and-true-p eldoc-box--frame)
               (frame-visible-p eldoc-box--frame))

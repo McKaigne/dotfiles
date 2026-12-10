@@ -347,8 +347,13 @@
           yasnippet-snippets
           avy
           ace-window
+          better-jumper
+          expreg
+          goto-last-change
+          iedit
           vundo
           undo-fu-session
+          wgrep
           helpful
           jinx
           apheleia
