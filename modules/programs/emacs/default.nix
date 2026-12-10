@@ -436,6 +436,7 @@
           org
           org-appear
           org-modern
+          valign
           org-fragtog
           auctex
           cdlatex

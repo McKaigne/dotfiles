@@ -295,6 +295,9 @@ wrap in a tag, a function call or bold markup."
 (defconst deus-meow-superscript-digits "⁰¹²³⁴⁵⁶⁷⁸⁹"
   "Superscript digit glyphs indexed 0..9 for quiet Meow expand hints.")
 
+(defconst deus-meow-subscript-digits "₀₁₂₃₄₅₆₇₈₉"
+  "Subscript digit glyphs indexed 0..9 for quiet Meow indicators.")
+
 (defun deus-meow-superscript-hints (&rest _)
   "Replace ASCII digit hint overlays in `meow--expand-overlays' with superscripts."
   (dolist (ov meow--expand-overlays)
@@ -308,6 +311,26 @@ wrap in a tag, a function call or bold markup."
              (sup (propertize (string (aref deus-meow-superscript-digits (- ch ?0)))
                               'face face)))
         (overlay-put ov 'display (concat sup rest))))))
+
+(defun deus-meow-map-digits (n table)
+  "Format non-negative integer N using digit glyph TABLE."
+  (apply #'string (mapcar (lambda (ch) (aref table (- ch ?0)))
+                          (number-to-string n))))
+
+(defun deus-meow-show-indicator (pos idx cnt)
+  "Display Meow's search count at POS as a quiet gray superscript/subscript fraction."
+  (goto-char pos)
+  (goto-char (line-end-position))
+  (let ((tag (format " %s⁄%s"
+                     (deus-meow-map-digits idx deus-meow-superscript-digits)
+                     (deus-meow-map-digits cnt deus-meow-subscript-digits))))
+    (if (= (point) (point-max))
+        (let ((ov (make-overlay (point) (point))))
+          (overlay-put ov 'after-string (propertize tag 'face 'meow-search-indicator))
+          (setq meow--search-indicator-overlay ov))
+      (let ((ov (make-overlay (point) (1+ (point)))))
+        (overlay-put ov 'display (propertize (concat tag "\n") 'face 'meow-search-indicator))
+        (setq meow--search-indicator-overlay ov)))))
 
 (use-package meow
   :demand t
@@ -350,6 +373,7 @@ wrap in a tag, a function call or bold markup."
   (meow-thing-register 'angle '(pair ("<") (">")) '(pair ("<") (">")))
   (add-to-list 'meow-char-thing-table '(?< . angle))
   (advice-add 'meow--highlight-num-positions-1 :after #'deus-meow-superscript-hints)
+  (advice-add 'meow--show-indicator :override #'deus-meow-show-indicator)
   (meow-global-mode 1)
   (setq-default cursor-in-non-selected-windows 'hollow)
   (deus-quiet-faces))
@@ -392,23 +416,6 @@ wrap in a tag, a function call or bold markup."
 (electric-pair-mode 1)
 (delete-selection-mode 1)
 (global-so-long-mode 1)
-
-(defconst deus-meow-superscript-digits "⁰¹²³⁴⁵⁶⁷⁸⁹"
-  "Superscript digit glyphs indexed 0..9 for quiet Meow expand hints.")
-
-(defun deus-meow-superscript-hints (&rest _)
-  "Replace ASCII digit hint overlays in `meow--expand-overlays' with superscripts."
-  (dolist (ov meow--expand-overlays)
-    (when-let* ((disp (overlay-get ov 'display))
-                ((stringp disp))
-                ((> (length disp) 0))
-                (ch (aref disp 0))
-                ((<= ?0 ch ?9)))
-      (let* ((face (get-text-property 0 'face disp))
-             (rest (substring disp 1))
-             (sup (propertize (string (aref deus-meow-superscript-digits (- ch ?0)))
-                              'face face)))
-        (overlay-put ov 'display (concat sup rest))))))
 
 (use-package meow-tree-sitter
   :after meow
@@ -511,10 +518,35 @@ wrap in a tag, a function call or bold markup."
         ((bound-and-true-p outline-minor-mode) (ignore-errors (outline-cycle)))
         ((bound-and-true-p hs-minor-mode) (hs-toggle-hiding))))
 
-(defun deus-fold-toggle-all ()
-  "Toggle all folds in the current buffer according to the active mode."
+(defun deus-fold-close ()
+  "Close the fold at point according to the active mode."
   (interactive)
-  (cond ((derived-mode-p 'org-mode) (org-shifttab))
+  (cond ((derived-mode-p 'org-mode) (org-fold-hide-subtree))
+        ((derived-mode-p 'markdown-mode 'gfm-mode) (markdown-hide-subtree))
+        ((and (bound-and-true-p treesit-fold-mode) (treesit-fold-ready-p))
+         (unless (treesit-fold-close)
+           (when (bound-and-true-p outline-minor-mode)
+             (ignore-errors (outline-hide-subtree)))))
+        ((bound-and-true-p outline-minor-mode) (ignore-errors (outline-hide-subtree)))
+        ((bound-and-true-p hs-minor-mode) (hs-hide-block))))
+
+(defun deus-fold-open ()
+  "Open the fold at point according to the active mode."
+  (interactive)
+  (cond ((derived-mode-p 'org-mode) (org-fold-show-subtree))
+        ((derived-mode-p 'markdown-mode 'gfm-mode) (markdown-show-subtree))
+        ((and (bound-and-true-p treesit-fold-mode) (treesit-fold-ready-p))
+         (unless (treesit-fold-open)
+           (when (bound-and-true-p outline-minor-mode)
+             (ignore-errors (outline-show-subtree)))))
+        ((bound-and-true-p outline-minor-mode) (ignore-errors (outline-show-subtree)))
+        ((bound-and-true-p hs-minor-mode) (hs-show-block))))
+
+(defun deus-fold-toggle-all ()
+  "Toggle all folds in the current buffer, or step back a cell in an Org table."
+  (interactive)
+  (cond ((derived-mode-p 'org-mode)
+         (if (org-at-table-p) (org-table-previous-field) (org-shifttab)))
         ((derived-mode-p 'markdown-mode 'gfm-mode) (markdown-shifttab))
         ((and (bound-and-true-p treesit-fold-mode) (treesit-fold-ready-p))
          (if (treesit-fold--overlays-in 'invisible 'treesit-fold)
@@ -578,20 +610,16 @@ wrap in a tag, a function call or bold markup."
       (setq deactivate-mark nil))))
 
 (defun deus-indent-right ()
-  "Demote Org heading/item, or indent selection/line by `tab-width'."
+  "Move Org heading/item/table column right, or indent by `tab-width'."
   (interactive)
-  (if (and (not (use-region-p))
-           (derived-mode-p 'org-mode)
-           (or (org-at-heading-p) (org-at-item-p)))
+  (if (and (not (use-region-p)) (deus-org-structural-p))
       (org-metaright)
     (deus-indent-shift tab-width)))
 
 (defun deus-indent-left ()
-  "Promote Org heading/item, or dedent selection/line by `tab-width'."
+  "Move Org heading/item/table column left, or dedent by `tab-width'."
   (interactive)
-  (if (and (not (use-region-p))
-           (derived-mode-p 'org-mode)
-           (or (org-at-heading-p) (org-at-item-p)))
+  (if (and (not (use-region-p)) (deus-org-structural-p))
       (org-metaleft)
     (deus-indent-shift (- tab-width))))
 

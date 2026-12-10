@@ -74,8 +74,8 @@ grep and xref results, diagnostics, documentation, ~*Messages*~, ~*Warnings*~
 and backtraces open in one popup along the bottom (30% of the frame). ~q~ or
 ~Esc~ closes it.
 
-Prompts float at the top center of the frame, 60% of its width. ~M-:~ still
-asks in the bottom line, where messages also appear.
+Prompts open at the top of the frame via Vertico. ~M-:~ asks in the echo area,
+where messages also appear.
 
 ~SPC p c~ offers the last command used in the project, or else one chosen from
 its build files: CMake (~cmake --build build~, configuring first when ~build/~
@@ -89,10 +89,11 @@ realigns a table, runs a code block, jumps between a footnote and its
 definition, follows a timestamp or updates a progress cookie. Anywhere else, and
 in insert state, it inserts a newline.
 
-Org files use the same full-width monospace layout as code buffers, with
-~org-modern~ fold indicators (~◉~ / ~◯~ on level 1, ~│~ / ~└~ on nested
+Org buffers use ~IBM Plex Sans~ for headings and body prose, paired with
+~Lilex~ for code blocks, inline ~code~, and pixel-aligned tables (~valign~),
+with ~org-modern~ fold indicators (~◉~ / ~◯~ on level 1, ~│~ / ~└~ on nested
 headings) and ~...~ ellipses. ~TAB~ toggles the current subtree (~S-TAB~ cycles
-the whole file).
+the whole file, or moves back a cell inside tables; ~>~ / ~<~ move columns).
 
 ~SPC n c~ opens a month calendar below the current window with the selected
 day's agenda beside it; busier days are shaded. The arrow keys move by day, ~t~
@@ -150,6 +151,8 @@ Escape to the program. ~C-.~ stays with DeusEmachina.
 | ~SPC i~ | +insert | |
 | ~SPC j~ | jump to characters | ~avy-goto-char-timer~ |
 | ~SPC J~ | jump to line | ~avy-goto-line~ |
+| ~SPC k~ | embark act | ~embark-act~ |
+| ~SPC K~ | embark dwim | ~embark-dwim~ |
 | ~SPC l~ | +code | |
 | ~SPC n~ | +notes | |
 | ~SPC o~ | +open | |
@@ -176,12 +179,16 @@ Escape to the program. ~C-.~ stays with DeusEmachina.
 | ~SPC A c~ | compose prompt | ~agent-shell-prompt-compose~ |
 | ~SPC A d~ | send context | ~agent-shell-send-dwim~ |
 | ~SPC A f~ | send file | ~agent-shell-send-file~ |
+| ~SPC A g~ | gptel chat | ~gptel~ |
+| ~SPC A G~ | gptel menu | ~gptel-menu~ |
 | ~SPC A k~ | interrupt | ~agent-shell-interrupt~ |
 | ~SPC A m~ | switch model | ~agent-shell-set-session-model~ |
 | ~SPC A M~ | switch mode | ~agent-shell-set-session-mode~ |
 | ~SPC A r~ | send region | ~agent-shell-send-region~ |
+| ~SPC A s~ | gptel send | ~gptel-send~ |
 | ~SPC A t~ | toggle agent shell | ~agent-shell-toggle~ |
 | ~SPC A T~ | thinking level | ~agent-shell-set-session-thought-level~ |
+| ~SPC A w~ | gptel rewrite | ~gptel-rewrite~ |
 
 ** ~SPC b~ buffer
 
@@ -214,6 +221,7 @@ Escape to the program. ~C-.~ stays with DeusEmachina.
 | ~SPC e L~ | project errors | ~flymake-show-project-diagnostics~ |
 | ~SPC e n~ | next error | ~flymake-goto-next-error~ |
 | ~SPC e p~ | previous error | ~flymake-goto-prev-error~ |
+| ~SPC e s~ | search errors | ~consult-flymake~ |
 
 ** ~SPC f~ file
 
@@ -231,6 +239,7 @@ Escape to the program. ~C-.~ stays with DeusEmachina.
 | ~SPC f l~ | locate file | ~consult-locate~ |
 | ~SPC f p~ | find file in config | ~deus-find-in-config~ |
 | ~SPC f P~ | browse config | ~deus-browse-config~ |
+| ~SPC f q~ | quick access directory | ~dirvish-quick-access~ |
 | ~SPC f r~ | recent files | ~consult-recent-file~ |
 | ~SPC f R~ | rename/move file | ~rename-visited-file~ |
 | ~SPC f s~ | save file | ~save-buffer~ |
@@ -273,7 +282,22 @@ Escape to the program. ~C-.~ stays with DeusEmachina.
 | ~SPC l r~ | rename | ~eglot-rename~ |
 | ~SPC l t~ | find type definition | ~eglot-find-typeDefinition~ |
 | ~SPC l w~ | delete trailing whitespace | ~delete-trailing-whitespace~ |
-| ~SPC l x~ | debug | ~dape~ |
+| ~SPC l x~ | +debug | |
+
+*** ~SPC l x~ debug
+
+| Key | Action | Command |
+|-----+--------+---------|
+| ~SPC l x b~ | toggle breakpoint | ~dape-breakpoint-toggle~ |
+| ~SPC l x B~ | remove all breakpoints | ~dape-breakpoint-remove-all~ |
+| ~SPC l x c~ | continue | ~dape-continue~ |
+| ~SPC l x i~ | step in | ~dape-step-in~ |
+| ~SPC l x n~ | next line | ~dape-next~ |
+| ~SPC l x o~ | step out | ~dape-step-out~ |
+| ~SPC l x q~ | quit debugger | ~dape-quit~ |
+| ~SPC l x r~ | restart | ~dape-restart~ |
+| ~SPC l x w~ | watch expression | ~dape-watch-dwim~ |
+| ~SPC l x x~ | start dape | ~dape~ |
 
 ** ~SPC n~ notes
 
@@ -283,15 +307,37 @@ Escape to the program. ~C-.~ stays with DeusEmachina.
 | ~SPC n c~ | calendar | ~nano-agenda~ |
 | ~SPC n d~ | today's daily note | ~org-roam-dailies-goto-today~ |
 | ~SPC n D~ | daily note for a date | ~org-roam-dailies-goto-date~ |
+| ~SPC n e~ | export | ~org-export-dispatch~ |
 | ~SPC n f~ | find or create note | ~org-roam-node-find~ |
 | ~SPC n g~ | note graph | ~org-roam-ui-open~ |
 | ~SPC n i~ | insert note link | ~org-roam-node-insert~ |
+| ~SPC n I~ | toggle inline images | ~org-toggle-inline-images~ |
 | ~SPC n l~ | backlinks | ~org-roam-buffer-toggle~ |
+| ~SPC n L~ | toggle LaTeX preview | ~org-latex-preview~ |
 | ~SPC n n~ | capture to inbox | ~deus-capture~ |
 | ~SPC n p~ | process inbox item | ~deus-process-item~ |
 | ~SPC n r~ | weekly review | ~deus-weekly-review~ |
 | ~SPC n s~ | search notes | ~deus-notes-search~ |
+| ~SPC n t~ | table | /menu below/ |
+| ~SPC n T~ | tangle code blocks | ~org-babel-tangle~ |
 | ~SPC n w~ | writing | /menu below/ |
+
+** ~SPC n t~ table
+
+| Key | Action | Command |
+|-----+--------+---------|
+| ~SPC n t -~ | insert hline | ~org-table-insert-hline~ |
+| ~SPC n t =~ | recalculate | ~org-table-recalculate~ |
+| ~SPC n t a~ | align table | ~org-table-align~ |
+| ~SPC n t c~ | create/convert table | ~org-table-create-or-convert-from-region~ |
+| ~SPC n t D~ | delete column | ~org-table-delete-column~ |
+| ~SPC n t e~ | export table | ~org-table-export~ |
+| ~SPC n t f~ | edit formulas | ~org-table-edit-formulas~ |
+| ~SPC n t i~ | insert column | ~org-table-insert-column~ |
+| ~SPC n t r~ | insert row | ~org-table-insert-row~ |
+| ~SPC n t R~ | delete row | ~org-table-kill-row~ |
+| ~SPC n t s~ | sort lines | ~org-table-sort-lines~ |
+| ~SPC n t w~ | wrap region | ~org-table-wrap-region~ |
 
 ** ~SPC n w~ writing
 
@@ -324,12 +370,18 @@ Compile saves the novel's buffers, joins its chapters in order into ~manuscript.
 | ~SPC o a~ | agenda | ~deus-agenda~ |
 | ~SPC o b~ | default browser | ~browse-url-of-file~ |
 | ~SPC o c~ | calendar | ~nano-agenda~ |
+| ~SPC o d~ | docker | ~docker~ |
+| ~SPC o e~ | file explorer (3-pane) | ~dirvish~ |
 | ~SPC o f~ | new frame | ~make-frame~ |
 | ~SPC o F~ | select frame | ~select-frame-by-name~ |
+| ~SPC o h~ | dashboard | ~deus-open-dashboard~ |
+| ~SPC o k~ | keybindings guide | ~deus-open-keybindings~ |
 | ~SPC o m~ | markdown preview | ~deus-markdown-preview~ |
 | ~SPC o p~ | project sidebar | ~dirvish-side~ |
+| ~SPC o s~ | eshell | ~eshell~ |
 | ~SPC o t~ | toggle terminal popup | ~deus-terminal-toggle~ |
 | ~SPC o T~ | terminal here | ~deus-terminal-here~ |
+| ~SPC o w~ | web browser (eww) | ~eww~ |
 
 ** ~SPC p~ project
 
@@ -384,6 +436,8 @@ Compile saves the novel's buffers, joins its chapters in order into ~manuscript.
 | ~SPC s d~ | search directory | ~deus-search-directory~ |
 | ~SPC s D~ | search other directory | ~deus-search-other-directory~ |
 | ~SPC s e~ | search config | ~deus-search-config~ |
+| ~SPC s f~ | find files | ~consult-fd~ |
+| ~SPC s h~ | jump to heading/outline | ~consult-outline~ |
 | ~SPC s i~ | jump to symbol | ~consult-imenu~ |
 | ~SPC s I~ | jump to symbol in buffers | ~consult-imenu-multi~ |
 | ~SPC s j~ | jump list | ~consult-global-mark~ |
@@ -394,6 +448,7 @@ Compile saves the novel's buffers, joins its chapters in order into ~manuscript.
 | ~SPC s p~ | search project | ~consult-ripgrep~ |
 | ~SPC s P~ | search other project | ~deus-search-other-project~ |
 | ~SPC s r~ | jump to mark | ~consult-mark~ |
+| ~SPC s R~ | query replace | ~query-replace~ |
 | ~SPC s s~ | search buffer | ~consult-line~ |
 | ~SPC s S~ | search buffer for symbol | ~deus-search-buffer-symbol~ |
 | ~SPC s t~ | dictionary | ~dictionary-lookup-definition~ |
@@ -404,12 +459,14 @@ Compile saves the novel's buffers, joins its chapters in order into ~manuscript.
 |-----+--------+---------|
 | ~SPC t +~ | zoom in | ~text-scale-increase~ |
 | ~SPC t -~ | zoom out | ~text-scale-decrease~ |
+| ~SPC t a~ | table alignment (valign) | ~valign-mode~ |
 | ~SPC t b~ | big text | ~global-text-scale-adjust~ |
 | ~SPC t c~ | fill column indicator | ~global-display-fill-column-indicator-mode~ |
 | ~SPC t d~ | git gutter | ~diff-hl-mode~ |
 | ~SPC t f~ | flymake | ~flymake-mode~ |
 | ~SPC t F~ | fullscreen | ~toggle-frame-fullscreen~ |
 | ~SPC t g~ | pulse on jumps | ~pulsar-global-mode~ |
+| ~SPC t h~ | inlay hints | ~eglot-inlay-hints-mode~ |
 | ~SPC t i~ | indent guides | ~indent-bars-mode~ |
 | ~SPC t I~ | indent with tabs | ~indent-tabs-mode~ |
 | ~SPC t l~ | line numbers | ~display-line-numbers-mode~ |
@@ -419,6 +476,7 @@ Compile saves the novel's buffers, joins its chapters in order into ~manuscript.
 | ~SPC t s~ | spell checker | ~jinx-mode~ |
 | ~SPC t v~ | visible mode | ~visible-mode~ |
 | ~SPC t w~ | soft line wrapping | ~visual-line-mode~ |
+| ~SPC t W~ | whitespace | ~whitespace-mode~ |
 | ~SPC t z~ | focus section | ~logos-focus-mode~ |
 
 ** ~SPC v~ git
@@ -438,15 +496,19 @@ Compile saves the novel's buffers, joins its chapters in order into ~manuscript.
 | ~SPC v F~ | fetch | ~magit-fetch~ |
 | ~SPC v g~ | status | ~magit-status~ |
 | ~SPC v G~ | status here | ~magit-status-here~ |
+| ~SPC v h~ | file history | ~git-timemachine~ |
+| ~SPC v H~ | show hunk | ~diff-hl-show-hunk~ |
 | ~SPC v l~ | +list | |
 | ~SPC v L~ | file log | ~magit-log-buffer-file~ |
 | ~SPC v p~ | push | ~magit-push~ |
+| ~SPC v P~ | pull | ~magit-pull~ |
 | ~SPC v r~ | revert hunk | ~diff-hl-revert-hunk~ |
 | ~SPC v R~ | revert file | ~vc-revert~ |
 | ~SPC v s~ | stage hunk | ~diff-hl-stage-current-hunk~ |
 | ~SPC v S~ | stage file | ~magit-file-stage~ |
 | ~SPC v t~ | list todos | ~magit-todos-list~ |
 | ~SPC v U~ | unstage file | ~magit-file-unstage~ |
+| ~SPC v z~ | stash | ~magit-stash~ |
 
 ** ~SPC v c~ create
 
@@ -497,11 +559,15 @@ Compile saves the novel's buffers, joins its chapters in order into ~manuscript.
 | ~SPC w v~ | split right | ~split-window-right~ |
 | ~SPC w w~ | ace window | ~ace-window~ |
 | ~SPC w W~ | previous window | ~deus-window-previous~ |
+| ~SPC w x~ | close popups | ~deus-close-popups~ |
 
 ** ~SPC z~ folds
 
 | Key | Action | Command |
 |-----+--------+---------|
-| ~SPC z c~ | close all folds | ~treesit-fold-close-all~ |
-| ~SPC z o~ | open all folds | ~treesit-fold-open-all~ |
-| ~SPC z z~ | toggle fold | ~treesit-fold-toggle~ |
+| ~SPC z a~ | toggle fold | ~deus-fold-toggle~ |
+| ~SPC z c~ | close fold | ~deus-fold-close~ |
+| ~SPC z M~ | close all folds | ~deus-fold-close-all~ |
+| ~SPC z o~ | open fold | ~deus-fold-open~ |
+| ~SPC z R~ | open all folds | ~deus-fold-open-all~ |
+| ~SPC z z~ | toggle fold | ~deus-fold-toggle~ |

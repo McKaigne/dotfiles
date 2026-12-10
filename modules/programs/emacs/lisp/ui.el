@@ -574,7 +574,9 @@ both halves stay hollow with a center divider and transparent background."
             (blue-warmer (or (modus-themes-get-color-value 'blue-warmer) salient))
             (yellow-warmer (or (modus-themes-get-color-value 'yellow-warmer) popout))
             (cyan-cooler (or (modus-themes-get-color-value 'cyan-cooler) salient))
+            (magenta-cooler (or (modus-themes-get-color-value 'magenta-cooler) salient))
             (magenta-warmer (or (modus-themes-get-color-value 'magenta-warmer) popout))
+            (bg-lavender (or (modus-themes-get-color-value 'bg-lavender) selection))
             (bg-blue-intense (or (modus-themes-get-color-value 'bg-blue-intense) selection))
             (bg-blue-subtle (or (modus-themes-get-color-value 'bg-blue-subtle) selection))
             (bg-hover (or (modus-themes-get-color-value 'bg-hover) selection)))
@@ -583,7 +585,7 @@ both halves stay hollow with a center divider and transparent background."
                        :background bg-dim :foreground text)
         (deus-set-face 'corfu-popupinfo :inherit 'corfu-default :family deus-font
                        :weight 'regular :slant 'normal :background bg-dim
-                       :foreground text :height 0.92)
+                       :foreground text :height 1.0)
         (deus-set-face 'corfu-bar :background fg-dim)
         (deus-set-face 'corfu-annotations :inherit nil :family deus-font
                        :foreground annot :slant 'normal)
@@ -606,10 +608,12 @@ both halves stay hollow with a center divider and transparent background."
                                meow-motion-cursor
                                meow-keypad-cursor))
           (deus-set-face cursor-face :background text))
-        (deus-set-face 'meow-beacon-fake-cursor :inherit nil :background yellow-warmer
+        (deus-set-face 'secondary-selection :inherit nil :background bg-dim
+                          :foreground 'unspecified :extend nil)
+        (deus-set-face 'meow-beacon-fake-cursor :inherit nil :background magenta-cooler
                           :foreground bg-main :weight 'bold :extend nil)
-        (deus-set-face 'meow-beacon-fake-selection :inherit nil :background selection
-                          :foreground text)
+        (deus-set-face 'meow-beacon-fake-selection :inherit nil :background bg-lavender
+                          :foreground text :box (list :line-width '(-1 . -1) :color magenta-cooler))
         (dolist (face '(meow-position-highlight-number
                         meow-position-highlight-number-1
                         meow-position-highlight-reverse-number-1))
@@ -630,9 +634,9 @@ both halves stay hollow with a center divider and transparent background."
         (deus-set-face 'meow-region-cursor-3 :inherit nil :background bg-blue-subtle
                           :foreground text)
         (deus-set-face 'meow-search-highlight :inherit nil :background bg-hover
-                          :foreground text :weight 'bold)
-        (deus-set-face 'meow-search-indicator :inherit nil :foreground cyan-cooler
-                          :weight 'bold)
+                          :foreground 'unspecified :weight 'unspecified)
+        (deus-set-face 'meow-search-indicator :inherit nil :family deus-font
+                          :foreground fg-dim :weight 'regular)
         (deus-set-face 'meow-cheatsheet-highlight :inherit 'meow-cheatsheet-command
                           :foreground blue-cooler :weight 'bold)
         (deus-set-face 'meow-keypad-cannot-display :inherit 'deus-faded
@@ -738,8 +742,8 @@ both halves stay hollow with a center divider and transparent background."
 (add-hook 'after-init-hook
           (lambda ()
             (dolist (feature '(org markdown-mode nov dirvish dirvish-widgets
-                               corfu marginalia which-key eldoc-box
-                               completion-preview csv-mode))
+                               corfu corfu-popupinfo marginalia which-key eldoc-box
+                               csv-mode))
               (with-eval-after-load feature
                 (deus-quiet-faces)))))
 

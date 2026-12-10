@@ -84,6 +84,7 @@
 
 (use-package corfu
   :demand t
+  :bind ("M-/" . completion-at-point)
   :custom
   (corfu-auto t)
   (corfu-auto-delay 0.2)
@@ -94,10 +95,16 @@
   (corfu-preselect 'valid)
   (corfu-preview-current nil)
   (corfu-on-exact-match nil)
+  (corfu-left-margin-width 0.5)
+  (corfu-right-margin-width 1.0)
   (corfu-border-width 1)
   (global-corfu-modes '((not erc-mode circe-mode help-mode gud-mode) t))
   :config
   (keymap-set corfu-map "<escape>" #'deus-escape-insert)
+  (keymap-set corfu-map "TAB" #'corfu-next)
+  (keymap-set corfu-map "<tab>" #'corfu-next)
+  (keymap-set corfu-map "S-TAB" #'corfu-previous)
+  (keymap-set corfu-map "<backtab>" #'corfu-previous)
   (defun deus-corfu-move-to-minibuffer ()
     "Move the active Corfu completion list into the minibuffer."
     (interactive)
@@ -112,10 +119,23 @@
   (setq corfu--gtk-resize-child-frames 'resize-mode)
   (setf (alist-get 'inhibit-double-buffering corfu--frame-parameters) nil
         (alist-get 'alpha-background corfu--frame-parameters) deus-popup-alpha
-        (alist-get 'left-fringe corfu--frame-parameters) 0
-        (alist-get 'right-fringe corfu--frame-parameters) 0
         (alist-get 'internal-border-width corfu--frame-parameters) 1
         (alist-get 'child-frame-border-width corfu--frame-parameters) 1)
+  (defun deus-corfu-pad-width (res)
+    "Add 2 columns of width headroom for wide Nerd Font icons."
+    (pcase-let ((`(,pw ,width ,lines) res))
+      (let ((padded (min (+ width 2) corfu-max-width (- (frame-width) 4))))
+        (setq corfu--width padded)
+        (list pw padded lines))))
+  (defun deus-corfu-match-fringe (frame)
+    "Keep Corfu child frame fringes blended into `corfu-default'."
+    (when (frame-live-p frame)
+      (let ((bg (face-attribute 'corfu-default :background nil 'default)))
+        (unless (equal (face-attribute 'fringe :background frame 'default) bg)
+          (set-face-background 'fringe bg frame))))
+    frame)
+  (advice-add 'corfu--format-candidates :filter-return #'deus-corfu-pad-width)
+  (advice-add 'corfu--make-frame :filter-return #'deus-corfu-match-fringe)
   (global-corfu-mode 1))
 
 (use-package corfu-history
@@ -126,19 +146,48 @@
   (with-eval-after-load 'savehist
     (add-to-list 'savehist-additional-variables 'corfu-history)))
 
+(defun deus-corfu-popupinfo-area (ps)
+  "Place the info popup flush beside `corfu--frame' with identical outer height.
+PS is the requested (WIDTH . HEIGHT) pixel size."
+  (pcase-let* ((border (if (display-graphic-p corfu--frame) corfu-border-width 0))
+               (parent (frame-parent corfu--frame))
+               (pfw (frame-pixel-width parent))
+               (`(,cfx ,cfy ,cfw ,cfh) (frame-parameter corfu--frame 'corfu--geometry))
+               (total-cfw (+ cfw (* 2 border)
+                             (or (frame-parameter corfu--frame 'left-fringe) 0)
+                             (or (frame-parameter corfu--frame 'right-fringe) 0)))
+               (cw (default-font-width))
+               (min-w (* cw corfu-popupinfo-min-width))
+               (max-w (* cw corfu-popupinfo-max-width))
+               (want-w (min (max (car ps) min-w) max-w))
+               (right-x (+ cfx total-cfw (- border)))
+               (avail-r (- pfw right-x (* 2 border)))
+               (avail-l (- cfx (* 2 border))))
+    (if (or (>= avail-r min-w) (>= avail-r avail-l))
+        (let ((w (max (* cw 12) (min want-w avail-r))))
+          (list right-x cfy w cfh 'right))
+      (let* ((w (max (* cw 12) (min want-w avail-l)))
+             (left-x (max 0 (- cfx w border))))
+        (list left-x cfy w cfh 'left)))))
+
 (use-package corfu-popupinfo
   :after corfu
   :demand t
   :custom
   (corfu-popupinfo-delay '(0.4 . 0.2))
-  (corfu-popupinfo-max-width 60)
-  (corfu-popupinfo-max-height 10)
+  (corfu-popupinfo-direction '(right left))
+  (corfu-popupinfo-max-width 80)
+  (corfu-popupinfo-max-height 12)
+  (corfu-popupinfo-hide nil)
   :bind (:map corfu-popupinfo-map
          ("M-n" . corfu-popupinfo-scroll-up)
          ("M-p" . corfu-popupinfo-scroll-down)
          ("M-d" . corfu-popupinfo-documentation)
          ("M-t" . corfu-popupinfo-toggle))
   :config
+  (setf (alist-get 'left-fringe-width corfu-popupinfo--buffer-parameters) 0
+        (alist-get 'right-fringe-width corfu-popupinfo--buffer-parameters) 0)
+  (advice-add 'corfu-popupinfo--area :override #'deus-corfu-popupinfo-area)
   (corfu-popupinfo-mode 1))
 
 (use-package nerd-icons-corfu
@@ -147,15 +196,12 @@
   :config
   (add-to-list 'corfu-margin-formatters #'nerd-icons-corfu-formatter))
 
-(use-package completion-preview
-  :hook ((prog-mode text-mode) . completion-preview-mode)
-  :custom
-  (completion-preview-minimum-symbol-length 2))
-
 (use-package cape
   :demand t
   :config
   (add-hook 'completion-at-point-functions #'cape-file)
+  (add-hook 'completion-at-point-functions #'cape-elisp-block)
+  (add-hook 'completion-at-point-functions #'cape-keyword)
   (add-hook 'completion-at-point-functions #'cape-dabbrev 90)
   (advice-add 'eglot-completion-at-point :around #'cape-wrap-buster)
   (advice-add 'eglot-completion-at-point :around #'cape-wrap-nonexclusive)

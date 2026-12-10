@@ -90,6 +90,13 @@
                   org-property-value org-drawer org-date org-tag
                   org-indent org-hide org-modern-symbol))
     (deus-set-face face :family deus-font))
+  (dolist (face '(org-code org-table))
+    (deus-set-face face :family deus-font :weight 'regular
+                   :foreground (if (eq face 'org-code)
+                                   (or (modus-themes-get-color-value 'fg-alt)
+                                       (deus-hex-color (face-foreground 'default nil t) 'fg-main))
+                                 (or (deus-hex-color (face-foreground 'default nil t) 'fg-main)
+                                     (modus-themes-get-color-value 'fg-main)))))
   (dolist (face '(org-document-title
                   org-level-1 org-level-2 org-level-3 org-level-4
                   org-level-5 org-level-6 org-level-7 org-level-8))
@@ -117,6 +124,10 @@
         org-fontify-quote-and-verse-blocks t
         org-fontify-whole-heading-line nil
         org-src-fontify-natively t
+        org-edit-src-content-indentation 0
+        org-src-preserve-indentation t
+        org-src-tab-acts-natively t
+        org-src-window-setup 'current-window
         org-highlight-latex-and-related '(native)
         org-blank-before-new-entry '((heading . t) (plain-list-item . auto)))
   (deus-org-faces))
@@ -157,30 +168,35 @@
   (org-modern-priority nil)
   (org-modern-timestamp nil)
   (org-modern-progress nil)
-  (org-modern-table t)
-  (org-modern-table-vertical 1)
-  (org-modern-block-name '((t "" "")))
+  (org-modern-table nil)
+  (org-modern-block-name t)
   (org-modern-block-fringe nil)
   (org-modern-keyword t)
   (org-modern-checkbox nil)
   (org-modern-list '((?- . "•") (?+ . "◦") (?* . "▹"))))
 
+(use-package valign
+  :hook (org-mode . valign-mode)
+  :custom
+  (valign-fancy-bar t))
+
 (defun deus-org-heading-faces (&rest _)
-  "Keep Org titles and headings in fixed-pitch monospace with subtle level scaling."
+  "Keep Org titles and headings in variable-pitch sans with progressive scaling."
   (let ((text (deus-hex-color (face-foreground 'default nil t) 'fg-main))
         (faded (deus-faded-color)))
     (when (and (stringp text) (string-prefix-p "#" text))
       (pcase-dolist (`(,face . ,spec)
                      `((org-document-title :weight bold :height 1.5)
-                       (org-level-1 :weight bold :height 1.2)
+                       (org-level-1 :weight bold :height 1.35)
                        (org-level-2 :weight bold :height 1.2)
-                       (org-level-3 :weight semibold :height 1.2)
-                       (org-level-4 :weight semibold :height 1.2)
-                       (org-level-5 :weight normal :height 1.2)
-                       (org-level-6 :weight normal :height 1.2)
-                       (org-level-7 :weight normal :height 1.2)
-                       (org-level-8 :weight normal :height 1.2)))
-        (face-spec-set face `((t :inherit fixed-pitch ,@spec :foreground ,text
+                       (org-level-3 :weight semibold :height 1.1)
+                       (org-level-4 :weight semibold :height 1.0)
+                       (org-level-5 :weight normal :height 1.0)
+                       (org-level-6 :weight normal :height 1.0)
+                       (org-level-7 :weight normal :height 1.0)
+                       (org-level-8 :weight normal :height 1.0)))
+        (face-spec-set face `((t :inherit variable-pitch :family ,deus-sans-font
+                                 ,@spec :foreground ,text
                                  :background unspecified :slant normal
                                  :overline nil :underline nil :box nil))
                        'face-override-spec))

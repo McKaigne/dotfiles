@@ -290,7 +290,8 @@
   ("l" "buffer errors" flymake-show-buffer-diagnostics)
   ("L" "project errors" flymake-show-project-diagnostics)
   ("n" "next error" flymake-goto-next-error)
-  ("p" "previous error" flymake-goto-prev-error))
+  ("p" "previous error" flymake-goto-prev-error)
+  ("s" "search errors" consult-flymake))
 
 (deus-define-menu deus-file-map
   ("c" "open project editorconfig" editorconfig-find-current-editorconfig)
@@ -331,6 +332,18 @@
   ("r" "run macro" kmacro-call-macro)
   ("n" "name macro" kmacro-name-last-macro))
 
+(deus-define-menu deus-debug-map
+  ("b" "toggle breakpoint" dape-breakpoint-toggle)
+  ("B" "remove all breakpoints" dape-breakpoint-remove-all)
+  ("c" "continue" dape-continue)
+  ("i" "step in" dape-step-in)
+  ("n" "next line" dape-next)
+  ("o" "step out" dape-step-out)
+  ("q" "quit debugger" dape-quit)
+  ("r" "restart" dape-restart)
+  ("w" "watch expression" dape-watch-dwim)
+  ("x" "start dape" dape))
+
 (deus-define-menu deus-code-map
   ("a" "code actions" deus-code-actions)
   ("b" "go back" xref-go-back)
@@ -348,7 +361,7 @@
   ("r" "rename" eglot-rename)
   ("t" "find type definition" eglot-find-typeDefinition)
   ("w" "delete trailing whitespace" delete-trailing-whitespace)
-  ("x" "debug" dape))
+  ("x" "debug" deus-debug-map))
 
 (deus-define-menu deus-novel-map
   ("[" "previous section" logos-backward-page-dwim)
@@ -364,19 +377,38 @@
   ("p" "previous chapter" binder-previous)
   ("w" "writing mode" deus-writing-mode))
 
+(deus-define-menu deus-org-table-map
+  ("-" "insert hline" org-table-insert-hline)
+  ("=" "recalculate" org-table-recalculate)
+  ("a" "align table" org-table-align)
+  ("c" "create/convert table" org-table-create-or-convert-from-region)
+  ("D" "delete column" org-table-delete-column)
+  ("e" "export table" org-table-export)
+  ("f" "edit formulas" org-table-edit-formulas)
+  ("i" "insert column" org-table-insert-column)
+  ("r" "insert row" org-table-insert-row)
+  ("R" "delete row" org-table-kill-row)
+  ("s" "sort lines" org-table-sort-lines)
+  ("w" "wrap region" org-table-wrap-region))
+
 (deus-define-menu deus-notes-map
   ("a" "agenda" deus-agenda)
   ("c" "calendar" nano-agenda)
   ("d" "today's daily note" org-roam-dailies-goto-today)
   ("D" "daily note for a date" org-roam-dailies-goto-date)
+  ("e" "export" org-export-dispatch)
   ("f" "find or create note" org-roam-node-find)
   ("g" "note graph" org-roam-ui-open)
   ("i" "insert note link" org-roam-node-insert)
+  ("I" "toggle inline images" org-toggle-inline-images)
   ("l" "backlinks" org-roam-buffer-toggle)
+  ("L" "toggle LaTeX preview" org-latex-preview)
   ("n" "capture to inbox" deus-capture)
   ("p" "process inbox item" deus-process-item)
   ("r" "weekly review" deus-weekly-review)
   ("s" "search notes" deus-notes-search)
+  ("t" "table" deus-org-table-map)
+  ("T" "tangle code blocks" org-babel-tangle)
   ("w" "writing" deus-novel-map))
 
 (deus-define-menu deus-agent-map
@@ -405,10 +437,14 @@
   ("e" "file explorer (3-pane)" dirvish)
   ("f" "new frame" make-frame)
   ("F" "select frame" select-frame-by-name)
+  ("h" "dashboard" deus-open-dashboard)
+  ("k" "keybindings guide" deus-open-keybindings)
   ("m" "markdown preview" deus-markdown-preview)
   ("p" "project sidebar" dirvish-side)
+  ("s" "eshell" eshell)
   ("t" "toggle terminal popup" deus-terminal-toggle)
-  ("T" "terminal here" deus-terminal-here))
+  ("T" "terminal here" deus-terminal-here)
+  ("w" "web browser (eww)" eww))
 
 (deus-define-menu deus-project-map
   ("." "browse project" project-find-dir)
@@ -445,6 +481,8 @@
   ("d" "search directory" deus-search-directory)
   ("D" "search other directory" deus-search-other-directory)
   ("e" "search config" deus-search-config)
+  ("f" "find files" consult-fd)
+  ("h" "jump to heading/outline" consult-outline)
   ("i" "jump to symbol" consult-imenu)
   ("I" "jump to symbol in buffers" consult-imenu-multi)
   ("j" "jump list" consult-global-mark)
@@ -455,6 +493,7 @@
   ("p" "search project" consult-ripgrep)
   ("P" "search other project" deus-search-other-project)
   ("r" "jump to mark" consult-mark)
+  ("R" "query replace" query-replace)
   ("s" "search buffer" consult-line)
   ("S" "search buffer for symbol" deus-search-buffer-symbol)
   ("t" "dictionary" dictionary-lookup-definition))
@@ -462,12 +501,14 @@
 (deus-define-menu deus-toggle-map
   ("+" "zoom in" text-scale-increase)
   ("-" "zoom out" text-scale-decrease)
+  ("a" "table alignment (valign)" valign-mode)
   ("b" "big text" global-text-scale-adjust)
   ("c" "fill column indicator" global-display-fill-column-indicator-mode)
   ("d" "git gutter" diff-hl-mode)
   ("f" "flymake" flymake-mode)
   ("F" "fullscreen" toggle-frame-fullscreen)
   ("g" "pulse on jumps" pulsar-global-mode)
+  ("h" "inlay hints" eglot-inlay-hints-mode)
   ("i" "indent guides" indent-bars-mode)
   ("I" "indent with tabs" indent-tabs-mode)
   ("l" "line numbers" display-line-numbers-mode)
@@ -477,6 +518,7 @@
   ("s" "spell checker" jinx-mode)
   ("v" "visible mode" visible-mode)
   ("w" "soft line wrapping" visual-line-mode)
+  ("W" "whitespace" whitespace-mode)
   ("z" "focus section" logos-focus-mode))
 
 (deus-define-menu deus-git-find-map
@@ -509,16 +551,19 @@
   ("g" "status" magit-status)
   ("G" "status here" magit-status-here)
   ("h" "file history" git-timemachine)
+  ("H" "show hunk" diff-hl-show-hunk)
   ("l" "list" deus-git-list-map)
   ("d" "diff this file" magit-diff-buffer-file)
   ("L" "file log" magit-log-buffer-file)
   ("p" "push" magit-push)
+  ("P" "pull" magit-pull)
   ("r" "revert hunk" diff-hl-revert-hunk)
   ("R" "revert file" vc-revert)
   ("s" "stage hunk" diff-hl-stage-current-hunk)
   ("S" "stage file" magit-file-stage)
   ("t" "list todos" magit-todos-list)
-  ("U" "unstage file" magit-file-unstage))
+  ("U" "unstage file" magit-file-unstage)
+  ("z" "stash" magit-stash))
 
 (deus-define-menu deus-window-map
   ("=" "balance windows" balance-windows)
@@ -540,7 +585,8 @@
   ("U" "redo layout" winner-redo)
   ("v" "split right" split-window-right)
   ("w" "ace window" ace-window)
-  ("W" "previous window" deus-window-previous))
+  ("W" "previous window" deus-window-previous)
+  ("x" "close popups" deus-close-popups))
 
 (deus-define-menu deus-surround-map
   ("s" "wrap selection" deus-surround-wrap)
@@ -578,9 +624,12 @@
   '("C-f" "describe function" helpful-callable))
 
 (deus-define-menu deus-fold-map
-  ("z" "toggle fold" deus-fold-toggle)
-  ("o" "open all folds" deus-fold-open-all)
-  ("c" "close all folds" deus-fold-close-all))
+  ("a" "toggle fold" deus-fold-toggle)
+  ("c" "close fold" deus-fold-close)
+  ("M" "close all folds" deus-fold-close-all)
+  ("o" "open fold" deus-fold-open)
+  ("R" "open all folds" deus-fold-open-all)
+  ("z" "toggle fold" deus-fold-toggle))
 
 (deus-define-keys
  mode-specific-map
@@ -598,6 +647,8 @@
  '("a" "code actions" deus-code-actions)
  '("j" "jump to characters" avy-goto-char-timer)
  '("J" "jump to line" avy-goto-line)
+ '("k" "embark act" embark-act)
+ '("K" "embark dwim" embark-dwim)
  '("d" "duplicate" duplicate-dwim)
  '("S" "correct spelling" jinx-correct)
  '("u" "universal argument" meow-universal-argument)
