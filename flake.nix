@@ -16,7 +16,7 @@
     };
 
     xdg-desktop-portal-umbriel = {
-      url = "github:noctalia-dev/xdg-desktop-portal-umbriel";
+      url = "github:noctalia-dev/xdg-desktop-portal-umbriel/v1.0.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -27,7 +27,7 @@
 
     # Only its source is used: the package is built against this nixpkgs
     # (programs/noctalia/default.nix).
-    noctalia.url = "github:noctalia-dev/noctalia";
+    noctalia.url = "github:noctalia-dev/noctalia/v5.7.0";
 
     space-isolation = {
       url = "github:callmenoodles/space-isolation";
@@ -35,13 +35,13 @@
     };
 
     umbriel = {
-      url = "github:noctalia-dev/umbriel";
+      url = "github:noctalia-dev/umbriel/v1.0.0";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.xdg-desktop-portal-umbriel.follows = "xdg-desktop-portal-umbriel";
     };
 
     noctalia-greeter = {
-      url = "github:noctalia-dev/noctalia-greeter";
+      url = "github:noctalia-dev/noctalia-greeter/v1.7.2";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

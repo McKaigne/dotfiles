@@ -10,7 +10,6 @@
     # Quiet boot: only the splash, no kernel or systemd status lines (systemd
     # still prints a unit that fails or hangs).
     boot.consoleLogLevel = 3;
-    boot.initrd.verbose = false;
     boot.kernelParams = [
       "quiet"
       "udev.log_level=3"
