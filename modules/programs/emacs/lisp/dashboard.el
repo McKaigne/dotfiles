@@ -191,7 +191,7 @@
 
 (defun my-splash-quote ()
   "Return the dashboard greeting."
-  "Welcome to Visual Studio.")
+  "Welcome to Visual Studio Code.")
 
 (defun my-splash-draw ()
   "Draw the dashboard centered in the window showing it."
