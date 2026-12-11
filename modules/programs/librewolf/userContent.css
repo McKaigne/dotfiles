@@ -27,13 +27,14 @@
   }
 }
 
-/* Blank and built-in unloaded tab surfaces use solid Modus Vivendi Tinted
-   (@BG@) rather than exposing the wallpaper before a page commits. */
+/* Blank and built-in unloaded tab surfaces stay transparent so
+   #tabbrowser-tabpanels's Modus Vivendi Tinted frosted glass + Umbriel blur
+   shows through instead of solid opaque fill or raw unblurred wallpaper. */
 @-moz-document url("about:blank"), url("about:newtab"), url("about:home"), url("about:privatebrowsing") {
   :root,
   html,
   body {
-    background-color: @BG@ !important;
-    --in-content-page-background: @BG@ !important;
+    background: transparent !important;
+    --in-content-page-background: transparent !important;
   }
 }

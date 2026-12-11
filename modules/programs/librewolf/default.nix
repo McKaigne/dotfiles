@@ -10,7 +10,6 @@ in {
     pkgs,
     ...
   }: let
-    m = import ../../appearance/_modus.nix;
     style = import ../../appearance/_style.nix;
     ff = pkgs.firefox-addons;
 
@@ -115,24 +114,15 @@ in {
             Value = "https://dns.quad9.net/dns-query";
             Status = "locked";
           };
-          # Keep individual web content <browser> viewports opaque so unloaded tabs
-          # show Modus Vivendi Tinted (#0d0e1c) instead of wallpaper; toolbars and
-          # Sidebery still get Wayland alpha via widget.transparent-windows.
+          # Lets the window behind the toolbars, Sidebery, and unloaded tab
+          # viewports be translucent (see userChrome.css).
           "browser.tabs.allow_transparent_browser" = {
-            Value = false;
-            Status = "locked";
-          };
-          # Gives the Wayland window an alpha channel for toolbar/sidebar glass.
-          "widget.transparent-windows" = {
             Value = true;
             Status = "locked";
           };
-          "browser.display.background_color" = {
-            Value = m.bg-main;
-            Status = "locked";
-          };
-          "browser.display.background_color.dark" = {
-            Value = m.bg-main;
+          # Gives the Wayland window an alpha channel for toolbar/sidebar/tab glass.
+          "widget.transparent-windows" = {
+            Value = true;
             Status = "locked";
           };
           # Open files through the desktop portal's picker (GTK's, in the

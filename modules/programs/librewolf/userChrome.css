@@ -67,32 +67,29 @@ browser,
 :root,
 body,
 #main-window,
-#browser {
-  background: transparent !important;
-}
-
-/* Keep the viewport container itself opaque Modus Vivendi Tinted (#0d0e1c)
-   so unloaded tabs, slow navigations, and blank frames never expose the raw
-   desktop wallpaper while #navigator-toolbox and Sidebery remain frosted glass. */
-:root {
-  --toolbox-background-color: transparent !important;
-  --toolbox-background-color-inactive: transparent !important;
-  --tabpanel-background-color: var(--theme-bg) !important;
-}
-
+#browser,
 #appcontent,
 #tabbrowser-tabbox,
 #tabbrowser-tabpanels,
 .browserContainer,
-.browserStack {
-  background-color: var(--theme-bg) !important;
+.browserStack,
+browser {
+  background: transparent !important;
 }
 
-/* One tint per area; everything inside stays clear so alphas don't stack
-   back up to solid. */
+:root {
+  --toolbox-background-color: transparent !important;
+  --toolbox-background-color-inactive: transparent !important;
+  --tabpanel-background-color: transparent !important;
+}
+
+/* One tint per disjoint area (#navigator-toolbox, Sidebery sidebar, and the
+   unloaded tab viewport backdrop); everything inside stays clear so alphas
+   don't stack back up to solid, while >= 0.4 alpha triggers Umbriel blur. */
 #navigator-toolbox,
 #sidebar-box,
-#sidebar-main {
+#sidebar-main,
+#tabbrowser-tabpanels {
   background-color: color-mix(in srgb, var(--theme-bg) @GLASS_PERCENT@%, transparent) !important;
   background-image: none !important;
 }
