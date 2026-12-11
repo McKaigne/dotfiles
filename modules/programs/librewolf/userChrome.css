@@ -67,19 +67,25 @@ browser,
 :root,
 body,
 #main-window,
-#browser,
+#browser {
+  background: transparent !important;
+}
+
+/* Keep the viewport container itself opaque Modus Vivendi Tinted (#0d0e1c)
+   so unloaded tabs, slow navigations, and blank frames never expose the raw
+   desktop wallpaper while #navigator-toolbox and Sidebery remain frosted glass. */
+:root {
+  --toolbox-background-color: transparent !important;
+  --toolbox-background-color-inactive: transparent !important;
+  --tabpanel-background-color: var(--theme-bg) !important;
+}
+
 #appcontent,
 #tabbrowser-tabbox,
 #tabbrowser-tabpanels,
 .browserContainer,
-.browserStack,
-browser {
-  background: transparent !important;
-}
-
-:root {
-  --toolbox-background-color: transparent !important;
-  --toolbox-background-color-inactive: transparent !important;
+.browserStack {
+  background-color: var(--theme-bg) !important;
 }
 
 /* One tint per area; everything inside stays clear so alphas don't stack

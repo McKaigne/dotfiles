@@ -10,6 +10,7 @@ in {
     pkgs,
     ...
   }: let
+    m = import ../../appearance/_modus.nix;
     style = import ../../appearance/_style.nix;
     ff = pkgs.firefox-addons;
 
@@ -114,14 +115,24 @@ in {
             Value = "https://dns.quad9.net/dns-query";
             Status = "locked";
           };
-          # Lets the window behind the toolbars be translucent (see userChrome.css).
+          # Keep individual web content <browser> viewports opaque so unloaded tabs
+          # show Modus Vivendi Tinted (#0d0e1c) instead of wallpaper; toolbars and
+          # Sidebery still get Wayland alpha via widget.transparent-windows.
           "browser.tabs.allow_transparent_browser" = {
+            Value = false;
+            Status = "locked";
+          };
+          # Gives the Wayland window an alpha channel for toolbar/sidebar glass.
+          "widget.transparent-windows" = {
             Value = true;
             Status = "locked";
           };
-          # Gives the Wayland window an alpha channel for that translucency.
-          "widget.transparent-windows" = {
-            Value = true;
+          "browser.display.background_color" = {
+            Value = m.bg-main;
+            Status = "locked";
+          };
+          "browser.display.background_color.dark" = {
+            Value = m.bg-main;
             Status = "locked";
           };
           # Open files through the desktop portal's picker (GTK's, in the
@@ -146,20 +157,126 @@ in {
             Value = "-CSSPrefersColorScheme";
             Status = "locked";
           };
-          # Firefox's standard tracking protection instead of strict, with
-          # the exceptions that keep sign-ins and embeds working.
+          # Strict tracking protection while keeping the convenience allowlist so
+          # sign-ins, captchas, and embedded players do not silently break.
           "browser.contentblocking.category" = {
-            Value = "standard";
+            Value = "strict";
             Status = "locked";
           };
           "privacy.trackingprotection.allow_list.convenience.enabled" = {
             Value = true;
             Status = "locked";
           };
-          # Full referrers across sites, as Firefox sends them; some logins
-          # and payment pages check them.
+          # Balanced security hardening: trim cross-origin referrers to origin
+          # only, enforce HTTPS-Only, send GPC, guard WebRTC LAN IPs, enable
+          # CRLite cert revocation, and stop speculative background fetches.
           "network.http.referer.XOriginTrimmingPolicy" = {
-            Value = 0;
+            Value = 2;
+            Status = "locked";
+          };
+          "dom.security.https_only_mode" = {
+            Value = true;
+            Status = "locked";
+          };
+          "dom.security.https_only_mode_send_http_background_request" = {
+            Value = false;
+            Status = "locked";
+          };
+          "privacy.globalprivacycontrol.enabled" = {
+            Value = true;
+            Status = "locked";
+          };
+          "media.peerconnection.ice.default_address_only" = {
+            Value = true;
+            Status = "locked";
+          };
+          "media.peerconnection.ice.no_host" = {
+            Value = true;
+            Status = "locked";
+          };
+          "security.remote_settings.crlite_filters.enabled" = {
+            Value = true;
+            Status = "locked";
+          };
+          "security.pki.crlite_mode" = {
+            Value = 2;
+            Status = "locked";
+          };
+          "network.prefetch-next" = {
+            Value = false;
+            Status = "locked";
+          };
+          "network.dns.disablePrefetch" = {
+            Value = true;
+            Status = "locked";
+          };
+          "network.predictor.enabled" = {
+            Value = false;
+            Status = "locked";
+          };
+          "browser.formfill.enable" = {
+            Value = false;
+            Status = "locked";
+          };
+          # Fastfox-style rendering, hardware video decode, memory & network tuning.
+          "gfx.webrender.all" = {
+            Value = true;
+            Status = "locked";
+          };
+          "media.ffmpeg.vaapi.enabled" = {
+            Value = true;
+            Status = "locked";
+          };
+          "media.hardware-video-decoding.enabled" = {
+            Value = true;
+            Status = "locked";
+          };
+          "gfx.canvas.accelerated.cache-items" = {
+            Value = 4096;
+            Status = "locked";
+          };
+          "gfx.canvas.accelerated.cache-size" = {
+            Value = 512;
+            Status = "locked";
+          };
+          "image.mem.decode_bytes_at_a_time" = {
+            Value = 32768;
+            Status = "locked";
+          };
+          "browser.sessionstore.interval" = {
+            Value = 60000;
+            Status = "locked";
+          };
+          "browser.tabs.unloadOnLowMemory" = {
+            Value = true;
+            Status = "locked";
+          };
+          "network.http.max-connections" = {
+            Value = 1800;
+            Status = "locked";
+          };
+          "network.http.max-persistent-connections-per-server" = {
+            Value = 10;
+            Status = "locked";
+          };
+          "network.http.pacing.requests.enabled" = {
+            Value = false;
+            Status = "locked";
+          };
+          "network.dnsCacheEntries" = {
+            Value = 1000;
+            Status = "locked";
+          };
+          "network.dnsCacheExpiration" = {
+            Value = 3600;
+            Status = "locked";
+          };
+          "network.ssl_tokens_cache_capacity" = {
+            Value = 10240;
+            Status = "locked";
+          };
+          "content.notify.interval" = {
+            Value = 100000;
             Status = "locked";
           };
           # WebGL is already on; WebGPU too, for 3D and in-browser AI.

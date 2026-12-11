@@ -52,6 +52,9 @@ command works on the selection.
 
 | Key             | Action                                                   |
 |-----------------+----------------------------------------------------------|
+| ~d~ ~c~         | delete / change selection without clobbering clipboard   |
+| ~s~             | kill (cut) selection to the kill ring and clipboard      |
+| ~X~             | jump to line (absolute line numbers shown in gutter)     |
 | ~S s~ /char/    | wrap the selection in a pair                             |
 | ~S d~           | delete the pair at the ends of or around the selection   |
 | ~S c~ /char/    | change that pair                                         |

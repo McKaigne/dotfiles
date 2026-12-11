@@ -93,11 +93,20 @@
 (use-package cdlatex
   :commands (turn-on-cdlatex turn-on-org-cdlatex))
 
+(defun deus-eglot-ensure-margin ()
+  "Keep enough left margin in Eglot buffers for the code-action indicator."
+  (when eglot--managed-mode
+    (let ((w (max (or left-margin-width 0) 2)))
+      (setq-local left-margin-width w)
+      (dolist (win (get-buffer-window-list (current-buffer) nil t))
+        (set-window-margins win w (cdr (window-margins win)))))))
+
 (use-package eglot
   :hook ((c-ts-mode c++-ts-mode c-or-c++-ts-mode rust-ts-mode python-ts-mode
           go-ts-mode go-mod-ts-mode html-ts-mode templ-ts-mode nix-ts-mode
           cmake-ts-mode toml-ts-mode dockerfile-ts-mode)
          . eglot-ensure)
+  :hook (eglot-managed-mode . deus-eglot-ensure-margin)
   :custom
   (eglot-autoshutdown t)
   (eglot-sync-connect nil)
@@ -105,7 +114,13 @@
   (eglot-send-changes-idle-time 0.5)
   (eglot-connect-timeout 30)
   (eglot-extend-to-xref t)
+  ;; Keep code actions off the left fringe so they never collide with `diff-hl'.
+  (eglot-code-action-indications '(eldoc-hint margin))
   :config
+  (setq eglot-code-action-indicator
+        (if (fboundp 'nerd-icons-mdicon)
+            (nerd-icons-mdicon "nf-md-lightbulb_outline")
+          "✦"))
   (dolist (entry '(((c-ts-mode c++-ts-mode c-or-c++-ts-mode)
                     . ("clangd" "--background-index" "--clang-tidy"))
                    (nix-ts-mode . ("nixd"))
@@ -158,7 +173,20 @@
 (use-package flymake
   :hook (emacs-lisp-mode . deus-elisp-flymake-setup)
   :custom
-  (flymake-fringe-indicator-position 'right-fringe))
+  (flymake-fringe-indicator-position 'right-fringe)
+  :config
+  ;; Replace the default `!` / `!!` exclamation bitmaps with clean minimal bars
+  ;; matching `deus-diff-hl-bar' in height-graded urgency.
+  (define-fringe-bitmap 'deus-flymake-error-bar (make-vector 14 7) nil 3 'center)
+  (define-fringe-bitmap 'deus-flymake-warning-bar (make-vector 10 7) nil 3 'center)
+  (define-fringe-bitmap 'deus-flymake-note-bar (make-vector 6 3) nil 2 'center)
+  (setq flymake-error-bitmap '(deus-flymake-error-bar flymake-error-fringe)
+        flymake-warning-bitmap '(deus-flymake-warning-bar flymake-warning-fringe)
+        flymake-note-bitmap '(deus-flymake-note-bar flymake-note-fringe)
+        flymake-margin-indicators-string
+        '((error "▎" compilation-error)
+          (warning "▎" compilation-warning)
+          (note "·" compilation-info))))
 
 (use-package flyover
   :hook (flymake-mode . flyover-mode)

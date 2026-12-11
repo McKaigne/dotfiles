@@ -4,7 +4,7 @@
 (add-to-list 'default-frame-alist '(borders-respect-alpha-background . t))
 (defconst deus-popup-alpha 92
   "Background opacity percentage for floating popups and child frames.")
-(set-fringe-mode '(6 . 0))
+(set-fringe-mode '(6 . 6))
 (setq-default line-spacing 0.05)
 (setq x-underline-at-descent-line t
       underline-minimum-offset 2)
@@ -696,7 +696,16 @@ both halves stay hollow with a center divider and transparent background."
                        :foreground fg-dim)
         (deus-set-face 'dirvish-media-info-property-key
                           :inherit 'deus-faded :foreground 'unspecified
-                          :family deus-font :weight 'medium :slant 'normal))
+                          :family deus-font :weight 'medium :slant 'normal)
+        (face-spec-set 'flymake-error-fringe `((t :foreground ,popout :background unspecified))
+                       'face-override-spec)
+        (face-spec-set 'flymake-warning-fringe `((t :foreground ,yellow-warmer :background unspecified))
+                       'face-override-spec)
+        (face-spec-set 'flymake-note-fringe `((t :foreground ,cyan-cooler :background unspecified))
+                       'face-override-spec)
+        (face-spec-set 'eglot-code-action-indicator-face
+                       `((t :foreground ,yellow-warmer :background unspecified :weight regular))
+                       'face-override-spec))
       (deus-set-face 'corfu-current :inherit nil :family deus-font :slant 'normal
                          :background selection :foreground text :weight 'bold)
       (deus-set-face 'corfu-border :background border)
@@ -751,8 +760,6 @@ both halves stay hollow with a center divider and transparent background."
                                  :foreground ,(or background 'unspecified)
                                  :box nil :overline nil :underline nil))
                        'face-override-spec))
-      (face-spec-set 'eglot-code-action-indicator-face `((t :foreground ,faded))
-                     'face-override-spec)
       (set-face-attribute 'deus-pulse nil :background strong :extend t)
       (deus-set-face 'line-number :family deus-font)
       (face-spec-set 'line-number-current-line
@@ -773,7 +780,8 @@ both halves stay hollow with a center divider and transparent background."
           (lambda ()
             (dolist (feature '(org markdown-mode nov dirvish dirvish-widgets
                                corfu corfu-popupinfo marginalia which-key eldoc-box
-                               csv-mode avy ace-window iedit iedit-lib wgrep))
+                               csv-mode avy ace-window iedit iedit-lib wgrep
+                               flymake eglot))
               (with-eval-after-load feature
                 (deus-quiet-faces)))))
 

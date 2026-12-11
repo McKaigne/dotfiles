@@ -1,6 +1,6 @@
 ;;; editing.el -*- lexical-binding: t -*-
 
-(setq display-line-numbers-type 'relative
+(setq display-line-numbers-type t
       comment-auto-fill-only-comments t)
 (setq-default display-fill-column-indicator-character ?│)
 (add-hook 'prog-mode-hook #'display-line-numbers-mode)
@@ -99,8 +99,8 @@
    '("A" . meow-open-below)
    '("b" . meow-back-word)
    '("B" . meow-back-symbol)
-   '("c" . deus-change)
-   '("d" . deus-delete)
+   '("c" . meow-change)
+   '("d" . meow-delete)
    '("D" . meow-backward-delete)
    '("e" . meow-next-word)
    '("E" . meow-next-symbol)
@@ -123,7 +123,6 @@
    '("O" . meow-to-block)
    '("p" . meow-yank)
    '("q" . meow-quit)
-   '("Q" . meow-goto-line)
    '("r" . meow-replace)
    '("R" . meow-swap-grab)
    '("s" . meow-kill)
@@ -139,29 +138,6 @@
    '("Y" . meow-sync-grab)
    '("z" . meow-pop-selection)
    '("'" . repeat)))
-
-(defun deus-delete ()
-  "Delete the selection and save it to the kill ring, as in Helix."
-  (interactive)
-  (if (region-active-p)
-      (let ((select-enable-clipboard meow-use-clipboard))
-        (kill-region (region-beginning) (region-end)))
-    (meow-delete)))
-
-(defun deus-change ()
-  "Change the selection and save it to the kill ring, as in Helix."
-  (interactive)
-  (if (region-active-p) (meow-change-save) (meow-change)))
-
-(defun deus-beacon-change ()
-  "Change at every beacon cursor, as `deus-change' does at one."
-  (interactive)
-  (if (region-active-p) (meow-beacon-change-save) (meow-beacon-change-char)))
-
-(defun deus-beacon-delete ()
-  "Delete at every beacon selection, as `deus-delete' does at one."
-  (interactive)
-  (if (region-active-p) (meow-beacon-kill-delete) (meow-beacon-noop)))
 
 (defconst deus-surround-pairs '((?\( . ?\)) (?\[ . ?\]) (?\{ . ?\}) (?< . ?>)))
 (defconst deus-surround-spaced '(?\( ?\[ ?\{))
@@ -398,8 +374,6 @@ wrap in a tag, a function call or bold markup."
                    (deus-sheet-mode . motion)
                    (sqlite-mode . motion)))
     (add-to-list 'meow-mode-state-list entry))
-  (define-key meow-beacon-state-keymap [remap deus-change] #'deus-beacon-change)
-  (define-key meow-beacon-state-keymap [remap deus-delete] #'deus-beacon-delete)
   (meow-thing-register 'angle '(pair ("<") (">")) '(pair ("<") (">")))
   (add-to-list 'meow-char-thing-table '(?< . angle))
   (advice-add 'meow--highlight-num-positions-1 :after #'deus-meow-superscript-hints)

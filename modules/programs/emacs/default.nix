@@ -308,20 +308,12 @@
       printf 'SET UTF-8\nWORDCHARS \x27\n\nSFX M Y 1\nSFX M 0 \x27s .\n' > $out/deus.aff
       { wc -l < ${./words.txt}; sed 's|$|/M|' ${./words.txt}; } > $out/deus.dic
     '';
-    # The deus-splashes, the dashboard's animations: from the
-    # milli-splashes gallery (MIT), shaded in Modus greys.
-    modus = import ../../appearance/_modus.nix;
-    deusSplashes = pkgs.runCommand "deus-splashes" {} (''
-      mkdir $out
-    '' + lib.concatMapAttrsStringSep "\n" (name: hash: ''
-      ${pkgs.python3}/bin/python3 ${./_deus-splash-loop.py} ${pkgs.fetchurl {
-        url = "https://raw.githubusercontent.com/amansingh-afk/milli-splashes/fdc14c7908378262fc8ef1eef08e4d9d4b1367f9/splashes/${name}.lua";
-        inherit hash;
-      }} ${name}.looped.lua
-      ${pkgs.emacs-pgtk}/bin/emacs -Q --batch -l ${./_deus-splash.el} ${name}.looped.lua '${modus.bg-active}' '${modus.fg-dim}' $out/${name}.eld
-    '') {
-      lights = "sha256-F7VB4CwLVGBwTu/g23V1qpMkNsHQZthn1hPGckrYLrM=";
-    });
+    # Misbranded Neovim-as-VSCode SVG banner (mkrl/misbrands) — static ~20KB
+    # transparent SVG replacing the 4.4MB animated Braille splash.
+    deusDashboardBanner = pkgs.fetchurl {
+      url = "https://raw.githubusercontent.com/mkrl/misbrands/a3e4a830030c1146226d337539fb25c6eae3dd55/vscode.svg";
+      hash = "sha256-0xkL+fR+dkKZWBXlPvS/QJeN1jSOosJM8kDFupfoOYY=";
+    };
     # Precompile Nix package autoloads once at build time so startup skips
     # scanning 118 ELPA directories (`package-activate-all`, ~248ms -> <5ms).
     packageQuickstart = pkgs.runCommand "deus-package-quickstart" {} ''
@@ -537,7 +529,7 @@
         (defvar deus-bold-italic-font "${style.boldItalicFont}")
         (defvar deus-icon-font "${style.iconFont}")
         (defvar deus-glass ${toString (builtins.floor (style.opacity * 100))})
-        (defvar deus-splash-directory "${deusSplashes}")
+        (defvar deus-dashboard-banner "${deusDashboardBanner}")
         (defvar deus-package-quickstart-file "${packageQuickstart}/package-quickstart.el")
       '';
     };

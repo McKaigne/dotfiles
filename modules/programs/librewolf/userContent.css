@@ -27,9 +27,13 @@
   }
 }
 
-/* The blank new tab in the theme background rather than see-through. */
-@-moz-document url("about:blank") {
-  html {
-    background: @BG@ !important;
+/* Blank and built-in unloaded tab surfaces use solid Modus Vivendi Tinted
+   (@BG@) rather than exposing the wallpaper before a page commits. */
+@-moz-document url("about:blank"), url("about:newtab"), url("about:home"), url("about:privatebrowsing") {
+  :root,
+  html,
+  body {
+    background-color: @BG@ !important;
+    --in-content-page-background: @BG@ !important;
   }
 }
