@@ -20,7 +20,8 @@
     });
 
     greeterSettings = {
-      greeter_user = "greeter";
+      # greetd owns the greeter user (`services.greetd.settings.default_session.user`);
+      # `greeter.toml` does not define a top-level `greeter_user` key.
       session = {
         default = greeterSession;
         last = greeterSession;

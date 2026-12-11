@@ -18,7 +18,7 @@
       mouse = {
         accel_profile = "flat";
         sensitivity = 0.4;
-        scroll_wheel_step = 60;
+        # Umbriel v1.0.0 removed `scroll_wheel_step` in favor of `scroll_factor` (default 1.0).
       };
 
       cursor = {

@@ -394,7 +394,7 @@ right half stays transparent glass; when unselected, both halves stay hollow."
 
 (defun deus-svg-style (color filled)
   "Return `svg-lib' style elements for a tag in COLOR, FILLED or outlined."
-  (let ((page (face-background 'default nil t)))
+  (let ((page (or (deus-hex-color (face-background 'default nil t) 'bg-main) "#0d0e1c")))
     (list :foreground (if filled page color) :background (if filled color page)
           :stroke (if filled 0 1) :radius 4 :padding 1 :margin 0 :height 0.9
           :font-family deus-font :font-weight 500
@@ -747,8 +747,8 @@ both halves stay hollow with a center divider and transparent background."
               (set-face-attribute face nil :family deus-bold-font))))))
       (dolist (face '(mode-line mode-line-active mode-line-inactive))
         (face-spec-set face `((t :inherit nil :height 0.1
-                                 :background ,(face-background 'default nil t)
-                                 :foreground ,(face-background 'default nil t)
+                                 :background ,(or background 'unspecified)
+                                 :foreground ,(or background 'unspecified)
                                  :box nil :overline nil :underline nil))
                        'face-override-spec))
       (face-spec-set 'eglot-code-action-indicator-face `((t :foreground ,faded))
@@ -765,7 +765,7 @@ both halves stay hollow with a center divider and transparent background."
       (deus-set-face 'nano-modeline-inactive :inherit nil :family deus-font
                          :foreground faded :background 'unspecified :box nil)
       (deus-set-face 'nano-modeline-status :inherit 'bold :family deus-font
-                         :foreground (face-background 'default nil t) :background faded)
+                         :foreground (or background 'unspecified) :background faded)
       (deus-set-face 'minibuffer-prompt :inherit 'deus-faded :foreground 'unspecified
                          :weight 'normal))))
 

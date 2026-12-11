@@ -58,10 +58,16 @@ in {
       ];
 
       window_rule = [
-        # Blur behind every window; it only shows where an app draws a translucent background.
+        # Blur behind every window (omitting `match` covers windows without an app_id too);
+        # blur only shows where an app draws a translucent background (>= 0.4 alpha).
+        # Disable client blur requests per window: Umbriel v1.0.0 enables
+        # ext_background_effect_v1 by default, and clients such as foot 1.28+ (when its
+        # own `blur` option is off) and GTK 4 bind the object with an empty region, which
+        # overrides `blur = true`. Keeping `[appearance.blur].client_requests = true`
+        # globally still lets Noctalia's layer surfaces publish exact rounded blur masks.
         {
-          match.app_id = ".*";
           blur = true;
+          blur_client_requests = false;
         }
         # Floating windows (dialogs, pickers, PiP) open over other windows, so
         # the cached wallpaper blur would hide them; blur the live content.
