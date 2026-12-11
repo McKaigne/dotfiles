@@ -322,6 +322,18 @@
     '') {
       lights = "sha256-F7VB4CwLVGBwTu/g23V1qpMkNsHQZthn1hPGckrYLrM=";
     });
+    # Precompile Nix package autoloads once at build time so startup skips
+    # scanning 118 ELPA directories (`package-activate-all`, ~248ms -> <5ms).
+    packageQuickstart = pkgs.runCommand "deus-package-quickstart" {} ''
+      mkdir -p $out
+      HOME="$TMPDIR" ${emacs}/bin/emacs -Q --batch --eval '
+        (progn
+          (require (quote package))
+          (setq package-quickstart t
+                package-quickstart-file "'"$out"'/package-quickstart.el"
+                package-archives nil)
+          (package-quickstart-refresh))'
+    '';
   in {
     programs.emacs = {
       enable = true;
@@ -526,6 +538,7 @@
         (defvar deus-icon-font "${style.iconFont}")
         (defvar deus-glass ${toString (builtins.floor (style.opacity * 100))})
         (defvar deus-splash-directory "${deusSplashes}")
+        (defvar deus-package-quickstart-file "${packageQuickstart}/package-quickstart.el")
       '';
     };
 

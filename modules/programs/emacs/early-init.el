@@ -17,6 +17,10 @@
                   file-name-handler-alist (append deus--file-name-handler-alist
                                                   file-name-handler-alist))))
 (load (expand-file-name "paths.el" user-emacs-directory) nil t)
+(when (and (boundp 'deus-package-quickstart-file)
+           (file-readable-p deus-package-quickstart-file))
+  (setq package-quickstart t
+        package-quickstart-file deus-package-quickstart-file))
 (menu-bar-mode -1)
 (tool-bar-mode -1)
 (scroll-bar-mode -1)

@@ -145,12 +145,21 @@ Pick one of the splashes at random when none is chosen."
               (put-text-property position (1+ position) 'display row)
               (setq position (+ position 3)))))))))
 
+(defun deus-splash-visible-p ()
+  "Return non-nil when `*splash*' is visible on a real GUI or TTY frame."
+  (seq-some (lambda (win)
+              (let ((frame (window-frame win)))
+                (and (frame-visible-p frame)
+                     (not (equal (terminal-name (frame-terminal frame))
+                                 "initial_terminal")))))
+            (get-buffer-window-list deus-splash-buffer-name nil 'visible)))
+
 (defun deus-splash-tick ()
-  "Show the next art frame while the splash is on screen."
+  "Show the next art frame while the splash is on a real visible frame."
   (setq deus-splash-timer nil)
   (when (and (buffer-local-value 'deus-splash-art-start
                                  (get-buffer-create deus-splash-buffer-name))
-             (get-buffer-window deus-splash-buffer-name 'visible))
+             (deus-splash-visible-p))
     (setq deus-splash-frame (% (1+ deus-splash-frame) (length (deus-splash-art))))
     (deus-splash-show-frame)
     (deus-splash-animate)))
@@ -228,6 +237,17 @@ Pick one of the splashes at random when none is chosen."
              'deus-action command)
             "\n")))
 
+(defun deus-splash-package-count ()
+  "Return the number of installed packages (`package-alist' or Nix ELPA dirs)."
+  (if (bound-and-true-p package-alist)
+      (length package-alist)
+    (let (seen)
+      (dolist (dir load-path (length seen))
+        (when (string-match "/share/emacs/site-lisp/elpa/\\([^/]+\\)/?\\'" dir)
+          (let ((pkg (match-string 1 dir)))
+            (unless (member pkg seen)
+              (push pkg seen))))))))
+
 (defun deus-splash-footer ()
   "Return the startup summary: package count and init time, numbers in violet."
   (let ((number (lambda (n)
@@ -235,7 +255,7 @@ Pick one of the splashes at random when none is chosen."
                               `(:foreground ,(modus-themes-get-color-value 'magenta-cooler))))))
     (concat (nerd-icons-mdicon "nf-md-lightning_bolt" :face 'deus-faded)
             (propertize " Loaded " 'face 'deus-faded)
-            (funcall number (length package-alist))
+            (funcall number (deus-splash-package-count))
             (propertize " packages in " 'face 'deus-faded)
             (funcall number
                      (round (* 1000 (float-time (time-subtract (or after-init-time (current-time))
@@ -321,7 +341,7 @@ Pick one of the splashes at random when none is chosen."
       (goto-char (point-min))
       (deus-splash-follow)
       (when window (set-window-point window (point)))
-      (when show-art
+      (when (and show-art (deus-splash-visible-p))
         (deus-splash-animate)))
     (current-buffer)))
 

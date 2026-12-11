@@ -149,8 +149,14 @@
                  `((t :background ,(modus-themes-get-color-value 'border)))
                  'face-override-spec))
 
+(defun deus-elisp-flymake-setup ()
+  "Enable Flymake in Elisp without live `checkdoc' freezes on keystrokes.
+`elisp-flymake-byte-compile' stays live and async; run `M-x checkdoc' on demand."
+  (flymake-mode 1)
+  (remove-hook 'flymake-diagnostic-functions #'elisp-flymake-checkdoc t))
+
 (use-package flymake
-  :hook (emacs-lisp-mode . flymake-mode)
+  :hook (emacs-lisp-mode . deus-elisp-flymake-setup)
   :custom
   (flymake-fringe-indicator-position 'right-fringe))
 
@@ -331,8 +337,7 @@
 (use-package diff-hl
   :defer 0.3
   :commands (diff-hl-next-hunk diff-hl-previous-hunk)
-  :hook ((magit-pre-refresh . diff-hl-magit-pre-refresh)
-         (magit-post-refresh . diff-hl-magit-post-refresh))
+  :hook (magit-post-refresh . diff-hl-magit-post-refresh)
   :custom
   (diff-hl-fringe-bmp-function #'deus-diff-hl-bitmap)
   (diff-hl-draw-borders nil)

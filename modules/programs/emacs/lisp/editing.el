@@ -230,6 +230,10 @@ The pair may sit one space away from the selection on both sides."
            (cons (- beg 2) (1+ end)))
           (t (user-error "Selection is not inside or around a pair")))))
 
+;; Declare special variable before lexical `let' so surround edits suppress
+;; `iedit' mirror updates until all occurrences are processed.
+(defvar iedit-updating)
+
 (defun deus-surround-everywhere (function)
   "Call FUNCTION on the selection, across `iedit' occurrences or Beacon cursors."
   (if (and (bound-and-true-p iedit-mode)

@@ -175,8 +175,14 @@
   (org-modern-checkbox nil)
   (org-modern-list '((?- . "•") (?+ . "◦") (?* . "▹"))))
 
+(defun deus-valign-maybe ()
+  "Enable `valign-mode' in Org buffers up to 50 KiB to avoid fold/scroll lag."
+  (when (<= (buffer-size) (* 50 1024))
+    (valign-mode 1)))
+
 (use-package valign
-  :hook (org-mode . valign-mode)
+  :commands valign-mode
+  :hook (org-mode . deus-valign-maybe)
   :custom
   (valign-fancy-bar t))
 
