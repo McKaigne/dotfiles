@@ -33,6 +33,7 @@ in {
       obs
       godot
       openrgb
+      gaming
     ];
 
     boot.initrd.kernelModules = ["amdgpu"];
