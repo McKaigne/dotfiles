@@ -1,60 +1,60 @@
 ;;; notes.el -*- lexical-binding: t -*-
 
-(setq org-directory (directory-file-name deus-org-directory))
+(setq org-directory (directory-file-name my-org-directory))
 
-(defun deus-org-file (name)
+(defun my-org-file (name)
   "Return the path of NAME inside the notes directory."
   (expand-file-name name org-directory))
 
-(defvar deus-gtd-file (deus-org-file "gtd.org"))
+(defvar my-gtd-file (my-org-file "gtd.org"))
 
 (use-package org
   :defer t
   :custom
-  (org-default-notes-file deus-gtd-file)
-  (org-agenda-files (list deus-gtd-file))
-  (org-id-locations-file (deus-state-file "org-id-locations"))
-  (org-persist-directory (deus-state-file "org-persist/"))
+  (org-default-notes-file my-gtd-file)
+  (org-agenda-files (list my-gtd-file))
+  (org-id-locations-file (my-state-file "org-id-locations"))
+  (org-persist-directory (my-state-file "org-persist/"))
   (org-todo-keywords '((sequence "TODO(t)" "NEXT(n)" "WAIT(w@)" "|" "DONE(d!)" "CANCELLED(c@)")))
   (org-log-done 'time)
   (org-log-into-drawer t)
   (org-catch-invisible-edits 'show-and-error)
   (org-special-ctrl-a/e t)
   (org-insert-heading-respect-content t)
-  (org-refile-targets `((,deus-gtd-file :maxlevel . 2)))
+  (org-refile-targets `((,my-gtd-file :maxlevel . 2)))
   (org-refile-use-outline-path 'file)
   (org-outline-path-complete-in-steps nil)
   (org-tags-exclude-from-inheritance '("project"))
   (org-stuck-projects '("+project" ("NEXT" "WAIT") nil ""))
   (org-capture-templates
-   `(("i" "Inbox" entry (file+headline ,deus-gtd-file "Inbox")
+   `(("i" "Inbox" entry (file+headline ,my-gtd-file "Inbox")
       "* %?\n:PROPERTIES:\n:CREATED: %U\n:END:\n")))
   :config
   (org-babel-do-load-languages 'org-babel-load-languages
                                '((emacs-lisp . t) (python . t) (C . t) (shell . t)))
-  (setq org-confirm-babel-evaluate #'deus-org-confirm-babel-evaluate))
+  (setq org-confirm-babel-evaluate #'my-org-confirm-babel-evaluate))
 
-(defun deus-org-confirm-babel-evaluate (_language _body)
+(defun my-org-confirm-babel-evaluate (_language _body)
   "Ask before running code blocks outside the notes directory."
   (not (and buffer-file-name
             (not (file-remote-p buffer-file-name))
             (file-in-directory-p (file-truename buffer-file-name)
                                  (file-truename org-directory)))))
 
-(defface deus-org-faded
-  '((t :inherit deus-faded :weight light))
+(defface my-org-faded
+  '((t :inherit my-faded :weight light))
   "Face for secondary text in notes, as NANO's faded face.")
 
-(defface deus-org-salient
-  '((t :inherit deus-salient :weight light))
+(defface my-org-salient
+  '((t :inherit my-salient :weight light))
   "Face for accented text in notes, as NANO's salient face.")
 
-(defface deus-org-strong
-  '((t :inherit deus-strong :weight medium))
+(defface my-org-strong
+  '((t :inherit my-strong :weight medium))
   "Face for headings in notes, as NANO's strong face.")
 
-(defconst deus-org-face-roles
-  '((deus-org-faded
+(defconst my-org-face-roles
+  '((my-org-faded
      org-archived org-block-begin-line org-block-end-line
      org-checkbox-statistics-done org-checkbox-statistics-todo org-clock-overlay
      org-code org-column org-column-title org-date org-date-selected org-default
@@ -67,21 +67,21 @@
      org-agenda-diary org-agenda-dimmed-todo-face org-agenda-done
      org-agenda-filter-category org-agenda-filter-effort org-agenda-filter-regexp
      org-agenda-filter-tags org-agenda-restriction-lock)
-    (deus-org-strong org-agenda-current-time org-agenda-structure)
-    (deus-org-salient org-link org-todo org-agenda-calendar-sexp org-agenda-date)
-    (deus-popout org-tag org-verbatim org-warning)
+    (my-org-strong org-agenda-current-time org-agenda-structure)
+    (my-org-salient org-link org-todo org-agenda-calendar-sexp org-agenda-date)
+    (my-popout org-tag org-verbatim org-warning)
     (default org-done org-upcoming-deadline org-agenda-calendar-event)
     (hl-line org-block)
-    ((deus-org-salient deus-org-strong) org-scheduled-today org-agenda-date-today))
+    ((my-org-salient my-org-strong) org-scheduled-today org-agenda-date-today))
   "Org and agenda faces with the NANO role each one inherits.")
 
-(defun deus-org-faces (&rest _)
+(defun my-org-faces (&rest _)
   "Derive Org and agenda faces from the NANO roles, as NANO Emacs does."
-  (pcase-dolist (`(,role . ,faces) deus-org-face-roles)
+  (pcase-dolist (`(,role . ,faces) my-org-face-roles)
     (dolist (face faces)
-      (deus-reset-face face role)))
+      (my-reset-face face role)))
   (dolist (face '(org-block org-block-begin-line org-block-end-line))
-    (deus-set-face face :extend t))
+    (my-set-face face :extend t))
   (dolist (face '(org-block org-block-begin-line org-block-end-line
                   org-code org-verbatim org-table org-formula
                   org-checkbox org-checkbox-statistics-todo
@@ -89,26 +89,26 @@
                   org-document-info-keyword org-special-keyword
                   org-property-value org-drawer org-date org-tag
                   org-indent org-hide org-modern-symbol))
-    (deus-set-face face :family deus-font))
+    (my-set-face face :family my-font))
   (dolist (face '(org-code org-table))
-    (deus-set-face face :family deus-font :weight 'regular
+    (my-set-face face :family my-font :weight 'regular
                    :foreground (if (eq face 'org-code)
                                    (or (modus-themes-get-color-value 'fg-alt)
-                                       (deus-hex-color (face-foreground 'default nil t) 'fg-main))
-                                 (or (deus-hex-color (face-foreground 'default nil t) 'fg-main)
+                                       (my-hex-color (face-foreground 'default nil t) 'fg-main))
+                                 (or (my-hex-color (face-foreground 'default nil t) 'fg-main)
                                      (modus-themes-get-color-value 'fg-main)))))
   (dolist (face '(org-document-title
                   org-level-1 org-level-2 org-level-3 org-level-4
                   org-level-5 org-level-6 org-level-7 org-level-8))
-    (deus-set-face face :family deus-sans-font))
-  (deus-set-face 'org-agenda-structure :inherit 'deus-strong :family deus-font
+    (my-set-face face :family my-sans-font))
+  (my-set-face 'org-agenda-structure :inherit 'my-strong :family my-font
                  :weight 'bold :height 1.12)
   (dolist (face '(org-agenda-date org-agenda-date-today))
-    (deus-set-face face :family deus-font))
-  (deus-set-face 'org-super-agenda-header :inherit 'deus-strong :family deus-font
+    (my-set-face face :family my-font))
+  (my-set-face 'org-super-agenda-header :inherit 'my-strong :family my-font
                  :weight 'semibold :height 1.0))
 
-(add-hook 'enable-theme-functions #'deus-org-faces 95)
+(add-hook 'enable-theme-functions #'my-org-faces 95)
 
 (with-eval-after-load 'org
   (setq org-startup-with-inline-images t
@@ -130,27 +130,27 @@
         org-src-window-setup 'current-window
         org-highlight-latex-and-related '(native)
         org-blank-before-new-entry '((heading . t) (plain-list-item . auto)))
-  (deus-org-faces))
+  (my-org-faces))
 
 (with-eval-after-load 'org-agenda
-  (deus-org-faces))
+  (my-org-faces))
 
 (with-eval-after-load 'org-modern
-  (deus-org-faces))
+  (my-org-faces))
 
-(defun deus-org-setup-buffer ()
+(defun my-org-setup-buffer ()
   "Keep tables and progress cookies tidy and use Sans prose in Org buffers."
   (variable-pitch-mode 1)
   (visual-wrap-prefix-mode 1)
-  (add-hook 'before-save-hook #'deus-org-format-buffer nil t))
+  (add-hook 'before-save-hook #'my-org-format-buffer nil t))
 
-(defun deus-org-format-buffer ()
+(defun my-org-format-buffer ()
   "Realign every table and recount progress cookies in this buffer."
   (save-excursion
     (org-table-map-tables #'org-table-align t)
     (org-update-statistics-cookies 'all)))
 
-(add-hook 'org-mode-hook #'deus-org-setup-buffer)
+(add-hook 'org-mode-hook #'my-org-setup-buffer)
 
 (use-package org-modern
   :hook ((org-mode . org-modern-mode)
@@ -175,21 +175,21 @@
   (org-modern-checkbox nil)
   (org-modern-list '((?- . "•") (?+ . "◦") (?* . "▹"))))
 
-(defun deus-valign-maybe ()
+(defun my-valign-maybe ()
   "Enable `valign-mode' in Org buffers up to 50 KiB to avoid fold/scroll lag."
   (when (<= (buffer-size) (* 50 1024))
     (valign-mode 1)))
 
 (use-package valign
   :commands valign-mode
-  :hook (org-mode . deus-valign-maybe)
+  :hook (org-mode . my-valign-maybe)
   :custom
   (valign-fancy-bar t))
 
-(defun deus-org-heading-faces (&rest _)
+(defun my-org-heading-faces (&rest _)
   "Keep Org titles and headings in variable-pitch sans with progressive scaling."
-  (let ((text (deus-hex-color (face-foreground 'default nil t) 'fg-main))
-        (faded (deus-faded-color)))
+  (let ((text (my-hex-color (face-foreground 'default nil t) 'fg-main))
+        (faded (my-faded-color)))
     (when (and (stringp text) (string-prefix-p "#" text))
       (pcase-dolist (`(,face . ,spec)
                      `((org-document-title :weight bold :height 1.5)
@@ -201,7 +201,7 @@
                        (org-level-6 :weight normal :height 1.0)
                        (org-level-7 :weight normal :height 1.0)
                        (org-level-8 :weight normal :height 1.0)))
-        (face-spec-set face `((t :inherit variable-pitch :family ,deus-sans-font
+        (face-spec-set face `((t :inherit variable-pitch :family ,my-sans-font
                                  ,@spec :foreground ,text
                                  :background unspecified :slant normal
                                  :overline nil :underline nil :box nil))
@@ -211,24 +211,24 @@
                        `((t :inherit nil :foreground ,faded :underline nil))
                        'face-override-spec)))))
 
-(add-hook 'enable-theme-functions #'deus-org-heading-faces 96)
+(add-hook 'enable-theme-functions #'my-org-heading-faces 96)
 (with-eval-after-load 'org
-  (deus-org-heading-faces)
+  (my-org-heading-faces)
   (setq org-hidden-keywords '(title author date)
         org-ellipsis "..."
         org-startup-indented nil
         org-hide-leading-stars nil
         org-adapt-indentation nil
         org-preview-latex-default-process 'dvisvgm
-        org-preview-latex-image-directory (deus-state-file "ltximg/")
+        org-preview-latex-image-directory (my-state-file "ltximg/")
         org-format-latex-options
         (plist-put (plist-put org-format-latex-options :scale 1.4)
                    :background "Transparent")
         org-latex-pdf-process
         '("latexmk -f -pdf -%latex -interaction=nonstopmode -output-directory=%o %f"))
-  (add-hook 'org-tab-first-hook #'deus-org-cycle-only-current-subtree))
+  (add-hook 'org-tab-first-hook #'my-org-cycle-only-current-subtree))
 
-(defun deus-org-cycle-only-current-subtree (&optional arg)
+(defun my-org-cycle-only-current-subtree (&optional arg)
   "Toggle the local fold at point without cycling recursively deeper.
 Use `S-TAB' for global cycling."
   (interactive "P")
@@ -251,7 +251,7 @@ Use `S-TAB' for global cycling."
           (org-cycle-internal-local)
           t)))))
 
-(defun deus-org-dwim-at-point ()
+(defun my-org-dwim-at-point ()
   "Act on the Org element at point, as Doom's RET does in normal state."
   (interactive)
   (let* ((context (org-element-context))
@@ -292,11 +292,11 @@ Use `S-TAB' for global cycling."
            (org-return))))
       (_ (org-return)))))
 
-(defun deus-org-return ()
+(defun my-org-return ()
   "Act on the element at point in normal state; insert a newline otherwise."
   (interactive)
   (if (bound-and-true-p meow-normal-mode)
-      (deus-org-dwim-at-point)
+      (my-org-dwim-at-point)
     (org-return)))
 
 (with-eval-after-load 'org
@@ -306,9 +306,9 @@ Use `S-TAB' for global cycling."
   (keymap-set org-mode-map "M-l" #'org-metaright)
   (keymap-set org-mode-map "M-H" #'org-shiftmetaleft)
   (keymap-set org-mode-map "M-L" #'org-shiftmetaright)
-  (keymap-set org-mode-map "RET" #'deus-org-return))
+  (keymap-set org-mode-map "RET" #'my-org-return))
 
-(defun deus-org-progress-tag (cookie)
+(defun my-org-progress-tag (cookie)
   "Return a progress bar for the statistics COOKIE, like [2/5] or [40%]."
   (when (display-graphic-p)
     (let* ((text (substring cookie 1 -1))
@@ -316,34 +316,34 @@ Use `S-TAB' for global cycling."
                       (/ (string-to-number text) 100.0)
                     (pcase-let ((`(,done ,total) (split-string text "/")))
                       (/ (float (string-to-number done)) (max 1 (string-to-number total)))))))
-      (deus-svg-progress text value
-                            (face-foreground (if (>= value 1) 'deus-faded 'deus-salient)
+      (my-svg-progress text value
+                            (face-foreground (if (>= value 1) 'my-faded 'my-salient)
                                              nil t)))))
 
-(defun deus-org-date-tag (date)
+(defun my-org-date-tag (date)
   "Return the tag for the timestamp DATE, outlined, faded when inactive."
   (when (display-graphic-p)
-    (deus-svg-tag (substring date 1 -1)
-                     (face-foreground (if (string-prefix-p "<" date) 'deus-salient 'deus-faded)
+    (my-svg-tag (substring date 1 -1)
+                     (face-foreground (if (string-prefix-p "<" date) 'my-salient 'my-faded)
                                       nil t))))
 
-(defun deus-org-priority-tag (cookie)
+(defun my-org-priority-tag (cookie)
   "Return the tag for the priority COOKIE, like [#A]."
   (when (display-graphic-p)
     (let ((priority (substring cookie 2 -1)))
-      (deus-svg-tag priority
+      (my-svg-tag priority
                        (face-foreground (pcase priority
-                                          ("A" 'deus-popout)
-                                          ("B" 'deus-salient)
-                                          (_ 'deus-faded))
+                                          ("A" 'my-popout)
+                                          ("B" 'my-salient)
+                                          (_ 'my-faded))
                                         nil t)))))
 
-(defun deus-org-todo-tag (keyword)
+(defun my-org-todo-tag (keyword)
   "Return the tag for the heading's todo KEYWORD."
   (when (display-graphic-p)
-    (deus-keyword-tag keyword)))
+    (my-keyword-tag keyword)))
 
-(defun deus-org-heading-tag (tag)
+(defun my-org-heading-tag (tag)
   "Return the tag for TAG, one of `:tag' or `:tag:', when it ends a heading."
   (when (and (display-graphic-p)
              (save-match-data
@@ -351,22 +351,22 @@ Use `S-TAB' for global cycling."
                  (goto-char (match-beginning 1))
                  (and (org-at-heading-p)
                       (looking-at-p ":\\(?:[[:alnum:]_@#%]+:\\)+[ \t]*$")))))
-    (deus-svg-tag (string-trim tag ":" ":")
-                     (face-foreground 'deus-popout nil t))))
+    (my-svg-tag (string-trim tag ":" ":")
+                     (face-foreground 'my-popout nil t))))
 
-(defun deus-org-svg-tags ()
+(defun my-org-svg-tags ()
   "Draw todo keywords, priorities, progress, dates and tags as svg tags."
-  (deus-svg-tags
-   '(("\\(:[[:alnum:]_@#%]+\\)" deus-org-heading-tag)
-     ("\\(:[[:alnum:]_@#%]+:\\)[ \t]*$" deus-org-heading-tag)
-     ("\\(<[0-9]\\{4\\}-[0-9]\\{2\\}-[0-9]\\{2\\}[^>\n]*>\\)" deus-org-date-tag)
-     ("\\(\\[[0-9]\\{4\\}-[0-9]\\{2\\}-[0-9]\\{2\\}[^]\n]*\\]\\)" deus-org-date-tag)
-     ("\\(\\[#[A-Z0-9]\\]\\)" deus-org-priority-tag)
-     ("\\(\\[[0-9]+/[0-9]+\\]\\)" deus-org-progress-tag)
-     ("\\(\\[[0-9]\\{1,3\\}%\\]\\)" deus-org-progress-tag)
-     ("^\\*+ \\(TODO\\|NEXT\\|WAIT\\|DONE\\|CANCELLED\\)\\_>" deus-org-todo-tag))))
+  (my-svg-tags
+   '(("\\(:[[:alnum:]_@#%]+\\)" my-org-heading-tag)
+     ("\\(:[[:alnum:]_@#%]+:\\)[ \t]*$" my-org-heading-tag)
+     ("\\(<[0-9]\\{4\\}-[0-9]\\{2\\}-[0-9]\\{2\\}[^>\n]*>\\)" my-org-date-tag)
+     ("\\(\\[[0-9]\\{4\\}-[0-9]\\{2\\}-[0-9]\\{2\\}[^]\n]*\\]\\)" my-org-date-tag)
+     ("\\(\\[#[A-Z0-9]\\]\\)" my-org-priority-tag)
+     ("\\(\\[[0-9]+/[0-9]+\\]\\)" my-org-progress-tag)
+     ("\\(\\[[0-9]\\{1,3\\}%\\]\\)" my-org-progress-tag)
+     ("^\\*+ \\(TODO\\|NEXT\\|WAIT\\|DONE\\|CANCELLED\\)\\_>" my-org-todo-tag))))
 
-(add-hook 'org-mode-hook #'deus-org-svg-tags)
+(add-hook 'org-mode-hook #'my-org-svg-tags)
 
 (use-package org-fragtog
   :hook (org-mode . org-fragtog-mode))
@@ -380,7 +380,7 @@ Use `S-TAB' for global cycling."
   (org-appear-autoentities t)
   (org-appear-inside-latex t)
   :config
-  (defun deus-org-appear-meow-sync ()
+  (defun my-org-appear-meow-sync ()
     "Enable `org-appear' auto-reveal only while editing in Meow insert state."
     (if org-appear-mode
         (progn
@@ -388,12 +388,12 @@ Use `S-TAB' for global cycling."
           (add-hook 'meow-insert-exit-hook #'org-appear-manual-stop nil t))
       (remove-hook 'meow-insert-enter-hook #'org-appear-manual-start t)
       (remove-hook 'meow-insert-exit-hook #'org-appear-manual-stop t)))
-  (add-hook 'org-appear-mode-hook #'deus-org-appear-meow-sync)
+  (add-hook 'org-appear-mode-hook #'my-org-appear-meow-sync)
   ;; Sync any buffer whose `org-appear-mode' autoload triggered this `:config'.
   (dolist (buf (buffer-list))
     (with-current-buffer buf
       (when (bound-and-true-p org-appear-mode)
-        (deus-org-appear-meow-sync)))))
+        (my-org-appear-meow-sync)))))
 
 (use-package org-tidy
   :hook (org-mode . org-tidy-mode)
@@ -403,7 +403,7 @@ Use `S-TAB' for global cycling."
 
 (with-eval-after-load 'org-agenda
   (setq org-agenda-tags-column 0
-        org-agenda-block-separator (propertize (make-string 72 ?─) 'face 'deus-faded)
+        org-agenda-block-separator (propertize (make-string 72 ?─) 'face 'my-faded)
         org-agenda-start-with-log-mode nil
         org-agenda-skip-scheduled-if-done t
         org-agenda-skip-deadline-if-done t
@@ -430,11 +430,11 @@ Use `S-TAB' for global cycling."
   (org-super-agenda-header-prefix "  ")
   (org-super-agenda-groups nil)
   :config
-  (set-face-attribute 'org-super-agenda-header nil :inherit 'deus-strong
-                      :family deus-font :weight 'semibold :height 1.0)
+  (set-face-attribute 'org-super-agenda-header nil :inherit 'my-strong
+                      :family my-font :weight 'semibold :height 1.0)
   (org-super-agenda-mode 1))
 
-(defvar deus-agenda-inbox-block
+(defvar my-agenda-inbox-block
   '(tags "LEVEL=2+CATEGORY=\"inbox\""
          ((org-agenda-overriding-header "Inbox · SPC n v sorts it"))))
 
@@ -450,7 +450,7 @@ Use `S-TAB' for global cycling."
             (todo "NEXT" ((org-agenda-overriding-header "Next actions")
                           (org-super-agenda-groups '((:auto-parent t)))))
             (todo "WAIT" ((org-agenda-overriding-header "Waiting")))
-            ,deus-agenda-inbox-block
+            ,my-agenda-inbox-block
             (stuck "" ((org-agenda-overriding-header "Projects without a next action")))))
           ("w" "Week in review"
            ((agenda "" ((org-agenda-span 7)
@@ -460,12 +460,12 @@ Use `S-TAB' for global cycling."
                         (org-agenda-log-mode-items '(closed))
                         (org-agenda-archives-mode t)
                         (org-agenda-overriding-header "Done this week")))
-            ,deus-agenda-inbox-block
+            ,my-agenda-inbox-block
             (stuck "" ((org-agenda-overriding-header "Projects without a next action")))
             (todo "WAIT" ((org-agenda-overriding-header "Waiting")))
             (tags "someday+LEVEL=2" ((org-agenda-overriding-header "Someday"))))))))
 
-(defun deus-roam-template (key type &optional body)
+(defun my-roam-template (key type &optional body)
   "Return an org-roam capture template for notes of TYPE under KEY."
   `(,key ,type plain ,(concat (or body "") "%?")
          :target (file+head "${slug}.org"
@@ -476,15 +476,15 @@ Use `S-TAB' for global cycling."
   :after org
   :demand t
   :custom
-  (org-roam-directory (deus-org-file "notes/"))
-  (org-roam-db-location (deus-state-file "org-roam.db"))
+  (org-roam-directory (my-org-file "notes/"))
+  (org-roam-db-location (my-state-file "org-roam.db"))
   (org-roam-extract-new-file-path "${slug}.org")
   (org-roam-node-display-template
    (concat "${title:*} " (propertize "${tags:30}" 'face 'shadow)))
   (org-roam-capture-templates
-   (list (deus-roam-template "p" "permanent")
-         (deus-roam-template "l" "literature" "source: ")
-         (deus-roam-template "h" "hub")))
+   (list (my-roam-template "p" "permanent")
+         (my-roam-template "l" "literature" "source: ")
+         (my-roam-template "h" "hub")))
   :config
   (add-to-list 'display-buffer-alist
                '("\\`\\*org-roam\\*\\'"
@@ -515,39 +515,39 @@ Use `S-TAB' for global cycling."
   :custom
   (org-roam-ui-open-on-start t))
 
-(defun deus-capture ()
+(defun my-capture ()
   "Capture a thought or task into the inbox."
   (interactive)
   (org-capture nil "i"))
 
-(defun deus-agenda ()
+(defun my-agenda ()
   "Show today's agenda, next actions and the inbox."
   (interactive)
   (org-agenda nil "d"))
 
-(defun deus-weekly-review ()
+(defun my-weekly-review ()
   "Show the week in review."
   (interactive)
   (org-agenda nil "w"))
 
-(defun deus-inbox-item-p ()
+(defun my-inbox-item-p ()
   "Return non-nil when point is on an item under the GTD inbox heading."
   (and buffer-file-name
-       (file-equal-p buffer-file-name deus-gtd-file)
+       (file-equal-p buffer-file-name my-gtd-file)
        (not (org-before-first-heading-p))
        (save-excursion
          (org-back-to-heading t)
          (and (> (org-outline-level) 1)
               (equal (org-get-category) "inbox")))))
 
-(defun deus-goto-first-inbox-item ()
+(defun my-goto-first-inbox-item ()
   "Move to the first inbox item and return non-nil if there is one."
   (let ((inbox (org-find-exact-headline-in-buffer "Inbox")))
     (when inbox
       (goto-char inbox)
       (org-goto-first-child))))
 
-(defun deus-process-heading ()
+(defun my-process-heading ()
   "Ask what the inbox heading at point becomes, then file it."
   (org-back-to-heading t)
   (pcase (read-char-choice "Item: [t]ask  [n]ote  [d]elete " '(?t ?n ?d))
@@ -569,23 +569,23 @@ Use `S-TAB' for global cycling."
         (org-roam-extract-subtree))
     (?d (org-cut-subtree))))
 
-(defun deus-process-item ()
+(defun my-process-item ()
   "Turn the inbox item at point into a task or a note, or delete it."
   (interactive)
   (let ((marker (and (derived-mode-p 'org-agenda-mode) (org-get-at-bol 'org-hd-marker))))
     (when marker
       (pop-to-buffer-same-window (marker-buffer marker))
       (goto-char marker))
-    (unless (deus-inbox-item-p)
-      (find-file deus-gtd-file)
+    (unless (my-inbox-item-p)
+      (find-file my-gtd-file)
       (widen)
-      (unless (deus-goto-first-inbox-item)
+      (unless (my-goto-first-inbox-item)
         (goto-char (point-min))))
-    (if (deus-inbox-item-p)
-        (deus-process-heading)
+    (if (my-inbox-item-p)
+        (my-process-heading)
       (message "Inbox is empty"))))
 
-(defun deus-notes-search ()
+(defun my-notes-search ()
   "Search the notes directory."
   (interactive)
   (consult-ripgrep org-directory))
@@ -593,7 +593,7 @@ Use `S-TAB' for global cycling."
 (defvar nano-agenda-busy-foregrounds (make-list 10 nil)
   "Busy levels shown in the calendar; nano-agenda 0.3 reads but never defines it.")
 
-(defun deus-nano-agenda-palette ()
+(defun my-nano-agenda-palette ()
   "Return ten Modus shades from the dim background to blue, for busy days."
   (let ((from (modus-themes-get-color-value 'bg-dim))
         (to (modus-themes-get-color-value 'bg-blue-intense)))
@@ -607,15 +607,15 @@ Use `S-TAB' for global cycling."
 (use-package nano-agenda
   :commands nano-agenda
   :config
-  (setf (alist-get 'modus nano-agenda-palettes) (deus-nano-agenda-palette))
+  (setf (alist-get 'modus nano-agenda-palettes) (my-nano-agenda-palette))
   (setq nano-agenda-palette 'modus)
   (pcase-dolist (`(,face . ,role)
-                 '((nano-agenda-time . deus-faded) (nano-agenda-weekend . deus-faded)
-                   (nano-agenda-holidays . deus-faded) (nano-agenda-outday . deus-faded)
-                   (nano-agenda-day-name . deus-faded) (nano-agenda-button . deus-faded)
-                   (nano-agenda-current-day . deus-strong)
-                   (nano-agenda-month-name . deus-strong)
-                   (nano-agenda-mouse . deus-subtle)))
+                 '((nano-agenda-time . my-faded) (nano-agenda-weekend . my-faded)
+                   (nano-agenda-holidays . my-faded) (nano-agenda-outday . my-faded)
+                   (nano-agenda-day-name . my-faded) (nano-agenda-button . my-faded)
+                   (nano-agenda-current-day . my-strong)
+                   (nano-agenda-month-name . my-strong)
+                   (nano-agenda-mouse . my-subtle)))
     (set-face-attribute face nil :inherit role))
   (add-hook 'nano-agenda-mode-hook #'meow-motion-mode))
 

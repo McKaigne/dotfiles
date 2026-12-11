@@ -1,52 +1,52 @@
 ;;; dashboard.el -*- lexical-binding: t -*-
 
-(defvar deus-homepage "https://github.com/McKaigne/dotfiles")
-(defvar deus-dashboard-recover-layout nil)
+(defvar my-homepage "https://github.com/McKaigne/dotfiles")
+(defvar my-dashboard-recover-layout nil)
 
-(defun deus-browse-homepage ()
+(defun my-browse-homepage ()
   "Visit the dotfiles repository."
   (interactive)
-  (browse-url deus-homepage))
+  (browse-url my-homepage))
 
-(defun deus-restore-session ()
+(defun my-restore-session ()
   "Restore the last saved desktop session."
   (interactive)
-  (deus-quit-dashboard)
+  (my-quit-dashboard)
   (desktop-read))
 
-(defun deus-open-settings ()
+(defun my-open-settings ()
   "Open this Emacs config's source in the system flake."
   (interactive)
-  (deus-quit-dashboard)
-  (dired deus-config-source))
+  (my-quit-dashboard)
+  (dired my-config-source))
 
-(defun deus-update-system ()
+(defun my-update-system ()
   "Rebuild and switch the system in a terminal."
   (interactive)
   (ghostel)
   (ghostel-send-string "git -C /etc/nixos add -A && nh os switch\n"))
 
-(defun deus-open-keybindings ()
+(defun my-open-keybindings ()
   "Open the key reference in another window."
   (interactive)
-  (unless (file-readable-p deus-keybindings-file)
-    (user-error "Key reference is missing: %s" deus-keybindings-file))
-  (pop-to-buffer (find-file-noselect deus-keybindings-file) t)
+  (unless (file-readable-p my-keybindings-file)
+    (user-error "Key reference is missing: %s" my-keybindings-file))
+  (pop-to-buffer (find-file-noselect my-keybindings-file) t)
   (setq buffer-read-only t)
   (goto-char (point-min)))
 
-(defvar deus-splash-buffer-name "*splash*")
+(defvar my-splash-buffer-name "*splash*")
 
-(defvar-keymap deus-splash-mode-map
+(defvar-keymap my-splash-mode-map
   :parent special-mode-map
-  "H" #'deus-browse-homepage
-  "O" #'deus-restore-session
-  "S" #'deus-open-settings
-  "U" #'deus-update-system
-  "?" #'deus-open-keybindings
-  "g" #'deus-splash-draw
-  "q" #'deus-quit-dashboard
-  "<escape>" #'deus-quit-dashboard
+  "H" #'my-browse-homepage
+  "O" #'my-restore-session
+  "S" #'my-open-settings
+  "U" #'my-update-system
+  "?" #'my-open-keybindings
+  "g" #'my-splash-draw
+  "q" #'my-quit-dashboard
+  "<escape>" #'my-quit-dashboard
   "<wheel-up>" #'ignore
   "<wheel-down>" #'ignore
   "<mouse-4>" #'ignore
@@ -54,13 +54,13 @@
   "<remap> <scroll-up-command>" #'ignore
   "<remap> <scroll-down-command>" #'ignore)
 
-(defun deus-splash-pin (window _start)
+(defun my-splash-pin (window _start)
   "Keep the splash in WINDOW at its top: it is sized to fit, so it never scrolls."
   (unless (and (= (window-start window) (point-min)) (zerop (window-vscroll window t)))
     (set-window-vscroll window 0 t)
     (set-window-start window (point-min) t)))
 
-(define-derived-mode deus-splash-mode special-mode "Splash"
+(define-derived-mode my-splash-mode special-mode "Splash"
   "The start page: static transparent SVG banner, greeting, menu, and startup time."
   (setq-local mode-line-format nil
               header-line-format nil
@@ -69,50 +69,50 @@
               scroll-margin 0
               line-spacing 0)
   (display-line-numbers-mode -1)
-  (face-remap-add-relative 'default :family deus-font)
-  (add-hook 'window-scroll-functions #'deus-splash-pin nil t)
-  (add-hook 'post-command-hook #'deus-splash-follow nil t))
+  (face-remap-add-relative 'default :family my-font)
+  (add-hook 'window-scroll-functions #'my-splash-pin nil t)
+  (add-hook 'post-command-hook #'my-splash-follow nil t))
 
-(defvar deus-splash-menu
-  '(("nf-md-file_find_outline" "Find file" "SPC SPC" deus-find-file-dwim)
+(defvar my-splash-menu
+  '(("nf-md-file_find_outline" "Find file" "SPC SPC" my-find-file-dwim)
     ("nf-md-history" "Recent files" "SPC r" consult-recent-file)
-    ("nf-md-magnify" "Search project" "SPC /" deus-search-project)
+    ("nf-md-magnify" "Search project" "SPC /" my-search-project)
     ("nf-md-folder_multiple_outline" "Projects" "SPC p s" project-switch-project)
-    ("nf-md-restore" "Restore session" "SPC q l" deus-restore-session)))
+    ("nf-md-restore" "Restore session" "SPC q l" my-restore-session)))
 
-(defvar deus-splash-width 44)
-(defvar deus-splash-banner-image nil)
-(defvar-local deus-splash-row-overlay nil)
-(defvar-local deus-splash-row-line nil)
+(defvar my-splash-width 44)
+(defvar my-splash-banner-image nil)
+(defvar-local my-splash-row-overlay nil)
+(defvar-local my-splash-row-line nil)
 
-(defun deus-splash-banner-image ()
+(defun my-splash-banner-image ()
   "Return the cached transparent SVG banner image for GUI frames, or nil."
-  (when (and (boundp 'deus-dashboard-banner)
-             (stringp deus-dashboard-banner)
-             (file-readable-p deus-dashboard-banner)
+  (when (and (boundp 'my-dashboard-banner)
+             (stringp my-dashboard-banner)
+             (file-readable-p my-dashboard-banner)
              (image-type-available-p 'svg))
-    (or deus-splash-banner-image
-        (setq deus-splash-banner-image
-              (create-image deus-dashboard-banner 'svg nil
+    (or my-splash-banner-image
+        (setq my-splash-banner-image
+              (create-image my-dashboard-banner 'svg nil
                             :max-height 180
                             :ascent 'center
                             :mask 'heuristic)))))
 
-(defun deus-splash-rows ()
+(defun my-splash-rows ()
   "Return the start of every menu row in the splash."
   (let (rows (position (point-min)))
-    (while (setq position (text-property-not-all position (point-max) 'deus-action nil))
+    (while (setq position (text-property-not-all position (point-max) 'my-action nil))
       (push position rows)
-      (setq position (or (text-property-any position (point-max) 'deus-action nil)
+      (setq position (or (text-property-any position (point-max) 'my-action nil)
                          (point-max))))
     (nreverse rows)))
 
-(defun deus-splash-follow ()
+(defun my-splash-follow ()
   "Keep point on a menu row and brighten its icon and label."
   (when-let* ((rows (mapcar (lambda (start) (cons (line-number-at-pos start) start))
-                             (deus-splash-rows))))
+                             (my-splash-rows))))
     (let* ((line (line-number-at-pos))
-           (last deus-splash-row-line)
+           (last my-splash-row-line)
            (row (or (and last (> line last)
                          (cdr (seq-find (lambda (row) (>= (car row) line)) rows)))
                     (and last (< line last)
@@ -120,20 +120,20 @@
                     (cdar (sort rows :key (lambda (row) (abs (- (car row) line))))))))
       (goto-char row)
       (setq cursor-type nil
-            deus-splash-row-line (line-number-at-pos row))
-      (move-overlay deus-splash-row-overlay row
-                    (or (text-property-any row (line-end-position) 'deus-key t)
+            my-splash-row-line (line-number-at-pos row))
+      (move-overlay my-splash-row-overlay row
+                    (or (text-property-any row (line-end-position) 'my-key t)
                         (line-end-position))))))
 
-(defun deus-splash-run ()
+(defun my-splash-run ()
   "Run the menu row at point."
   (interactive)
-  (when-let* ((action (get-text-property (point) 'deus-action)))
+  (when-let* ((action (get-text-property (point) 'my-action)))
     (call-interactively action)))
 
-(keymap-set deus-splash-mode-map "RET" #'deus-splash-run)
+(keymap-set my-splash-mode-map "RET" #'my-splash-run)
 
-(defun deus-splash-insert-centered (text &optional window)
+(defun my-splash-insert-centered (text &optional window)
   "Insert TEXT as one line centered in WINDOW (pixel-exact on GUI frames)."
   (if (and window (display-graphic-p (window-frame window)))
       (let* ((pad-pos (point))
@@ -149,22 +149,22 @@
             text
             "\n")))
 
-(defun deus-splash-insert-row (entry)
+(defun my-splash-insert-row (entry)
   "Insert the menu row for ENTRY: (ICON LABEL KEY COMMAND)."
   (pcase-let ((`(,icon ,label ,key ,command) entry)
-              (half (/ deus-splash-width 2)))
+              (half (/ my-splash-width 2)))
     (insert (propertize " " 'display `(space :align-to (- center ,half)))
             (propertize
-             (concat " " (nerd-icons-mdicon icon :face 'deus-faded) "  " label
+             (concat " " (nerd-icons-mdicon icon :face 'my-faded) "  " label
                      (propertize (concat (propertize " " 'display
                                                      `(space :align-to (+ center ,(- half (length key) 1))))
                                          (propertize key 'face `(:foreground ,(modus-themes-get-color-value 'keybind t)))
                                          " ")
-                                 'deus-key t))
-             'deus-action command)
+                                 'my-key t))
+             'my-action command)
             "\n")))
 
-(defun deus-splash-package-count ()
+(defun my-splash-package-count ()
   "Return the number of installed packages (`package-alist' or Nix ELPA dirs)."
   (if (bound-and-true-p package-alist)
       (length package-alist)
@@ -175,42 +175,42 @@
             (unless (member pkg seen)
               (push pkg seen))))))))
 
-(defun deus-splash-footer ()
+(defun my-splash-footer ()
   "Return the startup summary: package count and init time, numbers in violet."
   (let ((number (lambda (n)
                   (propertize (number-to-string n) 'face
                               `(:foreground ,(modus-themes-get-color-value 'magenta-cooler))))))
-    (concat (nerd-icons-mdicon "nf-md-lightning_bolt" :face 'deus-faded)
-            (propertize " Loaded " 'face 'deus-faded)
-            (funcall number (deus-splash-package-count))
-            (propertize " packages in " 'face 'deus-faded)
+    (concat (nerd-icons-mdicon "nf-md-lightning_bolt" :face 'my-faded)
+            (propertize " Loaded " 'face 'my-faded)
+            (funcall number (my-splash-package-count))
+            (propertize " packages in " 'face 'my-faded)
             (funcall number
                      (round (* 1000 (float-time (time-subtract (or after-init-time (current-time))
                                                                before-init-time)))))
-            (propertize " ms" 'face 'deus-faded))))
+            (propertize " ms" 'face 'my-faded))))
 
-(defun deus-splash-quote ()
-  "Return the DeusEmachina dashboard greeting."
-  "Welcome to DeusEmachina.")
+(defun my-splash-quote ()
+  "Return the dashboard greeting."
+  "Welcome to Visual Studio.")
 
-(defun deus-splash-draw ()
+(defun my-splash-draw ()
   "Draw the dashboard centered in the window showing it."
   (interactive)
-  (with-current-buffer (get-buffer-create deus-splash-buffer-name)
-    (unless (derived-mode-p 'deus-splash-mode)
-      (deus-splash-mode))
+  (with-current-buffer (get-buffer-create my-splash-buffer-name)
+    (unless (derived-mode-p 'my-splash-mode)
+      (my-splash-mode))
     (let* ((inhibit-read-only t)
            (window (get-buffer-window (current-buffer) t))
            (gui (and window (display-graphic-p (window-frame window))))
-           (img (and gui (>= (window-body-height window t) 420) (deus-splash-banner-image)))
+           (img (and gui (>= (window-body-height window t) 420) (my-splash-banner-image)))
            (height (if window (window-body-height window) 24))
-           (rows (length deus-splash-menu))
+           (rows (length my-splash-menu))
            (spaced-lines (+ 2 (* 2 rows) 1))
            (spaced (or gui (>= height (+ spaced-lines 4))))
            (lines (+ spaced-lines (if spaced 0 (- 1 rows)))))
       (buffer-disable-undo)
       (erase-buffer)
-      (setq deus-splash-row-line nil)
+      (setq my-splash-row-line nil)
       (unless gui
         (insert (make-string (max 0 (/ (- height lines) 2)) ?\n)))
       (when img
@@ -219,15 +219,15 @@
           (insert (propertize " " 'display `(space :align-to (,img-x)))
                   (propertize " " 'display img)
                   "\n\n")))
-      (deus-splash-insert-centered
-       (propertize (deus-splash-quote) 'face 'deus-faded) window)
+      (my-splash-insert-centered
+       (propertize (my-splash-quote) 'face 'my-faded) window)
       (insert "\n")
-      (dolist (entry deus-splash-menu)
-        (unless (or spaced (eq entry (car deus-splash-menu)))
+      (dolist (entry my-splash-menu)
+        (unless (or spaced (eq entry (car my-splash-menu)))
           (delete-char -1))
-        (deus-splash-insert-row entry)
+        (my-splash-insert-row entry)
         (insert "\n"))
-      (deus-splash-insert-centered (deus-splash-footer) window)
+      (my-splash-insert-centered (my-splash-footer) window)
       (when gui
         (let* ((content-h (cdr (window-text-pixel-size window (point-min) (point-max))))
                (top-px (max 0 (/ (- (window-body-height window t) content-h) 2))))
@@ -235,59 +235,59 @@
             (goto-char (point-min))
             (insert (propertize " " 'display `(space :width (0) :height (,(1- top-px)) :ascent 100))
                     (propertize "\n" 'face '(:height 1))))))
-      (unless (overlayp deus-splash-row-overlay)
-        (setq deus-splash-row-overlay (make-overlay 1 1)))
-      (overlay-put deus-splash-row-overlay 'face
-                   `(:family ,deus-font :weight semibold
+      (unless (overlayp my-splash-row-overlay)
+        (setq my-splash-row-overlay (make-overlay 1 1)))
+      (overlay-put my-splash-row-overlay 'face
+                   `(:family ,my-font :weight semibold
                      :foreground ,(or (face-foreground 'default nil t) "#ffffff")))
       (goto-char (point-min))
-      (deus-splash-follow)
+      (my-splash-follow)
       (when window (set-window-point window (point))))
     (current-buffer)))
 
-(defun deus-open-dashboard ()
+(defun my-open-dashboard ()
   "Show the splash in a single window."
   (interactive)
   (when (length> (window-list-1) 1)
-    (setq deus-dashboard-recover-layout t)
+    (setq my-dashboard-recover-layout t)
     (delete-other-windows))
-  (switch-to-buffer (get-buffer-create deus-splash-buffer-name))
-  (deus-splash-draw))
+  (switch-to-buffer (get-buffer-create my-splash-buffer-name))
+  (my-splash-draw))
 
-(defun deus-real-buffer-p (buffer)
+(defun my-real-buffer-p (buffer)
   "Return non-nil when BUFFER is one worth going back to from the splash."
-  (and (not (equal (buffer-name buffer) deus-splash-buffer-name))
+  (and (not (equal (buffer-name buffer) my-splash-buffer-name))
        (or (buffer-file-name buffer)
            (not (string-match-p "\\`[ *]" (buffer-name buffer)))
            (with-current-buffer buffer (derived-mode-p 'ghostel-mode)))))
 
-(defun deus-kill-buffer ()
+(defun my-kill-buffer ()
   "Kill this buffer; show the splash when no real buffer is left."
   (interactive)
   (kill-current-buffer)
-  (unless (seq-some #'deus-real-buffer-p (buffer-list))
-    (deus-open-dashboard)))
+  (unless (seq-some #'my-real-buffer-p (buffer-list))
+    (my-open-dashboard)))
 
-(defun deus-quit-dashboard ()
+(defun my-quit-dashboard ()
   "Close the splash and bring back the previous layout.
 Stay on the splash when there is no real buffer to go back to."
   (interactive)
-  (when (seq-some #'deus-real-buffer-p (buffer-list))
+  (when (seq-some #'my-real-buffer-p (buffer-list))
     (quit-window t)
-    (if deus-dashboard-recover-layout
+    (if my-dashboard-recover-layout
         (progn (winner-undo)
-               (setq deus-dashboard-recover-layout nil))
-      (unless (deus-real-buffer-p (window-buffer))
-        (switch-to-buffer (seq-find #'deus-real-buffer-p (buffer-list)))))))
+               (setq my-dashboard-recover-layout nil))
+      (unless (my-real-buffer-p (window-buffer))
+        (switch-to-buffer (seq-find #'my-real-buffer-p (buffer-list)))))))
 
-(keymap-global-set "<f2>" #'deus-open-dashboard)
+(keymap-global-set "<f2>" #'my-open-dashboard)
 
-(defun deus-splash-redraw (&rest _)
+(defun my-splash-redraw (&rest _)
   "Draw the splash again when a window shows it."
-  (when (get-buffer-window deus-splash-buffer-name t)
-    (deus-splash-draw)))
+  (when (get-buffer-window my-splash-buffer-name t)
+    (my-splash-draw)))
 
-(setq initial-buffer-choice #'deus-splash-draw)
-(add-hook 'window-size-change-functions #'deus-splash-redraw)
-(add-hook 'window-buffer-change-functions #'deus-splash-redraw)
-(add-hook 'server-after-make-frame-hook #'deus-splash-redraw)
+(setq initial-buffer-choice #'my-splash-draw)
+(add-hook 'window-size-change-functions #'my-splash-redraw)
+(add-hook 'window-buffer-change-functions #'my-splash-redraw)
+(add-hook 'server-after-make-frame-hook #'my-splash-redraw)

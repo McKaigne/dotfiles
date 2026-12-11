@@ -22,12 +22,12 @@
       '(("\\([^/]+\\)\\.\\(?:c\\|cc\\|cpp\\|cxx\\)\\'" "\\1.\\(?:h\\|hh\\|hpp\\|hxx\\)\\'")
         ("\\([^/]+\\)\\.\\(?:h\\|hh\\|hpp\\|hxx\\)\\'" "\\1.\\(?:c\\|cc\\|cpp\\|cxx\\)\\'")))
 
-(defun deus-go-tab-indent ()
+(defun my-go-tab-indent ()
   "Indent Go and templ one tab per level, as gofmt does, whatever `tab-width' is."
   (setq-local go-ts-mode-indent-offset tab-width))
 
-(add-hook 'go-ts-mode-hook #'deus-go-tab-indent)
-(add-hook 'templ-ts-mode-hook #'deus-go-tab-indent)
+(add-hook 'go-ts-mode-hook #'my-go-tab-indent)
+(add-hook 'templ-ts-mode-hook #'my-go-tab-indent)
 
 (use-package nix-ts-mode
   :mode "\\.nix\\'")
@@ -46,10 +46,10 @@
       (unless (boundp rules)
         (set rules (funcall rules)))))
   :config
-  (defun deus-templ-primary-parser ()
+  (defun my-templ-primary-parser ()
     "Make templ the primary parser; Emacs 31 can't guess it from a function range rule."
     (setq-local treesit-primary-parser (treesit-parser-create 'templ)))
-  (advice-add 'templ-ts--setup :before #'deus-templ-primary-parser))
+  (advice-add 'templ-ts--setup :before #'my-templ-primary-parser))
 
 (use-package fish-mode
   :mode ("\\.fish\\'" "/fish_funced\\..*\\'"))
@@ -93,7 +93,7 @@
 (use-package cdlatex
   :commands (turn-on-cdlatex turn-on-org-cdlatex))
 
-(defun deus-eglot-ensure-margin ()
+(defun my-eglot-ensure-margin ()
   "Keep enough left margin in Eglot buffers for the code-action indicator."
   (when eglot--managed-mode
     (let ((w (max (or left-margin-width 0) 2)))
@@ -106,7 +106,7 @@
           go-ts-mode go-mod-ts-mode html-ts-mode templ-ts-mode nix-ts-mode
           cmake-ts-mode toml-ts-mode dockerfile-ts-mode)
          . eglot-ensure)
-  :hook (eglot-managed-mode . deus-eglot-ensure-margin)
+  :hook (eglot-managed-mode . my-eglot-ensure-margin)
   :custom
   (eglot-autoshutdown t)
   (eglot-sync-connect nil)
@@ -152,7 +152,7 @@
                                           left-fringe-width 0
                                           right-fringe-width 0)))
   :config
-  (setf (alist-get 'alpha-background eldoc-box-frame-parameters) deus-popup-alpha
+  (setf (alist-get 'alpha-background eldoc-box-frame-parameters) my-popup-alpha
         (alist-get 'left-fringe eldoc-box-frame-parameters) 0
         (alist-get 'right-fringe eldoc-box-frame-parameters) 0
         (alist-get 'child-frame-border-width eldoc-box-frame-parameters) 1
@@ -164,25 +164,25 @@
                  `((t :background ,(modus-themes-get-color-value 'border)))
                  'face-override-spec))
 
-(defun deus-elisp-flymake-setup ()
+(defun my-elisp-flymake-setup ()
   "Enable Flymake in Elisp without live `checkdoc' freezes on keystrokes.
 `elisp-flymake-byte-compile' stays live and async; run `M-x checkdoc' on demand."
   (flymake-mode 1)
   (remove-hook 'flymake-diagnostic-functions #'elisp-flymake-checkdoc t))
 
 (use-package flymake
-  :hook (emacs-lisp-mode . deus-elisp-flymake-setup)
+  :hook (emacs-lisp-mode . my-elisp-flymake-setup)
   :custom
   (flymake-fringe-indicator-position 'right-fringe)
   :config
   ;; Replace the default `!` / `!!` exclamation bitmaps with clean minimal bars
-  ;; matching `deus-diff-hl-bar' in height-graded urgency.
-  (define-fringe-bitmap 'deus-flymake-error-bar (make-vector 14 7) nil 3 'center)
-  (define-fringe-bitmap 'deus-flymake-warning-bar (make-vector 10 7) nil 3 'center)
-  (define-fringe-bitmap 'deus-flymake-note-bar (make-vector 6 3) nil 2 'center)
-  (setq flymake-error-bitmap '(deus-flymake-error-bar flymake-error-fringe)
-        flymake-warning-bitmap '(deus-flymake-warning-bar flymake-warning-fringe)
-        flymake-note-bitmap '(deus-flymake-note-bar flymake-note-fringe)
+  ;; matching `my-diff-hl-bar' in height-graded urgency.
+  (define-fringe-bitmap 'my-flymake-error-bar (make-vector 14 7) nil 3 'center)
+  (define-fringe-bitmap 'my-flymake-warning-bar (make-vector 10 7) nil 3 'center)
+  (define-fringe-bitmap 'my-flymake-note-bar (make-vector 6 3) nil 2 'center)
+  (setq flymake-error-bitmap '(my-flymake-error-bar flymake-error-fringe)
+        flymake-warning-bitmap '(my-flymake-warning-bar flymake-warning-fringe)
+        flymake-note-bitmap '(my-flymake-note-bar flymake-note-fringe)
         flymake-margin-indicators-string
         '((error "▎" compilation-error)
           (warning "▎" compilation-warning)
@@ -208,7 +208,7 @@
   (flyover-max-line-length 80)
   (flyover-hide-during-completion t))
 
-(defun deus-rust-edition ()
+(defun my-rust-edition ()
   "Return the Rust edition from the nearest Cargo.toml, defaulting to \"2024\"."
   (or (when-let* ((dir (locate-dominating-file default-directory "Cargo.toml"))
                   (toml (expand-file-name "Cargo.toml" dir))
@@ -230,7 +230,7 @@
         (alist-get 'nix-ts-mode apheleia-mode-alist) 'nixfmt
         (alist-get 'templ apheleia-formatters) '("templ" "fmt")
         (alist-get 'rustfmt apheleia-formatters)
-        '("rustfmt" "--quiet" "--emit" "stdout" "--edition" (deus-rust-edition)
+        '("rustfmt" "--quiet" "--emit" "stdout" "--edition" (my-rust-edition)
           "--config" (format "max_width=%d" fill-column))
         (alist-get 'nixfmt apheleia-formatters)
         '("nixfmt" (apheleia-formatters-fill-column "--width") "-")
@@ -239,21 +239,21 @@
           "-o" (format "column_width=%d" fill-column) "-"))
   (apheleia-global-mode 1))
 
-(defvar-local deus-format-deferred nil)
+(defvar-local my-format-deferred nil)
 
-(defun deus-defer-idle-format (&rest _)
+(defun my-defer-idle-format (&rest _)
   "Skip formatting a save made while idle in insert state, until insert ends."
   (when (and (current-idle-time) (bound-and-true-p meow-insert-mode))
-    (setq deus-format-deferred t)))
+    (setq my-format-deferred t)))
 
-(defun deus-format-deferred ()
+(defun my-format-deferred ()
   "Format and save the buffer if an idle save skipped formatting it."
-  (when deus-format-deferred
-    (setq deus-format-deferred nil)
+  (when my-format-deferred
+    (setq my-format-deferred nil)
     (apheleia-format-after-save)))
 
-(advice-add 'apheleia-format-after-save :before-until #'deus-defer-idle-format)
-(add-hook 'meow-insert-exit-hook #'deus-format-deferred)
+(advice-add 'apheleia-format-after-save :before-until #'my-defer-idle-format)
+(add-hook 'meow-insert-exit-hook #'my-format-deferred)
 
 (setq auto-save-visited-interval 5)
 (auto-save-visited-mode 1)
@@ -266,7 +266,7 @@
 (use-package devdocs
   :commands (devdocs-lookup devdocs-install devdocs-delete)
   :custom
-  (devdocs-data-dir (deus-state-file "devdocs/")))
+  (devdocs-data-dir (my-state-file "devdocs/")))
 
 (use-package treesit-fold
   :commands (treesit-fold-mode treesit-fold-toggle treesit-fold-open-all treesit-fold-close-all
@@ -275,13 +275,13 @@
   (set-face-attribute 'treesit-fold-replacement-face nil :inherit 'shadow
                       :foreground 'unspecified :box nil))
 
-(defun deus-treesit-fold-maybe ()
+(defun my-treesit-fold-maybe ()
   "Turn on folding when this buffer is parsed by tree-sitter."
   (when (and (treesit-available-p) (treesit-parser-list))
     (treesit-fold-mode 1)))
 
-(add-hook 'prog-mode-hook #'deus-treesit-fold-maybe 90)
-(add-hook 'conf-mode-hook #'deus-treesit-fold-maybe 90)
+(add-hook 'prog-mode-hook #'my-treesit-fold-maybe 90)
+(add-hook 'conf-mode-hook #'my-treesit-fold-maybe 90)
 
 (use-package outline
   :defer t
@@ -299,16 +299,16 @@
     "Fold arrow for a closed section, matching Org headings."
     :version "31.1"))
 
-(defun deus-outline-maybe ()
+(defun my-outline-maybe ()
   "Show fold arrows beside the definitions this buffer can outline."
   (when (and buffer-file-name
              (or (bound-and-true-p treesit-outline-predicate)
                  (derived-mode-p 'emacs-lisp-mode)))
     (outline-minor-mode 1)))
 
-(add-hook 'prog-mode-hook #'deus-outline-maybe 95)
+(add-hook 'prog-mode-hook #'my-outline-maybe 95)
 
-(defun deus-jinx-face (&rest _)
+(defun my-jinx-face (&rest _)
   "Mark misspellings with a quiet dotted underline."
   (when-let* (((facep 'jinx-misspelled))
               (color (face-foreground 'warning nil t))
@@ -319,15 +319,15 @@
 (use-package jinx
   :hook ((text-mode prog-mode conf-mode) . jinx-mode)
   :custom
-  (jinx-languages "en_US deus")
+  (jinx-languages "en_US personal")
   (jinx-include-faces '((prog-mode font-lock-comment-face font-lock-doc-face)
                         (conf-mode font-lock-comment-face)
                         (yaml-mode . conf-mode)
                         (yaml-ts-mode . conf-mode)
                         (toml-ts-mode . conf-mode)))
   :config
-  (deus-jinx-face)
-  (add-hook 'enable-theme-functions #'deus-jinx-face 90))
+  (my-jinx-face)
+  (add-hook 'enable-theme-functions #'my-jinx-face 90))
 
 (use-package magit
   :commands (magit-status magit-dispatch magit-file-dispatch)
@@ -348,11 +348,11 @@
   :config
   (dape-breakpoint-global-mode 1))
 
-(defun deus-diff-hl-bitmap (_type _pos)
+(defun my-diff-hl-bitmap (_type _pos)
   "Draw every change as the same solid bar."
-  'deus-diff-hl-bar)
+  'my-diff-hl-bar)
 
-(defun deus-diff-hl-colors (&rest _)
+(defun my-diff-hl-colors (&rest _)
   "Color the git gutter bars from the theme, on the fringe's background."
   (pcase-dolist (`(,face . ,source) '((diff-hl-insert . success)
                                       (diff-hl-change . warning)
@@ -367,27 +367,27 @@
   :commands (diff-hl-next-hunk diff-hl-previous-hunk)
   :hook (magit-post-refresh . diff-hl-magit-post-refresh)
   :custom
-  (diff-hl-fringe-bmp-function #'deus-diff-hl-bitmap)
+  (diff-hl-fringe-bmp-function #'my-diff-hl-bitmap)
   (diff-hl-draw-borders nil)
   :config
-  (define-fringe-bitmap 'deus-diff-hl-bar [7] nil 3 '(center repeated))
-  (deus-diff-hl-colors)
-  (add-hook 'enable-theme-functions #'deus-diff-hl-colors 90)
+  (define-fringe-bitmap 'my-diff-hl-bar [7] nil 3 '(center repeated))
+  (my-diff-hl-colors)
+  (add-hook 'enable-theme-functions #'my-diff-hl-colors 90)
   (require 'diff-hl-flydiff)
   (require 'diff-hl-margin)
   (setq diff-hl-margin-symbols-alist
         '((insert . "│") (delete . "▁") (change . "│") (unknown . "│") (ignored . "│")))
-  (defun deus-diff-hl-sync (&optional frame)
+  (defun my-diff-hl-sync (&optional frame)
     "Use margin indicators in TTY frames (which lack fringes) and fringes in GUI."
     (let* ((frame (if (framep frame) frame (selected-frame)))
            (tty (and (frame-live-p frame) (not (display-graphic-p frame)))))
       (unless (eq (not (null (bound-and-true-p diff-hl-margin-mode)))
                   (not (null tty)))
         (diff-hl-margin-mode (if tty 1 -1)))))
-  (add-hook 'after-make-frame-functions #'deus-diff-hl-sync)
-  (add-hook 'server-after-make-frame-hook #'deus-diff-hl-sync)
-  (add-hook 'window-selection-change-functions #'deus-diff-hl-sync)
-  (deus-diff-hl-sync)
+  (add-hook 'after-make-frame-functions #'my-diff-hl-sync)
+  (add-hook 'server-after-make-frame-hook #'my-diff-hl-sync)
+  (add-hook 'window-selection-change-functions #'my-diff-hl-sync)
+  (my-diff-hl-sync)
   (global-diff-hl-mode 1)
   (diff-hl-flydiff-mode 1))
 
@@ -399,7 +399,7 @@
 (use-package undo-fu-session
   :defer 0.3
   :custom
-  (undo-fu-session-directory (deus-state-file "undo/"))
+  (undo-fu-session-directory (my-state-file "undo/"))
   (undo-fu-session-incompatible-files '("/COMMIT_EDITMSG\\'" "/git-rebase-todo\\'"))
   :config
   (undo-fu-session-global-mode 1))
@@ -411,7 +411,7 @@
   :config
   (envrc-global-mode 1))
 
-(defun deus-project-environment-setup ()
+(defun my-project-environment-setup ()
   "Create and allow a direnv file that loads the project's flake shell."
   (interactive)
   (let* ((project (or (project-current) (user-error "Not in a project")))
@@ -425,10 +425,10 @@
     (envrc-allow)
     (envrc-reload)))
 
-(defvar deus-project-compile-commands (make-hash-table :test #'equal)
+(defvar my-project-compile-commands (make-hash-table :test #'equal)
   "The last compile command used in each project root.")
 
-(defun deus-project-compile-guess (root)
+(defun my-project-compile-guess (root)
   "Return a build command for the project at ROOT from its build files."
   (let ((has (lambda (file) (file-exists-p (expand-file-name file root)))))
     (cond ((funcall has "CMakeLists.txt")
@@ -452,11 +452,11 @@
           ((funcall has "flake.nix") "nix build")
           (t compile-command))))
 
-(defun deus-project-compile ()
+(defun my-project-compile ()
   "Compile the project, offering the last command used there or one fitting its build files."
   (interactive)
   (let* ((root (project-root (project-current t)))
-         (compile-command (or (gethash root deus-project-compile-commands)
-                              (deus-project-compile-guess root))))
+         (compile-command (or (gethash root my-project-compile-commands)
+                              (my-project-compile-guess root))))
     (call-interactively #'project-compile)
-    (puthash root compile-command deus-project-compile-commands)))
+    (puthash root compile-command my-project-compile-commands)))

@@ -2,70 +2,70 @@
 
 (add-hook 'org-mode-hook #'visual-line-mode)
 
-(defvar-local deus-word-count nil)
-(defvar-local deus-word-key nil)
-(defvar-local deus-word-start nil)
-(defvar-local deus-word-added 0)
-(defvar deus-word-goal nil)
-(defvar deus-word-session 0)
-(defvar deus-words-banked 0)
-(defvar deus-word-progress 0)
+(defvar-local my-word-count nil)
+(defvar-local my-word-key nil)
+(defvar-local my-word-start nil)
+(defvar-local my-word-added 0)
+(defvar my-word-goal nil)
+(defvar my-word-session 0)
+(defvar my-words-banked 0)
+(defvar my-word-progress 0)
 
-(defun deus-session-words ()
+(defun my-session-words ()
   "Return the words added to Org buffers since the writing goal was set."
-  (+ deus-words-banked
+  (+ my-words-banked
      (seq-reduce (lambda (sum buffer)
                    (with-current-buffer buffer
-                     (if (eql (car deus-word-start) deus-word-session)
-                         (+ sum deus-word-added)
+                     (if (eql (car my-word-start) my-word-session)
+                         (+ sum my-word-added)
                        sum)))
                  (buffer-list) 0)))
 
-(defun deus-count-words (&optional force)
+(defun my-count-words (&optional force)
   "Recount the current Org buffer's words when its text or narrowing changed.
 With FORCE, recount anyway."
   (when (derived-mode-p 'org-mode)
     (let ((key (list (buffer-modified-tick) (point-min) (point-max))))
-      (when (or force (not (equal key deus-word-key)))
+      (when (or force (not (equal key my-word-key)))
         (let ((total (save-restriction (widen) (count-words (point-min) (point-max)))))
-          (unless (eql (car deus-word-start) deus-word-session)
-            (setq deus-word-start (cons deus-word-session total)))
-          (setq deus-word-key key
-                deus-word-count (count-words (point-min) (point-max))
-                deus-word-added (- total (cdr deus-word-start))
-                deus-word-progress (deus-session-words)))
+          (unless (eql (car my-word-start) my-word-session)
+            (setq my-word-start (cons my-word-session total)))
+          (setq my-word-key key
+                my-word-count (count-words (point-min) (point-max))
+                my-word-added (- total (cdr my-word-start))
+                my-word-progress (my-session-words)))
         (force-mode-line-update)))))
 
-(defun deus-bank-words ()
+(defun my-bank-words ()
   "Keep a killed Org buffer's words in the session total."
   (when (and (derived-mode-p 'org-mode)
-             (eql (car deus-word-start) deus-word-session))
-    (cl-incf deus-words-banked deus-word-added)))
+             (eql (car my-word-start) my-word-session))
+    (cl-incf my-words-banked my-word-added)))
 
-(run-with-idle-timer 0.3 t #'deus-count-words)
-(add-hook 'kill-buffer-hook #'deus-bank-words)
+(run-with-idle-timer 0.3 t #'my-count-words)
+(add-hook 'kill-buffer-hook #'my-bank-words)
 
-(defun deus-writing-goal (words)
+(defun my-writing-goal (words)
   "Start a writing session that aims to add WORDS words; 0 ends it."
   (interactive (list (read-number "Words to write this session (0 to stop): "
-                                  (or deus-word-goal 1000))))
-  (setq deus-word-goal (and (> words 0) words)
-        deus-word-session (1+ deus-word-session)
-        deus-words-banked 0
-        deus-word-progress 0)
-  (deus-count-words t))
+                                  (or my-word-goal 1000))))
+  (setq my-word-goal (and (> words 0) words)
+        my-word-session (1+ my-word-session)
+        my-words-banked 0
+        my-word-progress 0)
+  (my-count-words t))
 
-(defun deus-modeline-words ()
+(defun my-modeline-words ()
   "Return the word count of the visible text and the session goal's progress."
-  (if (not deus-word-count)
+  (if (not my-word-count)
       ""
     (concat
-     (propertize (format "%d words  " deus-word-count)
+     (propertize (format "%d words  " my-word-count)
                  'face (nano-modeline-face 'secondary))
-     (when deus-word-goal
-       (propertize (format "%+d/%d  " deus-word-progress deus-word-goal)
-                   'face (if (>= deus-word-progress deus-word-goal)
-                             'deus-salient
+     (when my-word-goal
+       (propertize (format "%+d/%d  " my-word-progress my-word-goal)
+                   'face (if (>= my-word-progress my-word-goal)
+                             'my-salient
                            (nano-modeline-face 'secondary)))))))
 
 (use-package focus
@@ -87,10 +87,10 @@ With FORCE, recount anyway."
   (logos-hide-fringe t)
   (logos-olivetti nil))
 
-(define-minor-mode deus-prose-lint-mode
+(define-minor-mode my-prose-lint-mode
   "Check prose with Harper (via Eglot + Flymake)."
   :lighter nil
-  (if deus-prose-lint-mode
+  (if my-prose-lint-mode
       (progn
         (flymake-mode 1)
         (when buffer-file-name
@@ -100,24 +100,24 @@ With FORCE, recount anyway."
         (ignore-errors (eglot-shutdown server))))
     (flymake-mode -1)))
 
-(define-minor-mode deus-typewriter-mode
+(define-minor-mode my-typewriter-mode
   "Keep the cursor line centered vertically while writing."
   :lighter nil
-  (if deus-typewriter-mode
+  (if my-typewriter-mode
       (setq-local scroll-margin 9999
                   maximum-scroll-margin 0.5)
     (kill-local-variable 'scroll-margin)
     (kill-local-variable 'maximum-scroll-margin)))
 
-(define-minor-mode deus-writing-mode
+(define-minor-mode my-writing-mode
   "Write prose: dim all but the current paragraph, narrow cleanly with
 Logos, type curly quotes and dashes, and check style with Harper."
   :lighter nil
-  (let ((arg (if deus-writing-mode 1 -1)))
+  (let ((arg (if my-writing-mode 1 -1)))
     (focus-mode arg)
     (typo-mode arg)
     (logos-focus-mode arg)
-    (deus-prose-lint-mode arg)))
+    (my-prose-lint-mode arg)))
 
 (use-package binder
   :commands (binder-mode binder-cd binder-add-file binder-next binder-previous
@@ -127,22 +127,22 @@ Logos, type curly quotes and dashes, and check style with Harper."
   (binder-default-file-extension "org")
   (binder-sidebar-hide-file-extensions t))
 
-(defun deus-novel-root ()
+(defun my-novel-root ()
   "Return the Binder project directory holding this buffer's file, or nil."
   (and buffer-file-name
        (locate-dominating-file buffer-file-name ".binder.el")))
 
-(defun deus-novel-setup ()
+(defun my-novel-setup ()
   "Turn on Binder and writing mode in a novel's files."
-  (when-let* ((root (deus-novel-root)))
+  (when-let* ((root (my-novel-root)))
     (binder-mode 1)
     (unless binder-project-directory
       (binder-cd root))
-    (deus-writing-mode 1)))
+    (my-writing-mode 1)))
 
-(add-hook 'org-mode-hook #'deus-novel-setup)
+(add-hook 'org-mode-hook #'my-novel-setup)
 
-(defun deus-novel-compile ()
+(defun my-novel-compile ()
   "Join the Binder's files, in order, into manuscript.org at the project root.
 The file is rewritten each time; then the Org export menu opens on it."
   (interactive)

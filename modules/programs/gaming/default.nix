@@ -176,9 +176,9 @@ in {
 
     # Stable runner paths for Lutris/Heroic/Faugus/umu synced with flake updates.
     xdg.dataFile = {
-      "deus-proton/dwproton".source = pkgs.dwproton-bin.steamcompattool;
-      "deus-proton/proton-ge".source = pkgs.proton-ge-bin.steamcompattool;
-      "deus-proton/proton-cachyos".source = pkgs.proton-cachyos-bin.steamcompattool;
+      "proton-runners/dwproton".source = pkgs.dwproton-bin.steamcompattool;
+      "proton-runners/proton-ge".source = pkgs.proton-ge-bin.steamcompattool;
+      "proton-runners/proton-cachyos".source = pkgs.proton-cachyos-bin.steamcompattool;
     };
   };
 }

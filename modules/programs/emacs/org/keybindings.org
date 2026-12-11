@@ -1,4 +1,4 @@
-#+title: DeusEmachina · Key guide
+#+title: Emacs · Key guide
 #+startup: overview
 #+options: toc:nil num:nil
 
@@ -129,7 +129,7 @@ terminal in the current window (with ~C-u~, in the current directory).
 Opens in insert state; keys go to the program. ~Esc~ leaves insert state
 (then ~i~ to type again). ~M-SPC~ opens the leader, so ~M-SPC o t~ hides the
 popup from inside it. ~C-q Esc~ sends a real
-Escape to the program. ~C-.~ stays with DeusEmachina.
+Escape to the program. ~C-.~ stays with Emacs.
 
 * Files (dirvish)
 
@@ -158,11 +158,11 @@ for fast home-row Layer-1 pairs.
 
 | Key | Action | Command |
 |-----+--------+---------|
-| ~SPC SPC~ | project file | ~deus-find-file-dwim~ |
+| ~SPC SPC~ | project file | ~my-find-file-dwim~ |
 | ~SPC ,~ | switch buffer | ~consult-buffer~ |
 | ~SPC .~ | find file | ~find-file~ |
-| ~SPC /~ | search project | ~deus-search-project~ |
-| ~SPC *~ | project symbol | ~deus-search-project-symbol~ |
+| ~SPC /~ | search project | ~my-search-project~ |
+| ~SPC *~ | project symbol | ~my-search-project-symbol~ |
 | ~SPC ;~ | M-x | ~execute-extended-command~ |
 | ~SPC :~ | eval expr | ~pp-eval-expression~ |
 | ~SPC TAB~ | last buffer | ~meow-last-buffer~ |
@@ -177,7 +177,7 @@ for fast home-row Layer-1 pairs.
 | ~SPC i~ | +insert | |
 | ~SPC j~ | jump chars | ~avy-goto-char-timer~ |
 | ~SPC J~ | jump line | ~avy-goto-line~ |
-| ~SPC k~ | docs at point | ~deus-doc-at-point~ |
+| ~SPC k~ | docs at point | ~my-doc-at-point~ |
 | ~SPC K~ | embark dwim | ~embark-dwim~ |
 | ~SPC l~ | +code | |
 | ~SPC M~ | +macro | |
@@ -188,7 +188,7 @@ for fast home-row Layer-1 pairs.
 | ~SPC r~ | recent files | ~consult-recent-file~ |
 | ~SPC R~ | resume search | ~vertico-repeat~ |
 | ~SPC s~ | +search | |
-| ~SPC S~ | search buffer | ~deus-search-buffer~ |
+| ~SPC S~ | search buffer | ~my-search-buffer~ |
 | ~SPC t~ | +toggle | |
 | ~SPC u~ | universal arg | ~meow-universal-argument~ |
 | ~SPC U~ | undo tree | ~vundo~ |
@@ -220,22 +220,22 @@ for fast home-row Layer-1 pairs.
 
 | Key | Action | Command |
 |-----+--------+---------|
-| ~SPC b -~ | toggle narrowing | ~deus-toggle-narrow~ |
-| ~SPC b a~ | save all buffers | ~deus-save-all-buffers~ |
+| ~SPC b -~ | toggle narrowing | ~my-toggle-narrow~ |
+| ~SPC b a~ | save all buffers | ~my-save-all-buffers~ |
 | ~SPC b h~ | rename buffer | ~rename-buffer~ |
 | ~SPC b i~ | ibuffer | ~ibuffer~ |
 | ~SPC b j~ | next buffer | ~next-buffer~ |
-| ~SPC b k~ | kill buffer | ~deus-kill-buffer~ |
-| ~SPC b K~ | kill all buffers | ~deus-kill-all-buffers~ |
+| ~SPC b k~ | kill buffer | ~my-kill-buffer~ |
+| ~SPC b K~ | kill all buffers | ~my-kill-all-buffers~ |
 | ~SPC b l~ | last buffer | ~meow-last-buffer~ |
 | ~SPC b m~ | set bookmark | ~bookmark-set~ |
 | ~SPC b M~ | delete bookmark | ~bookmark-delete~ |
-| ~SPC b n~ | new empty buffer | ~deus-new-buffer~ |
-| ~SPC b o~ | kill other buffers | ~deus-kill-other-buffers~ |
+| ~SPC b n~ | new empty buffer | ~my-new-buffer~ |
+| ~SPC b o~ | kill other buffers | ~my-kill-other-buffers~ |
 | ~SPC b p~ | previous buffer | ~previous-buffer~ |
 | ~SPC b S~ | scratch buffer | ~scratch-buffer~ |
 | ~SPC b u~ | revert buffer | ~revert-buffer~ |
-| ~SPC b y~ | copy buffer | ~deus-copy-buffer~ |
+| ~SPC b y~ | copy buffer | ~my-copy-buffer~ |
 
 ** ~SPC d~ debug
 
@@ -257,7 +257,7 @@ for fast home-row Layer-1 pairs.
 | Key | Action | Command |
 |-----+--------+---------|
 | ~SPC e f~ | search errors | ~consult-flymake~ |
-| ~SPC e k~ | error at point | ~deus-error-at-point~ |
+| ~SPC e k~ | error at point | ~my-error-at-point~ |
 | ~SPC e l~ | buffer errors | ~flymake-show-buffer-diagnostics~ |
 | ~SPC e L~ | project errors | ~flymake-show-project-diagnostics~ |
 | ~SPC e n~ | next error | ~flymake-goto-next-error~ |
@@ -270,33 +270,33 @@ for fast home-row Layer-1 pairs.
 |-----+--------+---------|
 | ~SPC f a~ | quick access directory | ~dirvish-quick-access~ |
 | ~SPC f c~ | open project editorconfig | ~editorconfig-find-current-editorconfig~ |
-| ~SPC f C~ | copy this file | ~deus-copy-this-file~ |
+| ~SPC f C~ | copy this file | ~my-copy-this-file~ |
 | ~SPC f d~ | find directory | ~dired~ |
-| ~SPC f D~ | delete this file | ~deus-delete-this-file~ |
-| ~SPC f e~ | find file in emacs.d | ~deus-find-in-emacs-directory~ |
-| ~SPC f E~ | browse emacs.d | ~deus-browse-emacs-directory~ |
+| ~SPC f D~ | delete this file | ~my-delete-this-file~ |
+| ~SPC f e~ | find file in emacs.d | ~my-find-in-emacs-directory~ |
+| ~SPC f E~ | browse emacs.d | ~my-browse-emacs-directory~ |
 | ~SPC f f~ | find file | ~find-file~ |
-| ~SPC f h~ | find file from here | ~deus-find-file-here~ |
+| ~SPC f h~ | find file from here | ~my-find-file-here~ |
 | ~SPC f j~ | jump to directory | ~consult-dir~ |
-| ~SPC f k~ | find file in config | ~deus-find-in-config~ |
-| ~SPC f K~ | browse config | ~deus-browse-config~ |
+| ~SPC f k~ | find file in config | ~my-find-in-config~ |
+| ~SPC f K~ | browse config | ~my-browse-config~ |
 | ~SPC f l~ | locate file | ~consult-locate~ |
 | ~SPC f m~ | rename/move file | ~rename-visited-file~ |
 | ~SPC f s~ | save file | ~save-buffer~ |
 | ~SPC f S~ | save file as | ~write-file~ |
-| ~SPC f u~ | sudo find file | ~deus-sudo-find-file~ |
-| ~SPC f U~ | sudo this file | ~deus-sudo-this-file~ |
-| ~SPC f y~ | copy file path | ~deus-copy-file-path~ |
-| ~SPC f Y~ | copy project file path | ~deus-copy-project-file-path~ |
+| ~SPC f u~ | sudo find file | ~my-sudo-find-file~ |
+| ~SPC f U~ | sudo this file | ~my-sudo-this-file~ |
+| ~SPC f y~ | copy file path | ~my-copy-file-path~ |
+| ~SPC f Y~ | copy project file path | ~my-copy-project-file-path~ |
 
 ** ~SPC i~ insert
 
 | Key | Action | Command |
 |-----+--------+---------|
 | ~SPC i e~ | emoji | ~emoji-search~ |
-| ~SPC i f~ | file name | ~deus-insert-file-name~ |
-| ~SPC i F~ | file path | ~deus-insert-file-path~ |
-| ~SPC i p~ | shell command output | ~deus-insert-shell-output~ |
+| ~SPC i f~ | file name | ~my-insert-file-name~ |
+| ~SPC i F~ | file path | ~my-insert-file-path~ |
+| ~SPC i p~ | shell command output | ~my-insert-shell-output~ |
 | ~SPC i r~ | from register | ~consult-register~ |
 | ~SPC i s~ | snippet | ~yas-insert-snippet~ |
 | ~SPC i u~ | unicode | ~insert-char~ |
@@ -306,24 +306,24 @@ for fast home-row Layer-1 pairs.
 
 | Key | Action | Command |
 |-----+--------+---------|
-| ~SPC l =~ | align regexp | ~deus-align-regexp~ |
-| ~SPC l a~ | code actions | ~deus-code-actions~ |
+| ~SPC l =~ | align regexp | ~my-align-regexp~ |
+| ~SPC l a~ | code actions | ~my-code-actions~ |
 | ~SPC l b~ | go back | ~xref-go-back~ |
 | ~SPC l c~ | compile | ~compile~ |
 | ~SPC l C~ | recompile | ~recompile~ |
 | ~SPC l d~ | find definition | ~xref-find-definitions~ |
 | ~SPC l D~ | find references | ~xref-find-references~ |
-| ~SPC l e~ | evaluate buffer/region | ~deus-eval-buffer-or-region~ |
+| ~SPC l e~ | evaluate buffer/region | ~my-eval-buffer-or-region~ |
 | ~SPC l f~ | format buffer | ~apheleia-format-buffer~ |
 | ~SPC l i~ | find implementations | ~eglot-find-implementation~ |
 | ~SPC l j~ | find workspace symbol | ~xref-find-apropos~ |
-| ~SPC l k~ | documentation at point | ~deus-doc-at-point~ |
+| ~SPC l k~ | documentation at point | ~my-doc-at-point~ |
 | ~SPC l m~ | organize imports | ~eglot-code-action-organize-imports~ |
 | ~SPC l r~ | rename | ~eglot-rename~ |
-| ~SPC l s~ | start or restart LSP | ~deus-lsp-start~ |
+| ~SPC l s~ | start or restart LSP | ~my-lsp-start~ |
 | ~SPC l t~ | find type definition | ~eglot-find-typeDefinition~ |
-| ~SPC l u~ | iedit occurrences | ~deus-iedit-dwim~ |
-| ~SPC l U~ | iedit in defun | ~deus-iedit-defun~ |
+| ~SPC l u~ | iedit occurrences | ~my-iedit-dwim~ |
+| ~SPC l U~ | iedit in defun | ~my-iedit-defun~ |
 | ~SPC l w~ | delete trailing whitespace | ~delete-trailing-whitespace~ |
 
 ** ~SPC M~ macro
@@ -344,8 +344,8 @@ for fast home-row Layer-1 pairs.
 
 | Key | Action | Command |
 |-----+--------+---------|
-| ~SPC n a~ | agenda | ~deus-agenda~ |
-| ~SPC n c~ | capture to inbox | ~deus-capture~ |
+| ~SPC n a~ | agenda | ~my-agenda~ |
+| ~SPC n c~ | capture to inbox | ~my-capture~ |
 | ~SPC n C~ | calendar | ~nano-agenda~ |
 | ~SPC n d~ | today's daily note | ~org-roam-dailies-goto-today~ |
 | ~SPC n D~ | daily note for a date | ~org-roam-dailies-goto-date~ |
@@ -355,13 +355,13 @@ for fast home-row Layer-1 pairs.
 | ~SPC n I~ | toggle inline images | ~org-toggle-inline-images~ |
 | ~SPC n l~ | backlinks | ~org-roam-buffer-toggle~ |
 | ~SPC n L~ | toggle LaTeX preview | ~org-latex-preview~ |
-| ~SPC n r~ | weekly review | ~deus-weekly-review~ |
-| ~SPC n s~ | search notes | ~deus-notes-search~ |
+| ~SPC n r~ | weekly review | ~my-weekly-review~ |
+| ~SPC n s~ | search notes | ~my-notes-search~ |
 | ~SPC n t~ | table | /menu below/ |
 | ~SPC n T~ | tangle code blocks | ~org-babel-tangle~ |
-| ~SPC n v~ | process inbox item | ~deus-process-item~ |
+| ~SPC n v~ | process inbox item | ~my-process-item~ |
 | ~SPC n w~ | writing | /menu below/ |
-| ~SPC n W~ | writing mode | ~deus-writing-mode~ |
+| ~SPC n W~ | writing mode | ~my-writing-mode~ |
 | ~SPC n x~ | export | ~org-export-dispatch~ |
 
 ** ~SPC n t~ table
@@ -392,16 +392,16 @@ Chapters look like any other Org file. Every Org buffer wraps long lines, and it
 | ~SPC n w [~ | previous section | ~logos-backward-page-dwim~ |
 | ~SPC n w ]~ | next section | ~logos-forward-page-dwim~ |
 | ~SPC n w a~ | add chapter | ~binder-add-file~ |
-| ~SPC n w e~ | compile and export | ~deus-novel-compile~ |
+| ~SPC n w e~ | compile and export | ~my-novel-compile~ |
 | ~SPC n w f~ | focus section | ~logos-focus-mode~ |
-| ~SPC n w g~ | session word goal | ~deus-writing-goal~ |
+| ~SPC n w g~ | session word goal | ~my-writing-goal~ |
 | ~SPC n w i~ | chapter notes | ~binder-toggle-notes~ |
-| ~SPC n w k~ | prose lint (harper) | ~deus-prose-lint-mode~ |
+| ~SPC n w k~ | prose lint (harper) | ~my-prose-lint-mode~ |
 | ~SPC n w l~ | chapter sidebar | ~binder-toggle-sidebar~ |
-| ~SPC n w m~ | writing mode | ~deus-writing-mode~ |
+| ~SPC n w m~ | writing mode | ~my-writing-mode~ |
 | ~SPC n w n~ | next chapter | ~binder-next~ |
 | ~SPC n w p~ | previous chapter | ~binder-previous~ |
-| ~SPC n w t~ | typewriter centering | ~deus-typewriter-mode~ |
+| ~SPC n w t~ | typewriter centering | ~my-typewriter-mode~ |
 
 Compile saves the novel's buffers, joins its chapters in order into ~manuscript.org~ (rewritten each time) and opens the Org export menu; Pandoc (DOCX, etc.), EPUB (~ox-epub~), ODT, HTML and plain text are available. In the sidebar: ~RET~ open, ~a~ add, ~M-n~ / ~M-p~ move, ~r~ rename, ~d~ remove, ~?~ all keys.
 
@@ -410,20 +410,20 @@ Compile saves the novel's buffers, joins its chapters in order into ~manuscript.
 | Key | Action | Command |
 |-----+--------+---------|
 | ~SPC o -~ | directory of this file | ~dired-jump~ |
-| ~SPC o a~ | agenda | ~deus-agenda~ |
+| ~SPC o a~ | agenda | ~my-agenda~ |
 | ~SPC o b~ | default browser | ~browse-url-of-file~ |
 | ~SPC o c~ | calendar | ~nano-agenda~ |
-| ~SPC o d~ | dashboard | ~deus-open-dashboard~ |
+| ~SPC o d~ | dashboard | ~my-open-dashboard~ |
 | ~SPC o D~ | docker | ~docker~ |
 | ~SPC o e~ | file explorer (3-pane) | ~dirvish~ |
 | ~SPC o f~ | new frame | ~make-frame~ |
 | ~SPC o F~ | select frame | ~select-frame-by-name~ |
-| ~SPC o k~ | keybindings guide | ~deus-open-keybindings~ |
+| ~SPC o k~ | keybindings guide | ~my-open-keybindings~ |
 | ~SPC o p~ | project sidebar | ~dirvish-side~ |
 | ~SPC o s~ | eshell | ~eshell~ |
-| ~SPC o t~ | toggle terminal popup | ~deus-terminal-toggle~ |
-| ~SPC o T~ | terminal here | ~deus-terminal-here~ |
-| ~SPC o v~ | markdown preview | ~deus-markdown-preview~ |
+| ~SPC o t~ | toggle terminal popup | ~my-terminal-toggle~ |
+| ~SPC o T~ | terminal here | ~my-terminal-here~ |
+| ~SPC o v~ | markdown preview | ~my-markdown-preview~ |
 | ~SPC o w~ | web browser (eww) | ~eww~ |
 
 ** ~SPC p~ project
@@ -432,33 +432,33 @@ Compile saves the novel's buffers, joins its chapters in order into ~manuscript.
 |-----+--------+---------|
 | ~SPC p !~ | run command in root | ~project-shell-command~ |
 | ~SPC p b~ | switch project buffer | ~consult-project-buffer~ |
-| ~SPC p c~ | compile project | ~deus-project-compile~ |
+| ~SPC p c~ | compile project | ~my-project-compile~ |
 | ~SPC p C~ | recompile project | ~project-recompile~ |
 | ~SPC p d~ | forget project | ~project-forget-project~ |
 | ~SPC p D~ | discover projects | ~project-remember-projects-under~ |
-| ~SPC p e~ | edit .dir-locals | ~deus-project-edit-dir-locals~ |
+| ~SPC p e~ | edit .dir-locals | ~my-project-edit-dir-locals~ |
 | ~SPC p f~ | find file in project | ~project-find-file~ |
-| ~SPC p F~ | find file in other project | ~deus-project-find-file-other~ |
-| ~SPC p i~ | set up nix shell | ~deus-project-environment-setup~ |
+| ~SPC p F~ | find file in other project | ~my-project-find-file-other~ |
+| ~SPC p i~ | set up nix shell | ~my-project-environment-setup~ |
 | ~SPC p k~ | kill project buffers | ~project-kill-buffers~ |
 | ~SPC p o~ | find sibling file | ~find-sibling-file~ |
 | ~SPC p r~ | browse project | ~project-find-dir~ |
 | ~SPC p s~ | switch project | ~project-switch-project~ |
-| ~SPC p w~ | save project buffers | ~deus-project-save-buffers~ |
+| ~SPC p w~ | save project buffers | ~my-project-save-buffers~ |
 | ~SPC p x~ | async command in root | ~project-async-shell-command~ |
 
 ** ~SPC q~ quit
 
 | Key | Action | Command |
 |-----+--------+---------|
-| ~SPC q d~ | restart daemon | ~deus-restart-daemon~ |
+| ~SPC q d~ | restart daemon | ~my-restart-daemon~ |
 | ~SPC q f~ | delete frame | ~delete-frame~ |
-| ~SPC q k~ | quit DeusEmachina | ~save-buffers-kill-terminal~ |
-| ~SPC q K~ | kill DeusEmachina | ~save-buffers-kill-emacs~ |
+| ~SPC q k~ | quit Emacs | ~save-buffers-kill-terminal~ |
+| ~SPC q K~ | kill Emacs | ~save-buffers-kill-emacs~ |
 | ~SPC q l~ | restore session | ~desktop-read~ |
 | ~SPC q L~ | restore session from | ~desktop-change-dir~ |
-| ~SPC q N~ | quit without saving | ~deus-quit-without-saving~ |
-| ~SPC q r~ | restart DeusEmachina | ~restart-emacs~ |
+| ~SPC q N~ | quit without saving | ~my-quit-without-saving~ |
+| ~SPC q r~ | restart Emacs | ~restart-emacs~ |
 | ~SPC q s~ | save session | ~desktop-save-in-desktop-dir~ |
 | ~SPC q S~ | save session to | ~desktop-save~ |
 
@@ -467,28 +467,28 @@ Compile saves the novel's buffers, joins its chapters in order into ~manuscript.
 | Key | Action | Command |
 |-----+--------+---------|
 | ~SPC s a~ | resume avy jump | ~avy-resume~ |
-| ~SPC s d~ | search directory | ~deus-search-directory~ |
-| ~SPC s D~ | search other directory | ~deus-search-other-directory~ |
-| ~SPC s e~ | search config | ~deus-search-config~ |
+| ~SPC s d~ | search directory | ~my-search-directory~ |
+| ~SPC s D~ | search other directory | ~my-search-other-directory~ |
+| ~SPC s e~ | search config | ~my-search-config~ |
 | ~SPC s f~ | find files | ~consult-fd~ |
-| ~SPC s g~ | search other project | ~deus-search-other-project~ |
+| ~SPC s g~ | search other project | ~my-search-other-project~ |
 | ~SPC s h~ | jump to heading/outline | ~consult-outline~ |
 | ~SPC s i~ | jump to symbol | ~consult-imenu~ |
 | ~SPC s I~ | jump to symbol in buffers | ~consult-imenu-multi~ |
 | ~SPC s j~ | jump list | ~consult-global-mark~ |
 | ~SPC s k~ | look up docs | ~devdocs-lookup~ |
 | ~SPC s K~ | install docs | ~devdocs-install~ |
-| ~SPC s l~ | search buffer | ~deus-search-buffer~ |
+| ~SPC s l~ | search buffer | ~my-search-buffer~ |
 | ~SPC s L~ | search open buffers | ~consult-line-multi~ |
 | ~SPC s m~ | jump to bookmark | ~consult-bookmark~ |
 | ~SPC s n~ | dictionary | ~dictionary-lookup-definition~ |
 | ~SPC s o~ | look up online | ~eww-search-words~ |
-| ~SPC s p~ | search project | ~deus-search-project~ |
+| ~SPC s p~ | search project | ~my-search-project~ |
 | ~SPC s r~ | jump to mark | ~consult-mark~ |
 | ~SPC s R~ | query replace | ~query-replace~ |
-| ~SPC s s~ | search buffer | ~deus-search-buffer~ |
+| ~SPC s s~ | search buffer | ~my-search-buffer~ |
 | ~SPC s v~ | focus matching lines | ~consult-focus-lines~ |
-| ~SPC s y~ | search buffer for symbol | ~deus-search-buffer-symbol~ |
+| ~SPC s y~ | search buffer for symbol | ~my-search-buffer-symbol~ |
 
 ** ~SPC t~ toggle
 
@@ -560,7 +560,7 @@ Compile saves the novel's buffers, joins its chapters in order into ~manuscript.
 |-----+--------+---------|
 | ~SPC w =~ | balance windows | ~balance-windows~ |
 | ~SPC w d~ | close window | ~delete-window~ |
-| ~SPC w e~ | close popups | ~deus-close-popups~ |
+| ~SPC w e~ | close popups | ~my-close-popups~ |
 | ~SPC w f~ | ace window | ~ace-window~ |
 | ~SPC w h~ | window left | ~windmove-left~ |
 | ~SPC w H~ | swap with window left | ~windmove-swap-states-left~ |
@@ -573,9 +573,9 @@ Compile saves the novel's buffers, joins its chapters in order into ~manuscript.
 | ~SPC w m~ | toggle side windows | ~window-toggle-side-windows~ |
 | ~SPC w n~ | split below | ~split-window-below~ |
 | ~SPC w o~ | close other windows | ~delete-other-windows~ |
-| ~SPC w p~ | last window | ~deus-window-last-used~ |
-| ~SPC w P~ | previous window | ~deus-window-previous~ |
-| ~SPC w q~ | quit window | ~deus-window-quit~ |
+| ~SPC w p~ | last window | ~my-window-last-used~ |
+| ~SPC w P~ | previous window | ~my-window-previous~ |
+| ~SPC w q~ | quit window | ~my-window-quit~ |
 | ~SPC w r~ | split right | ~split-window-right~ |
 | ~SPC w T~ | tear off window | ~tear-off-window~ |
 | ~SPC w u~ | undo layout | ~winner-undo~ |
@@ -585,8 +585,8 @@ Compile saves the novel's buffers, joins its chapters in order into ~manuscript.
 
 | Key | Action | Command |
 |-----+--------+---------|
-| ~SPC z c~ | close fold | ~deus-fold-close~ |
-| ~SPC z C~ | close all folds | ~deus-fold-close-all~ |
-| ~SPC z f~ | toggle fold | ~deus-fold-toggle~ |
-| ~SPC z o~ | open fold | ~deus-fold-open~ |
-| ~SPC z O~ | open all folds | ~deus-fold-open-all~ |
+| ~SPC z c~ | close fold | ~my-fold-close~ |
+| ~SPC z C~ | close all folds | ~my-fold-close-all~ |
+| ~SPC z f~ | toggle fold | ~my-fold-toggle~ |
+| ~SPC z o~ | open fold | ~my-fold-open~ |
+| ~SPC z O~ | open all folds | ~my-fold-open-all~ |
