@@ -450,19 +450,60 @@ Optional FONT-FAMILY overrides `deus-font'.  ARGS are forwarded to `svg-lib-tag'
           (face-spec-set face
                          `((t :inherit nil :family ,deus-font :height 0.96
                               :background ,bg-dim :foreground ,text
-                              :box (:line-width (1 . 5) :color ,bg-dim :style flat-button)
-                              :overline nil :underline nil))
+                              :box nil :overline nil :underline nil))
                          'face-override-spec))
         (face-spec-set 'mode-line-inactive
                        `((t :inherit nil :family ,deus-font :height 0.96
                             :background ,bg-main :foreground ,faded
-                            :box (:line-width (1 . 5) :color ,bg-main :style flat-button)
-                            :overline nil :underline nil))
+                            :box nil :overline nil :underline nil))
                        'face-override-spec)
-        (deus-set-face 'mood-line-buffer-name :inherit nil :family deus-font
+        (deus-set-face 'deus-line-buffer-name :inherit nil :family deus-font
                        :foreground text :weight 'semibold)
-        (deus-set-face 'mood-line-major-mode :inherit nil :family deus-font
-                       :foreground fg-dim :weight 'medium))
+        (deus-set-face 'deus-line-faded :inherit nil :family deus-font
+                       :foreground fg-dim :weight 'regular)
+        (deus-set-face 'deus-line-italic-faded :inherit nil :family deus-italic-font
+                       :foreground fg-dim :weight 'regular :slant 'italic)
+        ;; Pin all `deus-line' Polygon Progression, status, VCS, and check glyphs
+        ;; to Regular Noto Sans Math at 1.05x so every symbol shares one stroke
+        ;; weight and matches Lilex's cap-height across active and inactive splits.
+        ;; Keep the ASCII modified indicator `*' (`deus-line-status-mod') in Lilex.
+        (deus-set-face 'deus-line-symbol-faded :inherit nil :family "Noto Sans Math" :height 1.05
+                       :foreground fg-dim :weight 'regular :slant 'normal)
+        (deus-set-face 'deus-line-status-mod :inherit nil :family deus-font
+                       :foreground red-cooler :weight 'semibold)
+        (deus-set-face 'deus-line-status-ro :inherit nil :family "Noto Sans Math" :height 1.05
+                       :foreground fg-dim :weight 'regular :slant 'normal)
+        (deus-set-face 'deus-line-status-narrow :inherit nil :family "Noto Sans Math" :height 1.05
+                       :foreground cyan-cooler :weight 'regular :slant 'normal)
+        (deus-set-face 'deus-line-macro :inherit nil :family "Noto Sans Math" :height 1.05
+                       :foreground red-cooler :weight 'regular :slant 'normal)
+        (deus-set-face 'deus-line-iedit :inherit nil :family deus-font
+                       :foreground magenta-cooler :weight 'semibold)
+        (deus-set-face 'deus-line-meow-normal :inherit nil :family "Noto Sans Math" :height 1.05
+                       :foreground blue-warmer :weight 'regular :slant 'normal)
+        (deus-set-face 'deus-line-meow-insert :inherit nil :family "Noto Sans Math" :height 1.05
+                       :foreground green-cooler :weight 'regular :slant 'normal)
+        (deus-set-face 'deus-line-meow-motion :inherit nil :family "Noto Sans Math" :height 1.05
+                       :foreground cyan-cooler :weight 'regular :slant 'normal)
+        (deus-set-face 'deus-line-meow-keypad :inherit nil :family "Noto Sans Math" :height 1.05
+                       :foreground yellow-warmer :weight 'regular :slant 'normal)
+        (deus-set-face 'deus-line-meow-beacon :inherit nil :family "Noto Sans Math" :height 1.05
+                       :foreground magenta-cooler :weight 'regular :slant 'normal)
+        (deus-set-face 'deus-line-vc-symbol :inherit nil :family "Noto Sans Math" :height 1.05
+                       :foreground blue-warmer :weight 'regular :slant 'normal)
+        (deus-set-face 'deus-line-vc-branch :inherit nil :family deus-italic-font
+                       :foreground blue-warmer :slant 'italic)
+        (deus-set-face 'deus-line-vc-edited :inherit nil :family "Noto Sans Math" :height 1.05
+                       :foreground yellow-warmer :weight 'regular :slant 'normal)
+        (deus-set-face 'deus-line-vc-conflict :inherit nil :family "Noto Sans Math" :height 1.05
+                       :foreground magenta-warmer :weight 'regular :slant 'normal)
+        (deus-set-face 'deus-line-check-ok :inherit nil :family "Noto Sans Math" :height 1.05
+                       :foreground fg-dim :weight 'regular :slant 'normal)
+        (deus-set-face 'deus-line-check-error :inherit nil :family deus-font
+                       :foreground red-cooler :weight 'bold)
+        (deus-set-face 'deus-line-check-warning :inherit nil :family deus-font
+                       :foreground yellow-warmer :weight 'bold)
+        (deus-set-face 'deus-line-check-note :inherit nil :family deus-font :foreground cyan-cooler))
       (deus-set-face 'corfu-current :inherit nil :family deus-font :slant 'normal
                          :background selection :foreground text :weight 'bold)
       (deus-set-face 'corfu-border :background border)
@@ -526,7 +567,7 @@ Optional FONT-FAMILY overrides `deus-font'.  ARGS are forwarded to `svg-lib-tag'
             (dolist (feature '(org markdown-mode nov dirvish dirvish-widgets
                                corfu corfu-popupinfo marginalia which-key eldoc-box
                                csv-mode avy ace-window iedit iedit-lib wgrep
-                               flymake eglot mood-line))
+                               flymake eglot deus-line))
               (with-eval-after-load feature
                 (deus-quiet-faces)))))
 
@@ -553,13 +594,6 @@ terminal's own background, so it gets the theme's for the derivation."
 
 (setq modus-themes-headings '((0 . (semibold 1.4)) (1 . (semibold 1.3)) (2 . (semibold 1.15)) (t . (semibold 1.0))))
 (load-theme 'modus-vivendi-tinted t)
-
-(use-package mood-line
-  :demand t
-  :custom
-  (mood-line-glyph-alist mood-line-glyphs-fira-code)
-  :config
-  (mood-line-mode 1))
 
 
 (defun deus-transparent-background (&rest _)

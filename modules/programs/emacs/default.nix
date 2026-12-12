@@ -384,7 +384,6 @@
           pulsar
           indent-bars
           spacious-padding
-          mood-line
           tabspaces
           breadcrumb
           ligature

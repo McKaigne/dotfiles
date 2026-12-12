@@ -349,7 +349,15 @@ wrap in a tag, a function call or bold markup."
   (meow-keypad-describe-delay 0.4)
   :config
   (meow-setup)
-  (setq meow--kbd-raise-sexp #'raise-sexp
+  ;; Polygon progression state symbols (`○' normal, `△' motion, `□' insert,
+  ;; `⬠' keypad, `⬡' beacon) rendered from Noto Sans Math in `deus-line'.
+  (setq meow-replace-state-name-list
+        '((normal . "○")
+          (motion . "△")
+          (keypad . "⬠")
+          (insert . "□")
+          (beacon . "⬡"))
+        meow--kbd-raise-sexp #'raise-sexp
         meow--kbd-join-sexp #'ignore
         meow-cursor-type-normal 'box
         meow-cursor-type-insert 'bar
