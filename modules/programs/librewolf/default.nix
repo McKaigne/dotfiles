@@ -351,6 +351,9 @@ in {
             Value = true;
             Status = "locked";
           };
+          # Lock both x-western and x-unicode so UTF-8 pages without an explicit
+          # western charset/language also default to 18px IBM Plex Sans / Lilex
+          # instead of Firefox's 16px/13px fallback.
           "font.name.sans-serif.x-western" = {
             Value = style.sansFont;
             Status = "locked";
@@ -376,6 +379,34 @@ in {
             Status = "locked";
           };
           "font.minimum-size.x-western" = {
+            Value = style.webMinFontSize;
+            Status = "locked";
+          };
+          "font.name.sans-serif.x-unicode" = {
+            Value = style.sansFont;
+            Status = "locked";
+          };
+          "font.name.serif.x-unicode" = {
+            Value = style.serifFont;
+            Status = "locked";
+          };
+          "font.name.monospace.x-unicode" = {
+            Value = style.font;
+            Status = "locked";
+          };
+          "font.default.x-unicode" = {
+            Value = "sans-serif";
+            Status = "locked";
+          };
+          "font.size.variable.x-unicode" = {
+            Value = style.webFontSize;
+            Status = "locked";
+          };
+          "font.size.fixed.x-unicode" = {
+            Value = style.webMonoFontSize;
+            Status = "locked";
+          };
+          "font.minimum-size.x-unicode" = {
             Value = style.webMinFontSize;
             Status = "locked";
           };

@@ -4,35 +4,35 @@
 (require 'subr-x)
 (require 'use-package)
 
-(defvar my-state-directory
+(defvar deus-state-directory
   (expand-file-name "emacs/" (or (getenv "XDG_STATE_HOME")
                                  (expand-file-name "~/.local/state/"))))
-(make-directory my-state-directory t)
+(make-directory deus-state-directory t)
 
-(defun my-state-file (name)
+(defun deus-state-file (name)
   "Return the path of NAME inside the state directory."
-  (expand-file-name name my-state-directory))
+  (expand-file-name name deus-state-directory))
 
-(add-to-list 'exec-path my-tools-directory t)
-(setenv "PATH" (concat (getenv "PATH") path-separator my-tools-directory))
+(add-to-list 'exec-path deus-tools-directory t)
+(setenv "PATH" (concat (getenv "PATH") path-separator deus-tools-directory))
 (setenv "EMACS_DAEMON_CHILD" "1")
 
-(setq custom-file (my-state-file "custom.el")
-      url-history-file (my-state-file "url-history")
-      url-configuration-directory (my-state-file "url/")
-      tramp-persistency-file-name (my-state-file "tramp")
-      recentf-save-file (my-state-file "recentf")
-      savehist-file (my-state-file "history")
-      save-place-file (my-state-file "places")
-      bookmark-default-file (my-state-file "bookmarks")
-      project-list-file (my-state-file "projects")
-      transient-history-file (my-state-file "transient/history.el")
-      transient-levels-file (my-state-file "transient/levels.el")
-      transient-values-file (my-state-file "transient/values.el")
-      desktop-dirname (my-state-file "desktop/")
-      desktop-path (list (my-state-file "desktop/"))
-      auto-save-list-file-prefix (my-state-file "auto-save/sessions-")
-      backup-directory-alist `(("." . ,(my-state-file "backup/")))
+(setq custom-file (deus-state-file "custom.el")
+      url-history-file (deus-state-file "url-history")
+      url-configuration-directory (deus-state-file "url/")
+      tramp-persistency-file-name (deus-state-file "tramp")
+      recentf-save-file (deus-state-file "recentf")
+      savehist-file (deus-state-file "history")
+      save-place-file (deus-state-file "places")
+      bookmark-default-file (deus-state-file "bookmarks")
+      project-list-file (deus-state-file "projects")
+      transient-history-file (deus-state-file "transient/history.el")
+      transient-levels-file (deus-state-file "transient/levels.el")
+      transient-values-file (deus-state-file "transient/values.el")
+      desktop-dirname (deus-state-file "desktop/")
+      desktop-path (list (deus-state-file "desktop/"))
+      auto-save-list-file-prefix (deus-state-file "auto-save/sessions-")
+      backup-directory-alist `(("." . ,(deus-state-file "backup/")))
       create-lockfiles nil
       read-process-output-max (* 1024 1024)
       use-short-answers t
@@ -44,8 +44,10 @@
       kill-do-not-save-duplicates t
       project-switch-commands #'project-find-file
       tab-bar-show nil
+      tab-bar-new-tab-choice "*scratch*"
       sentence-end-double-space nil)
-(make-directory (my-state-file "desktop/") t)
+(make-directory (deus-state-file "desktop/") t)
+(make-directory (deus-state-file "tabspaces/") t)
 (load custom-file t t)
 
 (setq-default indent-tabs-mode nil
@@ -55,11 +57,11 @@
 (setq select-enable-clipboard t
       select-enable-primary t)
 
-(defvar my-clipboard-last nil)
+(defvar deus-clipboard-last nil)
 
-(defun my-copy-to-clipboard (text)
+(defun deus-copy-to-clipboard (text)
   "Send TEXT to the Wayland clipboard without blocking Emacs."
-  (setq my-clipboard-last text)
+  (setq deus-clipboard-last text)
   (let ((process-environment (append (frame-parameter nil 'environment)
                                      process-environment)))
     (if (and (getenv "WAYLAND_DISPLAY") (executable-find "wl-copy"))
@@ -77,7 +79,7 @@
            (frame-terminal))
         (gui-select-text text)))))
 
-(defun my-paste-from-clipboard ()
+(defun deus-paste-from-clipboard ()
   "Return the Wayland clipboard's text when another program set it."
   (let* ((process-environment (append (frame-parameter nil 'environment)
                                       process-environment))
@@ -86,18 +88,18 @@
                      (when (zerop (call-process "wl-paste" nil t nil "--no-newline" "--type" "text"))
                        (buffer-string)))
                  (gui-selection-value))))
-    (unless (or (null text) (string-empty-p text) (equal text my-clipboard-last))
-      (setq my-clipboard-last text))))
+    (unless (or (null text) (string-empty-p text) (equal text deus-clipboard-last))
+      (setq deus-clipboard-last text))))
 
-(setq interprogram-cut-function #'my-copy-to-clipboard
-      interprogram-paste-function #'my-paste-from-clipboard)
+(setq interprogram-cut-function #'deus-copy-to-clipboard
+      interprogram-paste-function #'deus-paste-from-clipboard)
 
-(defun my-gc-on-blur ()
+(defun deus-gc-on-blur ()
   "Collect garbage once no Emacs frame has focus."
   (unless (seq-some #'frame-focus-state (frame-list))
     (garbage-collect)))
 
-(add-function :after after-focus-change-function #'my-gc-on-blur)
+(add-function :after after-focus-change-function #'deus-gc-on-blur)
 
 (add-hook 'emacs-startup-hook
           (lambda ()
@@ -107,3 +109,27 @@
             (winner-mode 1)
             (repeat-mode 1)
             (global-auto-revert-mode 1)))
+
+;;; Workspaces (tabspaces)
+;; Isolate buffers per `tab-bar' workspace (one per project via `SPC p p' /
+;; `tabspaces-project-switch-opens-workspace'), store session files under
+;; `~/.local/state/emacs/tabspaces/' rather than inside repositories, and let
+;; `tabspaces' auto-restore the previous session (deferring under daemon mode
+;; via `server-after-make-frame-hook').
+(use-package tabspaces
+  :demand t
+  :custom
+  (tabspaces-use-filtered-buffers-as-default t)
+  (tabspaces-default-tab "Default")
+  (tabspaces-remove-to-default t)
+  (tabspaces-include-buffers '("*scratch*"))
+  (tabspaces-initialize-project-with-todo nil)
+  (tabspaces-project-switch-opens-workspace t)
+  (tabspaces-session t)
+  (tabspaces-session-auto-restore t)
+  (tabspaces-session-file (deus-state-file "tabspaces/tabsession.el"))
+  (tabspaces-session-project-session-store (deus-state-file "tabspaces/"))
+  (tabspaces-session-auto-save-delay 120)
+  (tabspaces-keymap-prefix nil)
+  :config
+  (tabspaces-mode 1))

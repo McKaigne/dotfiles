@@ -20,12 +20,12 @@
   # - 12.75pt code/terminal (17px @ 96 DPI, 10px cell width / ~192 cols on 1080p,
   #   >1.15px stems, 21.2' cap on hyde @ 70cm & 12.1'/16.3' on castor @ 45cm)
   # - 12pt UI chrome (16px @ 96 DPI)
-  # - 18px web body / 17px web mono / 14px min
+  # - 18px web body & mono / no minimum floor (preserves Sidebery & UI badges)
   fontSize = 12.75;
   uiFontSize = 12;
   webFontSize = 18;
-  webMonoFontSize = 17;
-  webMinFontSize = 14;
+  webMonoFontSize = 18;
+  webMinFontSize = 0;
 
   # Background translucency for the bar, panels, terminals and GTK apps. The
   # tint is Modus Vivendi Tinted's deep navy-black, so at 0.6 the wallpaper still shows as

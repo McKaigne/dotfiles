@@ -1,10 +1,18 @@
 @-moz-document url-prefix("about:") {
+  :root,
+  html {
+    font-size: @UI_FONT_PX@px !important;
+  }
   body {
     font-family: "@FONT@", sans-serif !important;
   }
 }
 
 @-moz-document url-prefix("moz-extension://") {
+  :root,
+  html {
+    font-size: @UI_FONT_PX@px !important;
+  }
   body {
     font-family: "@FONT@", sans-serif !important;
     font-size: @UI_FONT_PX@px;

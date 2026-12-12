@@ -10,7 +10,7 @@
     orgDir = "${config.home.homeDirectory}/Areas/Org";
     ghostelDir = "${config.xdg.dataHome}/emacs/ghostel";
     ghostelModule = (pkgs.emacsPackagesFor pkgs.emacs-pgtk).ghostel.module;
-    emacsSheet = pkgs.writers.writePython3Bin "emacs-sheet" {
+    deusSheet = pkgs.writers.writePython3Bin "deus-sheet" {
       libraries = with pkgs.python3Packages; [openpyxl odfpy xlrd];
       doCheck = false;
     } ''
@@ -166,7 +166,7 @@
               else:
                   raise ValueError(f"Unsupported spreadsheet extension: {ext}")
           except Exception as exc:
-              print(f"emacs-sheet: {exc}", file=sys.stderr)
+              print(f"deus-sheet: {exc}", file=sys.stderr)
               sys.exit(1)
 
           if args.list:
@@ -201,7 +201,7 @@
         pandoc
         unzip
         rsync
-        emacsSheet
+        deusSheet
       ];
     };
     textTypes = [
@@ -302,21 +302,15 @@
       [ -n "''${tty-}" ] && exec ${emacs}/bin/emacsclient --tty "''${args[@]}"
       exec ${emacs}/bin/emacsclient --create-frame "''${args[@]}"
     '';
-    spellDictionaries = pkgs.runCommand "emacs-hunspell" {} ''
+    spellDictionaries = pkgs.runCommand "deus-hunspell" {} ''
       mkdir $out
       ln -s ${pkgs.hunspellDicts.en_US}/share/hunspell/en_US.{aff,dic} $out/
-      printf 'SET UTF-8\nWORDCHARS \x27\n\nSFX M Y 1\nSFX M 0 \x27s .\n' > $out/personal.aff
-      { wc -l < ${./words.txt}; sed 's|$|/M|' ${./words.txt}; } > $out/personal.dic
+      printf 'SET UTF-8\nWORDCHARS \x27\n\nSFX M Y 1\nSFX M 0 \x27s .\n' > $out/deus.aff
+      { wc -l < ${./words.txt}; sed 's|$|/M|' ${./words.txt}; } > $out/deus.dic
     '';
-    # Misbranded Neovim-as-VSCode SVG banner (mkrl/misbrands) — static ~20KB
-    # transparent SVG replacing the 4.4MB animated Braille splash.
-    dashboardBanner = pkgs.fetchurl {
-      url = "https://raw.githubusercontent.com/mkrl/misbrands/a3e4a830030c1146226d337539fb25c6eae3dd55/vscode.svg";
-      hash = "sha256-0xkL+fR+dkKZWBXlPvS/QJeN1jSOosJM8kDFupfoOYY=";
-    };
     # Precompile Nix package autoloads once at build time so startup skips
     # scanning 118 ELPA directories (`package-activate-all`, ~248ms -> <5ms).
-    packageQuickstart = pkgs.runCommand "emacs-package-quickstart" {} ''
+    packageQuickstart = pkgs.runCommand "deus-package-quickstart" {} ''
       mkdir -p $out
       HOME="$TMPDIR" ${emacs}/bin/emacs -Q --batch --eval '
         (progn
@@ -373,7 +367,6 @@
           dockerfile-mode
           dape
           diff-hl
-          dashboard
           ghostel
           agent-shell
           gptel
@@ -384,7 +377,6 @@
           nov
           csv-mode
           sqlite-mode-extras
-          nano-modeline
           svg-lib
           svg-tag-mode
           hl-todo
@@ -392,6 +384,8 @@
           pulsar
           indent-bars
           spacious-padding
+          mood-line
+          tabspaces
           breadcrumb
           ligature
           logos
@@ -461,7 +455,7 @@
 
     xdg.desktopEntries = {
       emacs = {
-        name = "Emacs";
+        name = "DeusEmachina";
         genericName = "Text Editor";
         exec = "${lib.getExe launcher} %F";
         icon = "emacs";
@@ -469,17 +463,17 @@
         mimeType = textTypes;
       };
       emacsclient = {
-        name = "Emacs (Client)";
+        name = "DeusEmachina (Client)";
         exec = "${lib.getExe launcher} %F";
         noDisplay = true;
       };
       emacs-mail = {
-        name = "Emacs (Mail)";
+        name = "DeusEmachina (Mail)";
         exec = "${lib.getExe launcher} %u";
         noDisplay = true;
       };
       emacsclient-mail = {
-        name = "Emacs (Mail, Client)";
+        name = "DeusEmachina (Mail, Client)";
         exec = "${lib.getExe launcher} %u";
         noDisplay = true;
       };
@@ -514,23 +508,22 @@
       };
       "emacs/paths.el".text = ''
         ;;; paths.el -*- lexical-binding: t -*-
-        (defvar my-tools-directory "${tools}/bin")
-        (defvar my-config-source "/etc/nixos/modules/programs/emacs/")
-        (defvar my-keybindings-file "/etc/nixos/modules/programs/emacs/org/keybindings.org")
-        (defvar my-org-directory "${orgDir}/")
-        (defvar my-ghostel-module-directory "${ghostelDir}/")
-        (defvar my-font "${style.font}")
-        (defvar my-font-size ${toString style.fontSize})
-        (defvar my-sans-font "${style.sansFont}")
-        (defvar my-serif-font "${style.serifFont}")
-        (defvar my-condensed-font "${style.condensedFont}")
-        (defvar my-bold-font "${style.boldFont}")
-        (defvar my-italic-font "${style.italicFont}")
-        (defvar my-bold-italic-font "${style.boldItalicFont}")
-        (defvar my-icon-font "${style.iconFont}")
-        (defvar my-glass ${toString (builtins.floor (style.opacity * 100))})
-        (defvar my-dashboard-banner "${dashboardBanner}")
-        (defvar my-package-quickstart-file "${packageQuickstart}/package-quickstart.el")
+        (defvar deus-tools-directory "${tools}/bin")
+        (defvar deus-config-source "/etc/nixos/modules/programs/emacs/")
+        (defvar deus-keybindings-file "/etc/nixos/modules/programs/emacs/org/keybindings.org")
+        (defvar deus-org-directory "${orgDir}/")
+        (defvar deus-ghostel-module-directory "${ghostelDir}/")
+        (defvar deus-font "${style.font}")
+        (defvar deus-font-size ${toString style.fontSize})
+        (defvar deus-sans-font "${style.sansFont}")
+        (defvar deus-serif-font "${style.serifFont}")
+        (defvar deus-condensed-font "${style.condensedFont}")
+        (defvar deus-bold-font "${style.boldFont}")
+        (defvar deus-italic-font "${style.italicFont}")
+        (defvar deus-bold-italic-font "${style.boldItalicFont}")
+        (defvar deus-icon-font "${style.iconFont}")
+        (defvar deus-glass ${toString (builtins.floor (style.opacity * 100))})
+        (defvar deus-package-quickstart-file "${packageQuickstart}/package-quickstart.el")
       '';
     };
 

@@ -1,40 +1,40 @@
 ;;; tools.el -*- lexical-binding: t -*-
 
-(setq ghostel-module-directory my-ghostel-module-directory
+(setq ghostel-module-directory deus-ghostel-module-directory
       ghostel-module-auto-install nil)
 
-(defvar my--ghostel-syncing nil
+(defvar deus--ghostel-syncing nil
   "Non-nil while syncing Ghostel input mode and Meow state.")
 
-(defun my-ghostel-on-insert-enter ()
+(defun deus-ghostel-on-insert-enter ()
   "Switch Ghostel to live terminal input and bar cursor in Meow insert state."
-  (when (and (not my--ghostel-syncing) (derived-mode-p 'ghostel-mode))
-    (let ((my--ghostel-syncing t))
+  (when (and (not deus--ghostel-syncing) (derived-mode-p 'ghostel-mode))
+    (let ((deus--ghostel-syncing t))
       (when (fboundp 'ghostel--terminal-input-mode-p)
         (unless (ghostel--terminal-input-mode-p)
           (ghostel-semi-char-mode)))
       (when (fboundp 'meow--update-cursor)
         (meow--update-cursor)))))
 
-(defun my-ghostel-on-insert-exit ()
+(defun deus-ghostel-on-insert-exit ()
   "Switch Ghostel to read-only Emacs mode outside Meow insert state."
-  (when (and (not my--ghostel-syncing) (derived-mode-p 'ghostel-mode))
-    (let ((my--ghostel-syncing t))
+  (when (and (not deus--ghostel-syncing) (derived-mode-p 'ghostel-mode))
+    (let ((deus--ghostel-syncing t))
       (when (fboundp 'ghostel--terminal-input-mode-p)
         (when (ghostel--terminal-input-mode-p)
           (ghostel-emacs-mode)))
       (when (fboundp 'meow--update-cursor)
         (meow--update-cursor)))))
 
-(defun my-ghostel-on-readonly-enter ()
+(defun deus-ghostel-on-readonly-enter ()
   "Exit Meow insert state if Ghostel enters read-only mode externally."
-  (when (and (not my--ghostel-syncing)
+  (when (and (not deus--ghostel-syncing)
              (derived-mode-p 'ghostel-mode)
              (bound-and-true-p meow-insert-mode))
-    (let ((my--ghostel-syncing t))
+    (let ((deus--ghostel-syncing t))
       (meow--switch-state 'normal))))
 
-(defun my-ghostel-sync-cursor (&rest _)
+(defun deus-ghostel-sync-cursor (&rest _)
   "Keep Meow's state-derived cursor shape authoritative inside Ghostel."
   (when (and (derived-mode-p 'ghostel-mode)
              (bound-and-true-p meow-mode)
@@ -55,105 +55,105 @@
   (add-hook 'ghostel-mode-hook
             (lambda ()
               (setq-local line-spacing 0)
-              (add-hook 'meow-insert-enter-hook #'my-ghostel-on-insert-enter nil t)
-              (add-hook 'meow-insert-exit-hook #'my-ghostel-on-insert-exit nil t)
+              (add-hook 'meow-insert-enter-hook #'deus-ghostel-on-insert-enter nil t)
+              (add-hook 'meow-insert-exit-hook #'deus-ghostel-on-insert-exit nil t)
               (when (bound-and-true-p meow-mode)
                 (if (bound-and-true-p meow-insert-mode)
-                    (my-ghostel-on-insert-enter)
-                  (my-ghostel-on-insert-exit)))))
-  (add-hook 'ghostel-readonly-enter-hook #'my-ghostel-on-readonly-enter)
-  (advice-add 'ghostel--enter-readonly-state :after #'my-ghostel-sync-cursor)
-  (advice-add 'ghostel--leave-readonly-state :after #'my-ghostel-sync-cursor)
-  (add-hook 'ghostel-exit-functions #'my-terminal-popup-exit))
+                    (deus-ghostel-on-insert-enter)
+                  (deus-ghostel-on-insert-exit)))))
+  (add-hook 'ghostel-readonly-enter-hook #'deus-ghostel-on-readonly-enter)
+  (advice-add 'ghostel--enter-readonly-state :after #'deus-ghostel-sync-cursor)
+  (advice-add 'ghostel--leave-readonly-state :after #'deus-ghostel-sync-cursor)
+  (add-hook 'ghostel-exit-functions #'deus-terminal-popup-exit))
 
-(defvar-local my-terminal-popup nil)
-(defvar-local my-terminal-popup-origin nil)
+(defvar-local deus-terminal-popup nil)
+(defvar-local deus-terminal-popup-origin nil)
 
-(defvar my-terminal-popup-action
+(defvar deus-terminal-popup-action
   '((display-buffer-reuse-window display-buffer-in-side-window)
     (side . bottom) (slot . 0) (window-height . 0.3)))
 
-(defun my-terminal-root ()
+(defun deus-terminal-root ()
   "Return the project root, or `default-directory' outside a project."
   (if-let* ((project (project-current))) (project-root project) default-directory))
 
-(defun my-terminal-popup-name ()
+(defun deus-terminal-popup-name ()
   "Return the popup terminal's buffer name for the current project."
   (format "*ghostel-popup: %s*"
           (if-let* ((project (project-current))) (project-name project) "main")))
 
-(defun my-terminal-popup-windows ()
+(defun deus-terminal-popup-windows ()
   "Return the windows of this frame showing a popup terminal."
   (seq-filter (lambda (window)
-                (buffer-local-value 'my-terminal-popup (window-buffer window)))
+                (buffer-local-value 'deus-terminal-popup (window-buffer window)))
               (window-list nil 'nomini)))
 
-(defun my-terminal-enter-insert ()
+(defun deus-terminal-enter-insert ()
   "Put the selected terminal in insert state."
   (when (and (bound-and-true-p meow-mode) (not (meow-insert-mode-p)))
     (meow--switch-state 'insert)))
 
-(defun my-terminal-return-to (window)
+(defun deus-terminal-return-to (window)
   "Select WINDOW if it still exists, else any ordinary window."
   (select-window
    (if (window-live-p window)
        window
      (or (get-mru-window nil nil t) (frame-first-window)))))
 
-(defun my-terminal-popup-close ()
+(defun deus-terminal-popup-close ()
   "Hide every popup terminal in this frame and return to where it was opened."
   (let (origin)
-    (dolist (window (my-terminal-popup-windows))
-      (setq origin (or origin (buffer-local-value 'my-terminal-popup-origin
+    (dolist (window (deus-terminal-popup-windows))
+      (setq origin (or origin (buffer-local-value 'deus-terminal-popup-origin
                                                   (window-buffer window))))
       (when (window-live-p window)
         (quit-restore-window window 'bury)))
-    (my-terminal-return-to origin)))
+    (deus-terminal-return-to origin)))
 
-(defun my-terminal-popup-exit (buffer _event)
+(defun deus-terminal-popup-exit (buffer _event)
   "Return focus to the popup's origin when its shell in BUFFER exits."
-  (when (buffer-local-value 'my-terminal-popup buffer)
-    (let ((origin (buffer-local-value 'my-terminal-popup-origin buffer)))
-      (run-at-time 0 nil #'my-terminal-return-to origin))))
+  (when (buffer-local-value 'deus-terminal-popup buffer)
+    (let ((origin (buffer-local-value 'deus-terminal-popup-origin buffer)))
+      (run-at-time 0 nil #'deus-terminal-return-to origin))))
 
-(defun my-terminal-toggle (&optional recreate)
+(defun deus-terminal-toggle (&optional recreate)
   "Toggle a terminal popup in the project root.
 With RECREATE, start a fresh terminal in place of the old one."
   (interactive "P")
-  (if (and (my-terminal-popup-windows) (not recreate))
-      (my-terminal-popup-close)
-    (when (my-terminal-popup-windows)
-      (my-terminal-popup-close))
+  (if (and (deus-terminal-popup-windows) (not recreate))
+      (deus-terminal-popup-close)
+    (when (deus-terminal-popup-windows)
+      (deus-terminal-popup-close))
     (let* ((origin (selected-window))
-           (name (my-terminal-popup-name))
+           (name (deus-terminal-popup-name))
            (buffer (get-buffer name)))
       (when (and recreate (buffer-live-p buffer))
         (let ((kill-buffer-query-functions nil))
           (kill-buffer buffer))
         (setq buffer nil))
       (unless (buffer-live-p buffer)
-        (let ((default-directory (my-terminal-root)))
-          (setq buffer (ghostel-create name my-terminal-popup-action)))
+        (let ((default-directory (deus-terminal-root)))
+          (setq buffer (ghostel-create name deus-terminal-popup-action)))
         (with-current-buffer buffer
-          (setq my-terminal-popup t)))
+          (setq deus-terminal-popup t)))
       (with-current-buffer buffer
-        (setq my-terminal-popup-origin origin))
+        (setq deus-terminal-popup-origin origin))
       (select-window (or (get-buffer-window buffer)
-                         (display-buffer buffer my-terminal-popup-action)))
-      (my-terminal-enter-insert))))
+                         (display-buffer buffer deus-terminal-popup-action)))
+      (deus-terminal-enter-insert))))
 
-(defun my-terminal-here (&optional here)
+(defun deus-terminal-here (&optional here)
   "Open a terminal in this window, in the project root.
 With HERE, open it in `default-directory' instead."
   (interactive "P")
   (if (or here (not (project-current)))
       (ghostel)
     (ghostel-project))
-  (my-terminal-enter-insert))
+  (deus-terminal-enter-insert))
 
-(defun my-agent-shell-dot-subdir (subdir)
-  "Keep `agent-shell' state under `my-state-directory', not inside repos."
-  (my-state-file (file-name-concat "agent-shell" subdir)))
+(defun deus-agent-shell-dot-subdir (subdir)
+  "Keep `agent-shell' state under `deus-state-directory', not inside repos."
+  (deus-state-file (file-name-concat "agent-shell" subdir)))
 
 (use-package agent-shell
   :commands (agent-shell
@@ -175,7 +175,7 @@ With HERE, open it in `default-directory' instead."
          #'agent-shell-anthropic-make-claude-code-config
          #'agent-shell-openai-make-codex-config))
   (agent-shell-preferred-agent-config 'antigravity)
-  (agent-shell-dot-subdir-function #'my-agent-shell-dot-subdir)
+  (agent-shell-dot-subdir-function #'deus-agent-shell-dot-subdir)
   (agent-shell-display-action '(display-buffer-reuse-window)))
 
 (use-package gptel
@@ -183,12 +183,12 @@ With HERE, open it in `default-directory' instead."
   :custom
   (gptel-default-mode 'org-mode))
 
-(defun my-dirvish-side-select-last ()
+(defun deus-dirvish-side-select-last ()
   "Select the window used last before the sidebar."
   (when-let* ((window (get-mru-window nil nil t)))
     (select-window window)))
 
-(defun my-dirvish-reset-hscroll (&rest _)
+(defun deus-dirvish-reset-hscroll (&rest _)
   "Keep Dirvish windows anchored at column 0 so icons and names stay visible."
   (when (derived-mode-p 'dired-mode)
     (setq-local auto-hscroll-mode nil
@@ -235,7 +235,7 @@ With HERE, open it in `default-directory' instead."
   (dired-omit-files "\\`[.]?#\\|\\`[.][.]?\\'\\|\\`\\.\\(?:git\\|DS_Store\\|stversions\\)\\'\\|\\`__pycache__\\'")
   (delete-by-moving-to-trash t)
   (dired-kill-when-opening-new-dired-buffer t)
-  (dirvish-side-open-file-action #'my-dirvish-side-select-last)
+  (dirvish-side-open-file-action #'deus-dirvish-side-select-last)
   :config
   (dolist (lib '(dirvish-side dirvish-subtree dirvish-collapse dirvish-vc
                  dirvish-widgets dirvish-icons dirvish-yank dirvish-quick-access
@@ -272,14 +272,14 @@ With HERE, open it in `default-directory' instead."
                   dirvish-setup-hook
                   dirvish-find-entry-hook
                   dired-after-readin-hook))
-    (add-hook hook #'my-dirvish-reset-hscroll))
+    (add-hook hook #'deus-dirvish-reset-hscroll))
   (dirvish-override-dired-mode 1)
   (dirvish-side-follow-mode 1)
   (dirvish-peek-mode 1))
 
-(defvar my-dirvish-follow-timer nil)
+(defvar deus-dirvish-follow-timer nil)
 
-(defun my-dirvish-safe-auto-jump (orig-fn &rest args)
+(defun deus-dirvish-safe-auto-jump (orig-fn &rest args)
   "Debounce `dirvish-side--auto-jump' and protect it during project switches."
   (when (and (not (minibufferp))
              (not (active-minibuffer-window))
@@ -287,14 +287,14 @@ With HERE, open it in `default-directory' instead."
              buffer-file-name
              (not (file-remote-p buffer-file-name))
              (file-exists-p buffer-file-name))
-    (when (timerp my-dirvish-follow-timer)
-      (cancel-timer my-dirvish-follow-timer))
+    (when (timerp deus-dirvish-follow-timer)
+      (cancel-timer deus-dirvish-follow-timer))
     (let ((buf (current-buffer)))
-      (setq my-dirvish-follow-timer
+      (setq deus-dirvish-follow-timer
             (run-with-idle-timer
              0.15 nil
              (lambda ()
-               (setq my-dirvish-follow-timer nil)
+               (setq deus-dirvish-follow-timer nil)
                (when (and (buffer-live-p buf)
                           (eq buf (window-buffer (selected-window)))
                           (not (active-minibuffer-window)))
@@ -303,9 +303,9 @@ With HERE, open it in `default-directory' instead."
                      (ignore-errors (apply orig-fn args)))
                    (dolist (win (window-list nil 'nomini))
                      (with-current-buffer (window-buffer win)
-                       (my-dirvish-reset-hscroll)))))))))))
+                       (deus-dirvish-reset-hscroll)))))))))))
 
-(advice-add 'dirvish-side--auto-jump :around #'my-dirvish-safe-auto-jump)
+(advice-add 'dirvish-side--auto-jump :around #'deus-dirvish-safe-auto-jump)
 
 (use-package helpful
   :commands (helpful-callable helpful-variable helpful-key helpful-command
@@ -321,33 +321,33 @@ With HERE, open it in `default-directory' instead."
   :custom
   (dictionary-use-single-buffer t)
   :config
-  (face-spec-set 'dictionary-word-definition-face `((t :family ,my-font))
+  (face-spec-set 'dictionary-word-definition-face `((t :family ,deus-font))
                  'face-override-spec)
-  (face-spec-set 'dictionary-word-entry-face '((t :inherit my-strong))
+  (face-spec-set 'dictionary-word-entry-face '((t :inherit deus-strong))
                  'face-override-spec)
   (face-spec-set 'dictionary-reference-face '((t :inherit link))
                  'face-override-spec)
   (face-spec-set 'dictionary-button-face '((t :inherit link :weight semibold))
                  'face-override-spec))
 
-(defvar-local my-markdown-preview-source nil)
+(defvar-local deus-markdown-preview-source nil)
 
-(defun my-markdown-render-code (dom)
+(defun deus-markdown-render-code (dom)
   "Render DOM as inline code."
   (shr-fontize-dom dom 'org-code))
 
-(defun my-markdown-render-code-block (dom)
+(defun deus-markdown-render-code-block (dom)
   "Render DOM as a code block, keeping its whitespace."
   (let ((start (point)))
     (shr-tag-pre dom)
     (shr-add-font start (point) 'org-block)))
 
-(defun my-markdown-preview ()
+(defun deus-markdown-preview ()
   "Render Markdown in a reading pane, or refresh its preview."
   (interactive)
   (require 'eww)
   (require 'markdown-mode)
-  (let* ((source (or my-markdown-preview-source (current-buffer)))
+  (let* ((source (or deus-markdown-preview-source (current-buffer)))
          (html (generate-new-buffer " *Markdown HTML*"))
          preview)
     (unwind-protect
@@ -366,7 +366,7 @@ With HERE, open it in `default-directory' instead."
             (setq preview (get-buffer-create (format "*Markdown: %s*" name)))
             (with-current-buffer preview
               (eww-mode)
-              (setq-local my-markdown-preview-source source
+              (setq-local deus-markdown-preview-source source
                           default-directory directory
                           shr-use-fonts nil
                           shr-use-colors nil
@@ -375,8 +375,8 @@ With HERE, open it in `default-directory' instead."
                           shr-table-vertical-line ?│
                           shr-table-corner ?┼
                           shr-external-rendering-functions
-                          '((code . my-markdown-render-code)
-                            (pre . my-markdown-render-code-block))
+                          '((code . deus-markdown-render-code)
+                            (pre . deus-markdown-render-code-block))
                           eww-data (list :url url))
               (dotimes (index 6)
                 (face-remap-add-relative
@@ -384,7 +384,7 @@ With HERE, open it in `default-directory' instead."
                  :inherit (intern (format "org-level-%d" (1+ index)))
                  :height 1.0 :weight 'bold :slant 'normal))
               (let ((map (copy-keymap eww-mode-map)))
-                (keymap-set map "g" #'my-markdown-preview)
+                (keymap-set map "g" #'deus-markdown-preview)
                 (use-local-map map)))
             (pop-to-buffer preview t)
             (with-current-buffer html

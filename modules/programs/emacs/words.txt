@@ -33,6 +33,8 @@ css
 ctrl
 dashboard
 defun
+deus
+DeusEmachina
 dev
 devShell
 devshell
