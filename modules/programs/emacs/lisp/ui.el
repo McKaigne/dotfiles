@@ -461,22 +461,24 @@ Optional FONT-FAMILY overrides `deus-font'.  ARGS are forwarded to `svg-lib-tag'
                        :foreground text :weight 'semibold)
         (deus-set-face 'deus-line-faded :inherit nil :family deus-font
                        :foreground fg-dim :weight 'regular)
+        (deus-set-face 'deus-line-faint :inherit nil :family deus-font
+                       :foreground faded :weight 'regular)
         (deus-set-face 'deus-line-italic-faded :inherit nil :family deus-italic-font
-                       :foreground fg-dim :weight 'regular :slant 'italic)
-        ;; Pin all `deus-line' Polygon Progression, status, VCS, and check glyphs
-        ;; to Regular Noto Sans Math at 1.05x so every symbol shares one stroke
-        ;; weight and matches Lilex's cap-height across active and inactive splits.
-        ;; Keep the ASCII modified indicator `*' (`deus-line-status-mod') in Lilex.
+                       :foreground faded :weight 'regular :slant 'italic)
+        ;; Pin Polygon Progression Meow mode shapes (`○' normal, `△' insert,
+        ;; `□' motion, `⬠' keypad, `⬡' beacon) to Regular Noto Sans Math at
+        ;; 1.05x so every mode shape shares one stroke weight and cap-height.
+        ;; Render all other `deus-line' text, status, VC, and check elements in Lilex.
         (deus-set-face 'deus-line-symbol-faded :inherit nil :family "Noto Sans Math" :height 1.05
-                       :foreground fg-dim :weight 'regular :slant 'normal)
+                       :foreground faded :weight 'regular :slant 'normal)
         (deus-set-face 'deus-line-status-mod :inherit nil :family deus-font
-                       :foreground red-cooler :weight 'semibold)
-        (deus-set-face 'deus-line-status-ro :inherit nil :family "Noto Sans Math" :height 1.05
-                       :foreground fg-dim :weight 'regular :slant 'normal)
-        (deus-set-face 'deus-line-status-narrow :inherit nil :family "Noto Sans Math" :height 1.05
-                       :foreground cyan-cooler :weight 'regular :slant 'normal)
-        (deus-set-face 'deus-line-macro :inherit nil :family "Noto Sans Math" :height 1.05
-                       :foreground red-cooler :weight 'regular :slant 'normal)
+                       :foreground red-cooler :weight 'bold)
+        (deus-set-face 'deus-line-status-ro :inherit nil :family deus-font
+                       :foreground faded :weight 'regular)
+        (deus-set-face 'deus-line-status-narrow :inherit nil :family deus-font
+                       :foreground cyan-cooler :weight 'semibold)
+        (deus-set-face 'deus-line-macro :inherit nil :family deus-font
+                       :foreground red-cooler :weight 'bold)
         (deus-set-face 'deus-line-iedit :inherit nil :family deus-font
                        :foreground magenta-cooler :weight 'semibold)
         (deus-set-face 'deus-line-meow-normal :inherit nil :family "Noto Sans Math" :height 1.05
@@ -489,16 +491,14 @@ Optional FONT-FAMILY overrides `deus-font'.  ARGS are forwarded to `svg-lib-tag'
                        :foreground yellow-warmer :weight 'regular :slant 'normal)
         (deus-set-face 'deus-line-meow-beacon :inherit nil :family "Noto Sans Math" :height 1.05
                        :foreground magenta-cooler :weight 'regular :slant 'normal)
-        (deus-set-face 'deus-line-vc-symbol :inherit nil :family "Noto Sans Math" :height 1.05
-                       :foreground blue-warmer :weight 'regular :slant 'normal)
         (deus-set-face 'deus-line-vc-branch :inherit nil :family deus-italic-font
                        :foreground blue-warmer :slant 'italic)
-        (deus-set-face 'deus-line-vc-edited :inherit nil :family "Noto Sans Math" :height 1.05
-                       :foreground yellow-warmer :weight 'regular :slant 'normal)
-        (deus-set-face 'deus-line-vc-conflict :inherit nil :family "Noto Sans Math" :height 1.05
-                       :foreground magenta-warmer :weight 'regular :slant 'normal)
-        (deus-set-face 'deus-line-check-ok :inherit nil :family "Noto Sans Math" :height 1.05
-                       :foreground fg-dim :weight 'regular :slant 'normal)
+        (deus-set-face 'deus-line-vc-edited :inherit nil :family deus-font
+                       :foreground yellow-warmer :weight 'bold)
+        (deus-set-face 'deus-line-vc-conflict :inherit nil :family deus-font
+                       :foreground magenta-warmer :weight 'bold)
+        (deus-set-face 'deus-line-check-ok :inherit nil :family deus-font
+                       :foreground green-cooler :weight 'regular)
         (deus-set-face 'deus-line-check-error :inherit nil :family deus-font
                        :foreground red-cooler :weight 'bold)
         (deus-set-face 'deus-line-check-warning :inherit nil :family deus-font

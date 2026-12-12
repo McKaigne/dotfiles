@@ -1,16 +1,17 @@
 ;;; deus-line.el -*- lexical-binding: t -*-
 
-;;; Deus Line — Polygon Progression × mood-line × lambda-line
+;;; Deus Line — Lambda × Mood Balanced
 
 ;; Native minimal mode-line for DeusEmachina:
 ;; - Surface (`ui.el`): calm lifted `bg-dim' strip on the active window with
 ;;   generous vertical breathing room via invisible `raise' cushions and zero
 ;;   borders; unfocused splits recede onto `bg-main'.
-;; - Left: Polygon Progression Meow state (`○' normal, `△' motion, `□' insert,
-;;   `⬠' keypad, `⬡' beacon), transient macro/iedit badges (`◉' / `×N'), buffer
-;;   name with inline status suffix (`*' / `⊘' / `◩'), and italic position.
-;; - Right (`mode-line-format-right-align'): sheet/words/LSP context, cached VC
-;;   branch (`⟐ branch' + `◦'/`≠'), and bare Flymake counts (`✓' or `E W').
+;; - Left: Polygon Progression Meow state (`○' normal, `△' insert, `□' motion,
+;;   `⬠' keypad, `⬡' beacon), transient `REC'/`×N' live badges, `project/file'
+;;   with inline ASCII status (`*' modified, `RO' read-only, `NRW' narrowed),
+;;   and `line:col · scroll%'.
+;; - Right (`mode-line-format-right-align'): `Mode · lsp' (plus capture/sheet/
+;;   words context), cached VC `branch +', and bare Flymake counts (`✓' / `E W').
 
 ;;; Faces
 
@@ -20,31 +21,35 @@
 
 (defface deus-line-faded
   '((t :inherit shadow))
-  "Face for secondary and inactive elements in `deus-line'.")
+  "Face for secondary text and inactive elements in `deus-line'.")
+
+(defface deus-line-faint
+  '((t :inherit shadow))
+  "Face for subtle prefixes, middot separators, and dimmed metadata in `deus-line'.")
 
 (defface deus-line-symbol-faded
   '((t :inherit deus-line-faded))
-  "Face for inactive Polygon Progression symbols in `deus-line'.")
+  "Face for inactive Polygon Progression mode symbols in `deus-line'.")
 
 (defface deus-line-italic-faded
   '((t :inherit deus-line-faded :slant italic))
-  "Italic faded face for positions and metadata in `deus-line'.")
+  "Italic faded face for inactive VC branch names and metadata in `deus-line'.")
 
 (defface deus-line-status-mod
-  '((t :inherit error :weight semibold))
+  '((t :inherit error :weight bold))
   "Face for the ASCII modified buffer indicator `*' in `deus-line'.")
 
 (defface deus-line-status-ro
-  '((t :inherit deus-line-faded))
-  "Face for the read-only slash circle `⊘' in `deus-line'.")
+  '((t :inherit deus-line-faint))
+  "Face for the read-only indicator `RO' in `deus-line'.")
 
 (defface deus-line-status-narrow
-  '((t :inherit font-lock-type-face))
-  "Face for the narrowed square `◩' in `deus-line'.")
+  '((t :inherit font-lock-type-face :weight semibold))
+  "Face for the narrowed indicator `NRW' in `deus-line'.")
 
 (defface deus-line-macro
-  '((t :inherit error))
-  "Face for macro recording badge `◉' in `deus-line'.")
+  '((t :inherit error :weight bold))
+  "Face for macro recording badge `REC' in `deus-line'.")
 
 (defface deus-line-iedit
   '((t :inherit font-lock-constant-face :weight semibold))
@@ -56,11 +61,11 @@
 
 (defface deus-line-meow-insert
   '((t :inherit success))
-  "Face for Meow Insert symbol `□' in `deus-line'.")
+  "Face for Meow Insert symbol `△' in `deus-line'.")
 
 (defface deus-line-meow-motion
   '((t :inherit font-lock-type-face))
-  "Face for Meow Motion symbol `△' in `deus-line'.")
+  "Face for Meow Motion symbol `□' in `deus-line'.")
 
 (defface deus-line-meow-keypad
   '((t :inherit warning))
@@ -70,24 +75,20 @@
   '((t :inherit font-lock-constant-face))
   "Face for Meow Beacon symbol `⬡' in `deus-line'.")
 
-(defface deus-line-vc-symbol
-  '((t :inherit font-lock-keyword-face))
-  "Face for the VCS branch symbol `⟐' in `deus-line'.")
-
 (defface deus-line-vc-branch
   '((t :inherit font-lock-keyword-face :slant italic))
   "Face for the VCS branch name in `deus-line'.")
 
 (defface deus-line-vc-edited
-  '((t :inherit warning))
-  "Face for VCS modified indicator `◦' in `deus-line'.")
+  '((t :inherit warning :weight bold))
+  "Face for VCS modified indicator `+' in `deus-line'.")
 
 (defface deus-line-vc-conflict
-  '((t :inherit font-lock-builtin-face))
-  "Face for VCS conflict/removed indicator `≠' in `deus-line'.")
+  '((t :inherit font-lock-builtin-face :weight bold))
+  "Face for VCS conflict/removed indicator `!' in `deus-line'.")
 
 (defface deus-line-check-ok
-  '((t :inherit deus-line-faded))
+  '((t :inherit success))
   "Face for clean Flymake check `✓' in `deus-line'.")
 
 (defface deus-line-check-error
@@ -129,61 +130,33 @@
   "Render the active Meow state using Polygon Progression symbols."
   (pcase (and (bound-and-true-p meow-mode) (bound-and-true-p meow--current-state))
     ('normal (propertize "○" 'face (deus-line--symbol-face 'deus-line-meow-normal)))
-    ('insert (propertize "□" 'face (deus-line--symbol-face 'deus-line-meow-insert)))
-    ('motion (propertize "△" 'face (deus-line--symbol-face 'deus-line-meow-motion)))
+    ('insert (propertize "△" 'face (deus-line--symbol-face 'deus-line-meow-insert)))
+    ('motion (propertize "□" 'face (deus-line--symbol-face 'deus-line-meow-motion)))
     ('keypad (propertize "⬠" 'face (deus-line--symbol-face 'deus-line-meow-keypad)))
     ('beacon (propertize "⬡" 'face (deus-line--symbol-face 'deus-line-meow-beacon)))
     (_ (propertize "○" 'face 'deus-line-symbol-faded))))
 
 (defun deus-line--live ()
-  "Render transient macro recording or iedit occurrence counts when active."
+  "Render transient macro recording (`REC') or iedit occurrence counts."
   (let ((macro (when defining-kbd-macro
-                 (concat " " (propertize "◉" 'face (deus-line--symbol-face 'deus-line-macro)))))
+                 (propertize " REC" 'face (deus-line--face 'deus-line-macro))))
         (iedit (when (and (bound-and-true-p iedit-mode)
                           (bound-and-true-p iedit-occurrences-overlays))
                  (propertize (format " ×%d" (length iedit-occurrences-overlays))
                              'face (deus-line--face 'deus-line-iedit)))))
     (concat (or macro "") (or iedit ""))))
 
-(defun deus-line--buffer ()
-  "Render buffer name plus minimal inline state suffix (`*', `⊘', `◩')."
-  (let* ((active (deus-line--active-p))
-         (name (cond ((derived-mode-p 'org-agenda-mode) "Agenda")
-                     ((derived-mode-p 'org-capture-mode) "Capture")
-                     (t (buffer-name))))
-         (suffix (concat
-                  (if (buffer-narrowed-p)
-                      (concat " " (propertize "◩" 'face (deus-line--symbol-face 'deus-line-status-narrow)))
-                    "")
-                  (if buffer-read-only
-                      (concat " " (propertize "⊘" 'face (deus-line--symbol-face 'deus-line-status-ro)))
-                    "")
-                  (if (and (buffer-modified-p) (not buffer-read-only))
-                      (concat " " (propertize "*" 'face (deus-line--face 'deus-line-status-mod)))
-                    ""))))
-    (concat (propertize name 'face (if active 'deus-line-buffer-name 'deus-line-faded))
-            suffix)))
-
-(defun deus-line--position ()
-  "Render cursor coordinates and scroll percentage, or PDF page count."
-  (cond
-   ((derived-mode-p 'pdf-view-mode)
-    (when-let* ((cur (ignore-errors (pdf-view-current-page)))
-                (total (ignore-errors (pdf-cache-number-of-pages))))
-      (propertize (format "  Page %d/%d" cur total) 'face 'deus-line-italic-faded)))
-   ((derived-mode-p 'org-agenda-mode 'org-capture-mode)
-    "")
-   (t
-    (propertize (concat "  " (string-trim (format-mode-line "%l:%c  %p")))
-                'face 'deus-line-italic-faded))))
-
-;;; Right Segments
+(defvar-local deus-line--project-cache nil
+  "Cached project directory name for the current buffer.")
 
 (defvar-local deus-line--vc-cache nil
   "Cached `(BRANCH . VC-STATE)' cons cell for the current buffer.")
 
-(defun deus-line--vc-refresh (&rest _)
-  "Refresh cached VC branch and state without running subprocesses on redisplay."
+(defun deus-line--context-refresh (&rest _)
+  "Refresh cached project name and VC branch/state off redisplay."
+  (setq deus-line--project-cache
+        (when-let* ((proj (ignore-errors (project-current nil))))
+          (file-name-nondirectory (directory-file-name (project-root proj)))))
   (when-let* ((file (buffer-file-name (buffer-base-buffer))))
     (setq deus-line--vc-cache
           (when-let* ((backend (ignore-errors (vc-backend file))))
@@ -199,28 +172,83 @@
                    (st (ignore-errors (vc-state file backend))))
               (cons branch st))))))
 
+(defun deus-line--buffer ()
+  "Render `project/buffer' plus inline ASCII status suffix (`*', `RO', `NRW')."
+  (let* ((active (deus-line--active-p))
+         (special (derived-mode-p 'org-agenda-mode 'org-capture-mode))
+         (name (cond ((derived-mode-p 'org-agenda-mode) "Agenda")
+                     ((derived-mode-p 'org-capture-mode) "Capture")
+                     (t (buffer-name))))
+         (proj (and (not special)
+                    deus-line--project-cache
+                    (not (equal name deus-line--project-cache))
+                    deus-line--project-cache))
+         (prefix (if proj
+                     (propertize (concat proj "/") 'face 'deus-line-faint)
+                   ""))
+         (suffix (concat
+                  (if (buffer-narrowed-p)
+                      (propertize " NRW" 'face (deus-line--face 'deus-line-status-narrow))
+                    "")
+                  (if buffer-read-only
+                      (propertize " RO" 'face (deus-line--face 'deus-line-status-ro))
+                    "")
+                  (if (and (buffer-modified-p) (not buffer-read-only))
+                      (propertize " *" 'face (deus-line--face 'deus-line-status-mod))
+                    ""))))
+    (concat prefix
+            (propertize name 'face (if active 'deus-line-buffer-name 'deus-line-faded))
+            suffix)))
+
+(defun deus-line--position ()
+  "Render `line:col · scroll%' coordinates or PDF page count."
+  (let ((face (if (deus-line--active-p) 'deus-line-faded 'deus-line-faint)))
+    (cond
+     ((derived-mode-p 'pdf-view-mode)
+      (when-let* ((cur (ignore-errors (pdf-view-current-page)))
+                  (total (ignore-errors (pdf-cache-number-of-pages))))
+        (propertize (format "  Page %d/%d" cur total) 'face face)))
+     ((derived-mode-p 'org-agenda-mode 'org-capture-mode)
+      "")
+     (t
+      (let ((coord (string-trim (format-mode-line "%l:%c")))
+            (scroll (string-trim (format-mode-line "%p"))))
+        (concat "  "
+                (propertize coord 'face face)
+                (propertize " · " 'face 'deus-line-faint)
+                (propertize scroll 'face face)))))))
+
+;;; Right Segments
+
+(defun deus-line--major-mode ()
+  "Render concise major-mode label without minor lighter suffixes."
+  (let* ((raw (string-trim (format-mode-line mode-name)))
+         (clean (car (split-string raw "/")))
+         (label (if (equal clean "Emacs-Lisp") "Elisp" clean))
+         (face (if (deus-line--active-p) 'deus-line-faded 'deus-line-faint)))
+    (unless (string-empty-p label)
+      (propertize label 'face face))))
+
 (defun deus-line--vc ()
-  "Render Polygon-style `⟐ branch' with subtle dirty/conflict indicators."
+  "Render clean italic `branch' plus subtle `+'/`!' state marker."
   (when-let* ((entry (or deus-line--vc-cache
                          (and (buffer-file-name)
                               (stringp (bound-and-true-p vc-mode))
-                              (deus-line--vc-refresh)))))
+                              (progn (deus-line--context-refresh) deus-line--vc-cache)))))
     (let* ((branch (car entry))
            (st (cdr entry))
            (active (deus-line--active-p))
            (tag (cond
                  ((memq st '(conflict removed missing))
-                  (concat " " (propertize "≠" 'face (deus-line--symbol-face 'deus-line-vc-conflict))))
+                  (propertize " !" 'face (if active 'deus-line-vc-conflict 'deus-line-faint)))
                  ((memq st '(edited added needs-update needs-merge))
-                  (concat " " (propertize "◦" 'face (deus-line--symbol-face 'deus-line-vc-edited))))
+                  (propertize " +" 'face (if active 'deus-line-vc-edited 'deus-line-faint)))
                  (t ""))))
-      (concat (propertize "⟐" 'face (deus-line--symbol-face 'deus-line-vc-symbol))
-              " "
-              (propertize branch 'face (if active 'deus-line-vc-branch 'deus-line-italic-faded))
+      (concat (propertize branch 'face (if active 'deus-line-vc-branch 'deus-line-italic-faded))
               tag))))
 
 (defun deus-line--flymake ()
-  "Render `lambda-line'-style bare Flymake counts, or quiet `✓' when clean."
+  "Render `lambda-line'-style bare Flymake counts, or green `✓' when clean."
   (when (bound-and-true-p flymake-mode)
     (let ((errs 0) (warns 0) (notes 0)
           (active (deus-line--active-p))
@@ -244,7 +272,7 @@
               parts))
       (if parts
           (string-join (nreverse parts) " ")
-        (propertize "✓" 'face (deus-line--symbol-face 'deus-line-check-ok))))))
+        (propertize "✓" 'face (if active 'deus-line-check-ok 'deus-line-faint))))))
 
 (defun deus-line--capture-hint ()
   "Render save/cancel keys inside `org-capture-mode'."
@@ -259,7 +287,7 @@
            (label (if (and idx (> (length names) 1))
                       (format "%s [%d/%d]" deus-sheet-current (1+ idx) (length names))
                     deus-sheet-current)))
-      (propertize label 'face 'deus-line-italic-faded))))
+      (propertize label 'face 'deus-line-faint))))
 
 (defun deus-line--words ()
   "Render Org/Markdown word count and writing goal progress when non-empty."
@@ -271,19 +299,23 @@
 (defun deus-line--lsp ()
   "Render subtle `lsp' marker when managed by Eglot."
   (when (bound-and-true-p eglot--managed-mode)
-    (propertize "lsp" 'face 'deus-line-italic-faded)))
+    (propertize "lsp" 'face 'deus-line-faint)))
 
 (defun deus-line--right ()
-  "Join active right-side `deus-line' segments with calm two-space separation."
-  (let ((items (seq-remove (lambda (s) (or (null s) (string-empty-p s)))
-                           (list (deus-line--capture-hint)
-                                 (deus-line--sheet)
-                                 (deus-line--words)
-                                 (deus-line--lsp)
-                                 (deus-line--vc)
-                                 (deus-line--flymake)))))
-    (if items
-        (string-join items "  ")
+  "Join right-side `deus-line' context (`Mode · lsp'), VC, and Flymake."
+  (let* ((non-empty (lambda (s) (and s (not (string-empty-p s)))))
+         (ctx-items (seq-filter non-empty
+                                (list (deus-line--capture-hint)
+                                      (deus-line--sheet)
+                                      (deus-line--words)
+                                      (deus-line--major-mode)
+                                      (deus-line--lsp))))
+         (ctx (when ctx-items
+                (string-join ctx-items (propertize " · " 'face 'deus-line-faint))))
+         (groups (seq-filter non-empty
+                             (list ctx (deus-line--vc) (deus-line--flymake)))))
+    (if groups
+        (string-join groups "  ")
       "")))
 
 (defconst deus-line--format
@@ -306,7 +338,7 @@
 
 ;;;###autoload
 (define-minor-mode deus-line-mode
-  "Toggle `deus-line', the Polygon-Progression minimal mode-line for DeusEmachina."
+  "Toggle `deus-line', the Lambda × Mood balanced mode-line for DeusEmachina."
   :global t
   :group 'mode-line
   (if deus-line-mode
@@ -316,22 +348,24 @@
         (setq-default mode-line-format deus-line--format)
         (dolist (buf (buffer-list))
           (with-current-buffer buf
-            (deus-line--vc-refresh)
+            (deus-line--context-refresh)
             (when (and (local-variable-p 'mode-line-format) mode-line-format)
               (setq mode-line-format deus-line--format))))
-        (add-hook 'find-file-hook #'deus-line--vc-refresh)
-        (add-hook 'after-save-hook #'deus-line--vc-refresh)
-        (add-hook 'vc-checkin-hook #'deus-line--vc-refresh)
+        (add-hook 'find-file-hook #'deus-line--context-refresh)
+        (add-hook 'after-save-hook #'deus-line--context-refresh)
+        (add-hook 'vc-checkin-hook #'deus-line--context-refresh)
+        (add-hook 'dired-mode-hook #'deus-line--context-refresh)
         (with-eval-after-load 'magit
-          (add-hook 'magit-post-refresh-hook #'deus-line--vc-refresh))
+          (add-hook 'magit-post-refresh-hook #'deus-line--context-refresh))
         (add-function :after after-focus-change-function #'deus-line--refresh-focus)
         (dolist (hook '(embark-collect-mode-hook pdf-annot-list-mode-hook))
           (add-hook hook #'mode-line-invisible-mode))
         (force-mode-line-update t))
-    (remove-hook 'find-file-hook #'deus-line--vc-refresh)
-    (remove-hook 'after-save-hook #'deus-line--vc-refresh)
-    (remove-hook 'vc-checkin-hook #'deus-line--vc-refresh)
-    (remove-hook 'magit-post-refresh-hook #'deus-line--vc-refresh)
+    (remove-hook 'find-file-hook #'deus-line--context-refresh)
+    (remove-hook 'after-save-hook #'deus-line--context-refresh)
+    (remove-hook 'vc-checkin-hook #'deus-line--context-refresh)
+    (remove-hook 'dired-mode-hook #'deus-line--context-refresh)
+    (remove-hook 'magit-post-refresh-hook #'deus-line--context-refresh)
     (remove-function after-focus-change-function #'deus-line--refresh-focus)
     (force-mode-line-update t)))
 
