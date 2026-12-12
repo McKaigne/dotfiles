@@ -172,11 +172,19 @@
                    (st (ignore-errors (vc-state file backend))))
               (cons branch st))))))
 
+(defun deus-line--dirvish-side-p ()
+  "Return non-nil when the current window holds a `dirvish-side' sidebar."
+  (and (derived-mode-p 'dired-mode)
+       (or (string-prefix-p " *SIDE ::" (buffer-name))
+           (eq (window-parameter nil 'window-side) 'left))))
+
 (defun deus-line--buffer ()
   "Render `project/buffer' plus inline ASCII status suffix (`*', `RO', `NRW')."
   (let* ((active (deus-line--active-p))
-         (special (derived-mode-p 'org-agenda-mode 'org-capture-mode))
-         (name (cond ((derived-mode-p 'org-agenda-mode) "Agenda")
+         (side (deus-line--dirvish-side-p))
+         (special (or side (derived-mode-p 'org-agenda-mode 'org-capture-mode)))
+         (name (cond (side "Files")
+                     ((derived-mode-p 'org-agenda-mode) "Agenda")
                      ((derived-mode-p 'org-capture-mode) "Capture")
                      (t (buffer-name))))
          (proj (and (not special)
@@ -190,7 +198,7 @@
                   (if (buffer-narrowed-p)
                       (propertize " NRW" 'face (deus-line--face 'deus-line-status-narrow))
                     "")
-                  (if buffer-read-only
+                  (if (and buffer-read-only (not side))
                       (propertize " RO" 'face (deus-line--face 'deus-line-status-ro))
                     "")
                   (if (and (buffer-modified-p) (not buffer-read-only))
@@ -208,7 +216,8 @@
       (when-let* ((cur (ignore-errors (pdf-view-current-page)))
                   (total (ignore-errors (pdf-cache-number-of-pages))))
         (propertize (format "  Page %d/%d" cur total) 'face face)))
-     ((derived-mode-p 'org-agenda-mode 'org-capture-mode)
+     ((or (derived-mode-p 'org-agenda-mode 'org-capture-mode)
+          (deus-line--dirvish-side-p))
       "")
      (t
       (let ((coord (string-trim (format-mode-line "%l:%c")))
@@ -303,20 +312,22 @@
 
 (defun deus-line--right ()
   "Join right-side `deus-line' context (`Mode · lsp'), VC, and Flymake."
-  (let* ((non-empty (lambda (s) (and s (not (string-empty-p s)))))
-         (ctx-items (seq-filter non-empty
-                                (list (deus-line--capture-hint)
-                                      (deus-line--sheet)
-                                      (deus-line--words)
-                                      (deus-line--major-mode)
-                                      (deus-line--lsp))))
-         (ctx (when ctx-items
-                (string-join ctx-items (propertize " · " 'face 'deus-line-faint))))
-         (groups (seq-filter non-empty
-                             (list ctx (deus-line--vc) (deus-line--flymake)))))
-    (if groups
-        (string-join groups "  ")
-      "")))
+  (if (deus-line--dirvish-side-p)
+      (propertize "? help" 'face 'deus-line-faint)
+    (let* ((non-empty (lambda (s) (and s (not (string-empty-p s)))))
+           (ctx-items (seq-filter non-empty
+                                  (list (deus-line--capture-hint)
+                                        (deus-line--sheet)
+                                        (deus-line--words)
+                                        (deus-line--major-mode)
+                                        (deus-line--lsp))))
+           (ctx (when ctx-items
+                  (string-join ctx-items (propertize " · " 'face 'deus-line-faint))))
+           (groups (seq-filter non-empty
+                               (list ctx (deus-line--vc) (deus-line--flymake)))))
+      (if groups
+          (string-join groups "  ")
+        ""))))
 
 (defconst deus-line--format
   `("  "
