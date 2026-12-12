@@ -228,11 +228,17 @@ browser {
 
 #userContext-label {
   order: 2 !important;
-  color: var(--identity-tab-color, var(--theme-fg)) !important;
+  color: color-mix(in srgb, var(--identity-tab-color, var(--theme-fg)) 28%, color-mix(in srgb, var(--theme-fg) 60%, var(--theme-bg))) !important;
   font-size: 0.85em !important;
-  font-weight: 500 !important;
+  font-weight: 400 !important;
   letter-spacing: 0.01em !important;
   line-height: 1 !important;
+  transition: color 140ms ease !important;
+}
+
+#userContext-icons:not(.container-anchor-pinned):hover #userContext-label,
+#userContext-icons:not(.container-anchor-pinned)[open] #userContext-label {
+  color: color-mix(in srgb, var(--identity-tab-color, var(--theme-fg)) 48%, var(--theme-fg)) !important;
 }
 
 .urlbarView-row[selected] > .urlbarView-row-inner,
