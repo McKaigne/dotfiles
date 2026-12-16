@@ -1,0 +1,48 @@
+* nixos — hyde & castor
+
+Based on [[https://github.com/Ly-sec/nixos][Ly-sec/nixos]]: a dendritic flake-parts
+config built around [[file:modules/desktops/umbriel][Umbriel]] and
+[[file:modules/programs/noctalia][Noctalia]].
+
+| Host   | User     | Hardware                        |
+|--------+----------+---------------------------------|
+| [[file:modules/hosts/hyde][hyde]]   | =jekyll= | AMD desktop, DP-1 1920x1080@240 |
+| [[file:modules/hosts/castor][castor]] | =pollux= | Intel laptop, eDP-1             |
+
+*Apps* · [[file:modules/programs/foot][Foot]]
+· [[file:modules/programs/fish][Fish + Tide]]
+· [[file:modules/programs/emacs][Emacs]]
+· [[file:modules/programs/librewolf][LibreWolf]] · [[file:modules/programs/helium][Helium]]
+
+** Emacs
+
+A plain Emacs config (no Doom, no Evil) in
+[[file:modules/programs/emacs][modules/programs/emacs]], every package from Nix.
+Meow edits and its keypad is the leader: ~SPC~ opens Doom-style menus
+(~SPC v~ git, ~SPC l~ code, ~SPC c~ the mode's own keys), and ~Esc~ leaves
+any menu or prompt. The theme follows Noctalia live. ~F2~ opens the
+dashboard; its ~?~ is the [[file:modules/programs/emacs/org/keybindings.org][key guide]].
+
+Languages: C/C++, Nix, Rust, Python, Go + htmx (templ) and CMake through
+Eglot, plus Emacs Lisp, Markdown, shell, fish, YAML, JSON and TOML.
+
+** Install
+
+From the NixOS minimal ISO, or a fresh install without a desktop, as root:
+
+#+begin_src sh
+sudo bash <(curl -fsSL https://raw.githubusercontent.com/McKaigne/dotfiles/main/install.sh)
+#+end_src
+
+[[file:install.sh][install.sh]] picks a host (or scaffolds a new one), erases
+the chosen disk on the ISO, regenerates the host's =hardware.nix=, installs,
+and asks for the user's password.
+
+** Build
+
+#+begin_src sh
+nr              # git add, nh os switch (fish abbreviation, expands in place)
+ntest           # nh os test: activate until reboot
+nboot           # nh os boot: use from the next boot
+nrc             # build castor on hyde, activate it over Tailscale
+#+end_src
